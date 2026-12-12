@@ -18,11 +18,6 @@
     <div class="hint"><b>水温</b>を下げると、とけきれない分が結晶になる<br>物質によって<b>溶解度曲線</b>の形がちがう</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
     <div class="controls">
       <div class="seg" id="subSeg">
         <button data-m="0" class="on">硝酸カリウム</button>
@@ -261,6 +256,5 @@ document.getElementById('btnCool').onclick=()=>{if(temp>20)coolTo=20;};
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>'固体 '+calc().cry.toFixed(1)+' g';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

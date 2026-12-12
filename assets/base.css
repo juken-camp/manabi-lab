@@ -11,3 +11,11 @@ button.primary,.seg .on{color:#06272a;background:var(--cyan);border-color:transp
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 [hidden],.hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Avoid double-tap and focus zoom, while preserving browser pinch-to-zoom. */
+html,button,a,select,input,[role=switch]{touch-action:manipulation}
+@media(max-width:1024px),(pointer:coarse){
+  input,select,.search input,.filters select{font-size:16px}
+  .sl input{height:42px;touch-action:pan-y pinch-zoom}
+  button,select,.home,.toggle{min-height:44px}
+}

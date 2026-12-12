@@ -18,11 +18,6 @@
     <div class="hint"><b>季節</b>と<b>緯度</b>で太陽の通り道が変わる<br>正午の高度は緯度と季節で決まる</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
     <div class="controls">
       <div class="seg" id="modeSeg">
         <button data-m="dome" class="on">透明半球</button>
@@ -335,6 +330,5 @@ bindToggle('tgRun',v=>run=v);
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>(mode==='dome'?altNow():90-Math.abs(lat-SEAS[sea].dec))>1e-8?'高度 '+(mode==='dome'?altNow():90-Math.abs(lat-SEAS[sea].dec)).toFixed(1)+'°':'地平線以下';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

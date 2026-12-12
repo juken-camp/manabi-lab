@@ -1,13 +1,7 @@
 let dragging=null;
 const handles=new Map();
 // Small SVG laboratory. All labels and fragments come from lesson files.
-const VIEW={z:1,x:0,y:0};
 const cv=document.querySelector('#cv'), controls=document.querySelector('.controls');
-function resize(){
-  const px=Math.min(cv.clientWidth/600,cv.clientHeight/400)||1;
-  const w=600/VIEW.z,h=400/VIEW.z;
-  cv.setAttribute('viewBox',[(600-w)/2-VIEW.x/px/VIEW.z,(400-h)/2-VIEW.y/px/VIEW.z,w,h].join(' '));
-}
 const mint='#6bf1d5', gold='#ffc66b', blue='#73baff', pink='#ff8899', white='#edf5ff', dim='#a4bbd9', grey='#314967';
 const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const txt=(x,y,t,c=white,size=18,anchor='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="central">${t}</text>`;
@@ -71,7 +65,7 @@ function start(explanation,render){
   renderLesson=render;
   document.querySelector('#explanation').innerHTML=explanation;
   const initial={...params};
-  action('↺ はじめに戻す',()=>{Object.assign(params,initial);Object.assign(VIEW,{z:1,x:0,y:0});resize()});
+  action('↺ はじめに戻す',()=>Object.assign(params,initial));
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('on',b===el));
     document.querySelector('#readings').hidden=b.dataset.tab!=='data';
@@ -82,15 +76,13 @@ function start(explanation,render){
 }
 
 // The same value can be changed by a slider, keyboard or a point on the diagram.
-
-
 function grip(x,y,key,onMove,color=gold,onRelease){
   handles.set(key,{onMove,onRelease});
   return `<g data-grip="${key}" style="cursor:grab">${dot(x,y,30,'transparent')}${dot(x,y,16,color+'32',color)}${dot(x,y,8,color)}</g>`;
 }
 cv.addEventListener('pointerdown',e=>{
   const key=e.target.closest('[data-grip]')?.dataset.grip;
-  if(!key||dragging)return;
+  if(!key||dragging||!e.isPrimary||e.button!==0)return;
   stop();
   dragging={id:e.pointerId,...handles.get(key)};
   cv.setPointerCapture(e.pointerId);

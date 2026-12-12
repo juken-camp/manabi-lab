@@ -16,10 +16,13 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint" id="hint">ドラッグ＝<b>視点を回す</b>／<b>太陽</b>をドラッグ＝<b>全体を移動</b><br>ピンチ・ホイール＝<b>近づく/離れる</b>／惑星をタップ＝<b>くわしく見る</b><br>ダブルタップ＝<b>表示をもとに戻す</b></div>
-
+    <div class="hint" id="hint">横にスワイプ＝<b>向きを変える</b><br>天体をタップ＝<b>データを見る</b></div>
     <div class="controls" id="controls">
-      <button type="button" class="ctl-head" id="ctlHead"><span>条件を変える</span><span class="ch-ico">▼</span></button>
+      <div class="seg" id="views" role="group" aria-label="見る方向">
+        <button class="on" data-pitch="0.62">斜め</button>
+        <button data-pitch="1.57079">真上</button>
+        <button data-pitch="0.1">横</button>
+      </div>
       <div class="seg" id="playSeg">
         <button data-play="1" class="on">▶ 公転</button>
         <button data-play="0">⏸ 停止</button>
@@ -29,11 +32,6 @@
       <div class="toggle on" id="lblTog"><span>名前</span><span class="sw"></span></div>
     </div>
 
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="近づく">＋</button>
-      <button type="button" data-zz="out" aria-label="離れる">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
 
     <div class="chip" id="chip">
       <button type="button" class="cx" id="chipX" aria-label="閉じる">×</button>
@@ -49,7 +47,7 @@
 "use strict";
 /* ============================================================
    太陽系 3D / まなびラボ v2
-   太陽をドラッグ＝太陽系ごと移動／それ以外をドラッグ＝視点回転
+   太陽中心の固定視点。横ドラッグで方位を変更
    ============================================================ */
 const TAU=Math.PI*2;
 const cv=document.getElementById('cv');
@@ -84,7 +82,7 @@ const state={ playing:true, speed:10, simDays:0, orbits:true, labels:true, selec
 const chooser=document.createElement('select');
 chooser.setAttribute('aria-label','天体を選択');
 chooser.innerHTML='<option value="-2">天体を選ぶ</option>'+[SUN,...PLANETS].map((p,i)=>'<option value="'+(i-1)+'">'+p.jp+'</option>').join('');
-document.querySelector('.controls').append(chooser);
+document.querySelector('#playSeg').before(chooser);
 chooser.onchange=()=>select(+chooser.value);
 const chip=document.getElementById('chip');
 document.getElementById('chipX').onclick=()=>select(-2);
@@ -92,6 +90,78 @@ function select(idx){
   chooser.value=idx;
   showBody(idx);
 }
+// 選択しても視点は固定。小さな惑星は画面上の中心までの距離で選べる。
+const marker=document.createElement('span');
+marker.className='planet-marker';
+marker.hidden=true;
+stage.append(marker);
+// 画面上の文字サイズを保ち、他の名前や天体に重なるラベルは省く。
+const labels=[SUN,...PLANETS].map((p,i)=>{
+  const label=document.createElement('span');
+  label.textContent=p.jp;
+  label.className='planet-name';
+  stage.append(label);
+  return {label,i};
+});
+let projected=[];
+function showNames(points){
+  projected=points;
+  const selected=state.selected+1;
+  marker.hidden=selected===-1;
+  if(!marker.hidden){
+    const p=points[selected];
+    marker.style.transform='translate('+p.x+'px,'+p.y+'px)';
+  }
+  const placed=[];
+  const w=cv.clientWidth,h=cv.clientHeight;
+  const size=Math.min(18,Math.max(12,Math.round(Math.min(w,h)/38)));
+  const gap=Math.max(10,Math.min(w,h)/26);
+  for(const item of labels.slice().sort((a,b)=>(b.i===selected)-(a.i===selected)||b.i-a.i)){
+    const {label,i}=item;
+    const chosen=i===selected;
+    const p=points[i];
+    const half=label.textContent.length*size/2+3;
+    const dy=chosen?Math.max(26,gap+12):gap+size/2;
+    const x=Math.max(half,Math.min(w-half,p.x));
+    const y=p.y-dy<size?p.y+dy:p.y-dy;
+    const overlaps=!chosen&&(placed.some(b=>Math.abs(b.x-x)<half+b.half&&Math.abs(b.y-y)<size+5)||
+      points.some((q,j)=>i!==j&&Math.abs(q.x-x)<half+5&&Math.abs(q.y-y)<size/2+6));
+    item.box=null;
+    label.hidden=!state.labels||overlaps;
+    if(label.hidden)continue;
+    const box={x,y,half};
+    placed.push(box);
+    item.box=box;
+    label.style.fontSize=size+'px';
+    label.style.color=chosen?'var(--cyan)':'';
+    label.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+  }
+}
+function pick(x,y){
+  const hit=labels.find(({box})=>box&&Math.abs(box.x-x)<box.half&&Math.abs(box.y-y)<10);
+  let nearest=19,index=-2;
+  projected.forEach((p,i)=>{
+    const d=Math.hypot(x-p.x,y-p.y);
+    if(d<nearest){nearest=d;index=i-1;}
+  });
+  if(hit&&nearest>8)select(hit.i-1);
+  else if(index!==-2)select(index);
+}
+const playSeg=document.getElementById('playSeg');
+playSeg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  state.playing=b.dataset.play==='1';
+  playSeg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',(x.dataset.play==='1')===state.playing));
+}));
+const spd=document.getElementById('spd');
+function syncSpd(){ spd.style.setProperty('--p',(spd.value/60*100)+'%');
+  document.getElementById('spdv').textContent=spd.value+'日/秒'; }
+spd.addEventListener('input',()=>{ state.speed=+spd.value; syncSpd(); });
+syncSpd();
+for(const [id,key] of [['orbTog','orbits'],['lblTog','labels']]){
+  const button=document.getElementById(id);
+  button.onclick=()=>state[key]=button.classList.toggle('on');
+}
+
 if(!window.THREE||!(cv.getContext('webgl2',{antialias:true})||cv.getContext('webgl',{antialias:true}))){
   flatOrbits();
 }else{
@@ -101,15 +171,12 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(48,1,0.1,2000);
 
 /* カメラ（自前オービット） */
-const DEF={yaw:-0.65,pitch:0.62,dist:155};
-const cam={yaw:DEF.yaw,pitch:DEF.pitch,dist:DEF.dist,target:new THREE.Vector3(0,0,0)};
+const DEF={yaw:-0.65,pitch:0.62,dist:168};
+const cam={...DEF};
 function applyCamera(){
-  const cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch);
-  camera.position.set(
-    cam.target.x + cam.dist*cp*Math.cos(cam.yaw),
-    cam.target.y + cam.dist*sp,
-    cam.target.z + cam.dist*cp*Math.sin(cam.yaw));
-  camera.lookAt(cam.target);
+  const radius=cam.dist*Math.cos(cam.pitch);
+  camera.position.set(radius*Math.cos(cam.yaw),cam.dist*Math.sin(cam.pitch),radius*Math.sin(cam.yaw));
+  camera.lookAt(0,0,0);
 }
 
 /* ライト */
@@ -128,7 +195,7 @@ scene.add(sunLight);
   scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xaab4d4,size:1.1,sizeAttenuation:false,transparent:true,opacity:.8})));
 })();
 
-/* テクスチャ（発光スプライト・文字ラベル）をcanvasで作る */
+/* テクスチャ（発光スプライト）をcanvasで作る */
 function glowTexture(inner,outer){
   const c=document.createElement('canvas'); c.width=c.height=128;
   const x=c.getContext('2d');
@@ -137,20 +204,6 @@ function glowTexture(inner,outer){
   x.fillStyle=g; x.fillRect(0,0,128,128);
   return new THREE.CanvasTexture(c);
 }
-function labelSprite(text){
-  const c=document.createElement('canvas'); c.width=256; c.height=80;
-  const x=c.getContext('2d');
-  x.font="700 34px 'Zen Kaku Gothic New',sans-serif";
-  x.textAlign='center'; x.textBaseline='middle';
-  x.shadowColor='rgba(0,0,0,.9)'; x.shadowBlur=10;
-  x.fillStyle='#e8ecf6'; x.fillText(text,128,40);
-  const t=new THREE.CanvasTexture(c);
-  const m=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false});
-  const s=new THREE.Sprite(m);
-  s.scale.set(19,5.94,1);
-  return s;
-}
-
 /* 太陽 */
 const sunGroup=new THREE.Group(); scene.add(sunGroup);
 const sunMesh=new THREE.Mesh(new THREE.SphereGeometry(SUN.size,40,40),
@@ -161,23 +214,14 @@ const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({
   transparent:true,depthWrite:false}));
 sunGlow.scale.set(SUN.size*5.2,SUN.size*5.2,1);
 sunGroup.add(sunGlow);
-const sunPick=new THREE.Mesh(new THREE.SphereGeometry(SUN.size+1.4,12,12),
-  new THREE.MeshBasicMaterial({visible:false}));
-sunPick.userData.idx=-1;
-sunGroup.add(sunPick);
-const sunLabel=labelSprite('太陽'); sunLabel.position.y=SUN.size+2.4; sunGroup.add(sunLabel);
 
 /* 惑星 */
-const planetObjs=[], pickMeshes=[sunPick], orbitLines=[];
+const planetObjs=[], orbitLines=[];
 PLANETS.forEach((p,i)=>{
   const grp=new THREE.Group(); scene.add(grp);
   const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.size,28,28),
     new THREE.MeshLambertMaterial({color:p.col}));
   grp.add(mesh);
-  const pick=new THREE.Mesh(new THREE.SphereGeometry(Math.max(p.size,1.7),10,10),
-    new THREE.MeshBasicMaterial({visible:false}));
-  pick.userData.idx=i; grp.add(pick); pickMeshes.push(pick);
-  const lbl=labelSprite(p.jp); lbl.position.y=p.size+1.9; grp.add(lbl);
   let ring=null;
   if(p.en==='SATURN'){
     ring=new THREE.Mesh(new THREE.RingGeometry(p.size*1.35,p.size*2.1,48),
@@ -190,7 +234,7 @@ PLANETS.forEach((p,i)=>{
   const og=new THREE.BufferGeometry(); og.setAttribute('position',new THREE.BufferAttribute(pos,3));
   const ol=new THREE.LineLoop(og,new THREE.LineBasicMaterial({color:0x6a78a0,transparent:true,opacity:0.32}));
   scene.add(ol); orbitLines.push(ol);
-  planetObjs.push({grp,mesh,lbl,phase:[1.6,3.1,4.6,0.2,2.1,5.3,0.7,3.7][i]});
+  planetObjs.push({grp,mesh,phase:[1.6,3.1,4.6,0.2,2.1,5.3,0.7,3.7][i]});
 });
 
 /* ---------- 配置更新 ---------- */
@@ -208,125 +252,40 @@ function updatePositions(){
   }
 }
 
-/* ---------- 入力（回転 / 太陽ドラッグ＝全体移動 / ピンチ / タップ選択） ---------- */
-const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
-function pickAt(clientX,clientY){
-  const r=cv.getBoundingClientRect();
-  ndc.set(((clientX-r.left)/r.width)*2-1, -((clientY-r.top)/r.height)*2+1);
-  ray.setFromCamera(ndc,camera);
-  const hits=ray.intersectObjects(pickMeshes,false);
-  return hits.length? hits[0].object.userData.idx : null;   // -1:太陽 / 0..:惑星 / null:なし
+const bodies=[sunGroup,...planetObjs.map(p=>p.grp)];
+function project(body){
+  _v.copy(body.position).project(camera);
+  return {x:(1+_v.x)*cv.clientWidth/2,y:(1-_v.y)*cv.clientHeight/2};
 }
-function worldPerPixel(){
-  return 2*cam.dist*Math.tan(camera.fov*Math.PI/360)/camera.zoom/cv.clientHeight;
-}
-function panBy(dx,dy){
-  const wpp=worldPerPixel();
-  const right=new THREE.Vector3(), up=new THREE.Vector3();
-  camera.matrix.extractBasis(right,up,new THREE.Vector3());
-  cam.target.addScaledVector(right,-dx*wpp);
-  cam.target.addScaledVector(up,dy*wpp);
-}
-function resetView(){
-  cam.yaw=DEF.yaw; cam.pitch=DEF.pitch; cam.dist=DEF.dist;
-  cam.target.set(0,0,0); select(-2);
-}
-
-const pts=new Map();
-let mode=null;            // 'rotate' | 'pan' | 'pinch'
-let downInfo=null, pinch=null, lastUp=0;
-
+const views=document.querySelectorAll('[data-pitch]');
+for(const b of views)b.onclick=()=>{
+  cam.pitch=Number(b.dataset.pitch);
+  cam.yaw=DEF.yaw;
+  views.forEach(v=>v.classList.toggle('on',v===b));
+};
+cv.classList.add('horizontal');
+let turn=null;
 cv.addEventListener('pointerdown',e=>{
-  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  try{ cv.setPointerCapture(e.pointerId); }catch(err){}
-  if(pts.size===2){
-    const a=[...pts.values()];
-    pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1, mx:(a[0].x+a[1].x)/2, my:(a[0].y+a[1].y)/2};
-    mode='pinch';
-  }else if(pts.size===1){
-    const hit=pickAt(e.clientX,e.clientY);
-    downInfo={x:e.clientX,y:e.clientY,t:Date.now(),hit,moved:false};
-    mode = (hit===-1)? 'pan' : 'rotate';   // 太陽をつかんだら全体移動
-  }
-  hintEl.classList.add('is-hidden');
+  if(!e.isPrimary||e.button!==0){turn=null;return;}
+  turn={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:cam.yaw,rotating:false};
+  cv.setPointerCapture(e.pointerId);
 });
 cv.addEventListener('pointermove',e=>{
-  if(!pts.has(e.pointerId)) return;
-  const prev=pts.get(e.pointerId);
-  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(mode==='pinch' && pts.size>=2){
-    const a=[...pts.values()];
-    const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;
-    const mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2;
-    cam.dist=Math.min(320,Math.max(14,cam.dist*pinch.d/d));
-    panBy(mx-pinch.mx,my-pinch.my);
-    pinch={d,mx,my};
-    e.preventDefault();
-    return;
+  if(turn?.id!==e.pointerId)return;
+  const dx=e.clientX-turn.x,dy=e.clientY-turn.y;
+  if(!turn.rotating){
+    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>7){turn=null;return;}
+    if(Math.abs(dx)<7)return;
+    turn.rotating=true;
   }
-  if(!downInfo) return;
-  const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
-  if(Math.hypot(e.clientX-downInfo.x,e.clientY-downInfo.y)>7) downInfo.moved=true;
-  if(mode==='pan'){ panBy(dx,dy); e.preventDefault(); }
-  else if(mode==='rotate'){
-    cam.yaw += dx*0.0052;
-    cam.pitch=Math.min(1.45,Math.max(-1.45,cam.pitch+dy*0.0042));
-    e.preventDefault();
-  }
+  cam.yaw=turn.yaw+dx*0.008;
 });
-function endPt(e){
-  const had=pts.has(e.pointerId);
-  pts.delete(e.pointerId);
-  if(pts.size<2) pinch=null;
-  if(pts.size===0){
-    if(had && downInfo && e.type==='pointerup'){
-      const now=Date.now();
-      if(!downInfo.moved && now-downInfo.t<400){
-        /* タップ：選択 or 解除、ダブルタップでリセット */
-        if(now-lastUp<330){ resetView(); }
-        else if(downInfo.hit!==null){ select(downInfo.hit); }
-        else{ select(-2); }
-        lastUp=now;
-      }
-    }
-    mode=null; downInfo=null;
-  }
-  else if(pts.size===1){ mode=null; downInfo=null; }
-}
-window.addEventListener('pointerup',endPt);
-window.addEventListener('pointercancel',endPt);
-cv.addEventListener('wheel',e=>{
-  e.preventDefault();
-  cam.dist=Math.min(320,Math.max(14,cam.dist*Math.pow(1.0016,e.deltaY)));
-},{passive:false});
-
-/* ---------- 選択チップ＋追尾 ---------- */
-/* ---------- コントロール ---------- */
-const hintEl=document.getElementById('hint');
-const ctl=document.getElementById('controls');
-document.getElementById('ctlHead').addEventListener('click',()=>ctl.classList.toggle('min'));
-const playSeg=document.getElementById('playSeg');
-playSeg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
-  state.playing=b.dataset.play==='1';
-  playSeg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',(x.dataset.play==='1')===state.playing));
-}));
-const spd=document.getElementById('spd');
-function syncSpd(){ spd.style.setProperty('--p',(spd.value/60*100)+'%');
-  document.getElementById('spdv').textContent=spd.value+'日/秒'; }
-spd.addEventListener('input',()=>{ state.speed=+spd.value; syncSpd(); });
-syncSpd();
-function bindTog(id,key,fn){ const t=document.getElementById(id);
-  t.addEventListener('click',()=>{ state[key]=!state[key]; t.classList.toggle('on',state[key]); fn(); }); }
-bindTog('orbTog','orbits',()=>orbitLines.forEach(l=>l.visible=state.orbits));
-bindTog('lblTog','labels',()=>{ planetObjs.forEach(o=>o.lbl.visible=state.labels); sunLabel.visible=state.labels; });
-
-document.querySelectorAll('#zoomCtl button').forEach(b=>{
-  b.addEventListener('click',()=>{
-    if(b.dataset.zz==='in') cam.dist=Math.max(14,cam.dist/1.3);
-    else if(b.dataset.zz==='out') cam.dist=Math.min(320,cam.dist*1.3);
-    else resetView();
-  });
+cv.addEventListener('pointerup',e=>{
+  if(turn?.id===e.pointerId&&!turn.rotating&&Math.hypot(e.clientX-turn.x,e.clientY-turn.y)<7)
+    pick(e.offsetX,e.offsetY);
+  turn=null;
 });
+cv.addEventListener('pointercancel',()=>turn=null);
 
 /* ---------- ループ＆リサイズ ---------- */
 function resize(){
@@ -346,12 +305,10 @@ function loop(t){
   const dt=Math.min((t-last)/1000,0.05); last=t;
   if(state.playing) state.simDays += state.speed*dt;
   updatePositions();
-  /* 選択中の天体を追いかける */
-  if(state.selected>=0){ planetPos(state.selected,_v); cam.target.lerp(_v,0.12); }
-  else if(state.selected===-1){ cam.target.lerp(sunGroup.position,0.12); }
   applyCamera();
-  /* ラベルは距離に応じて少しだけ大きさを保つ */
+  orbitLines.forEach(line=>line.visible=state.orbits);
   renderer.render(scene,camera);
+  showNames(bodies.map(project));
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -380,48 +337,31 @@ function flatOrbits(){
   const c=cv.getContext('2d');
   const ctl=document.querySelector('.controls');
   ctl.insertAdjacentHTML('beforeend','<p class="note">この端末では上から見た平面図を表示中です。</p>');
-  document.querySelector('#ctlHead').onclick=()=>ctl.classList.toggle('min');
-  let zoom=1,last=performance.now(),points=[];
-  document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{
-    state.playing=b.dataset.play==='1';
-    for(const btn of document.querySelectorAll('[data-play]'))btn.classList.toggle('on',btn===b);
-  });
-  for(const [id,key] of [['orbTog','orbits'],['lblTog','labels']]){
-    const b=document.getElementById(id);
-    b.onclick=()=>state[key]=b.classList.toggle('on');
-  }
-  document.querySelector('#spd').oninput=e=>{
-    state.speed=+e.target.value;
-    document.querySelector('#spdv').textContent=state.speed+'日/秒';
-  };
-  for(const b of document.querySelectorAll('[data-zz]'))b.onclick=()=>{
-    zoom=b.dataset.zz==='reset'?1:Math.max(0.6,Math.min(4,zoom*(b.dataset.zz==='in'?1.3:1/1.3)));
-  };
-  cv.onclick=e=>{
-    const d=p=>Math.hypot(e.offsetX-p.x,e.offsetY-p.y);
-    const p=points.slice().sort((a,b)=>d(a)-d(b))[0];
-    select(p&&d(p)<23?p.i:-2);
-  };
+  document.querySelector('#views').remove();
+  document.querySelector('#hint').textContent='天体をタップしてデータを見よう。';
+  let last=performance.now();
+  cv.onclick=e=>pick(e.offsetX,e.offsetY);
   function draw(now){
     const w=cv.clientWidth,h=cv.clientHeight;
     if(cv.width!==2*w||cv.height!==2*h){cv.width=w*2;cv.height=h*2;}
     c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,w,h);
     if(state.playing)state.simDays+=Math.min(0.05,(now-last)/1000)*state.speed;
-    last=now;points=[];
+    last=now;
+    const points=[];
     const circle=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,TAU);};
     [SUN,...PLANETS].forEach((p,k)=>{
-      const r=k*Math.min(w,h)*zoom/19,a=k?2.4*k+state.simDays/p.period*TAU:0;
+      const r=k*Math.min(w,h)/19,a=k?2.4*k+state.simDays/p.period*TAU:0;
       if(k&&state.orbits){circle(w/2,h/2,r);c.strokeStyle='#263b56';c.stroke();}
       const x=w/2+r*Math.cos(a),y=h/2-r*Math.sin(a);
-      points.push({x,y,i:k-1});
+      points.push({x,y});
       circle(x,y,p.size*2+3);c.fillStyle='#'+p.col.toString(16);c.fill();
-      if(state.labels){c.fillStyle='#fff';c.font='12px sans-serif';c.fillText(p.jp,x+6,y-8);}
     });
+    showNames(points);
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
 }
-window.observation=()=>state.selected===-2?'経過 '+Math.floor(state.simDays)+' 日':state.selected===-1?'太陽':PLANETS[state.selected].jp;
+window.observation=()=>state.selected===-2?'経過 '+Math.floor(state.simDays)+' 日':state.selected===-1?'太陽':PLANETS[state.selected].jp+'　公転 '+PLANETS[state.selected].period.toLocaleString('ja-JP')+' 日';
 </script>
 </body>
 </html>

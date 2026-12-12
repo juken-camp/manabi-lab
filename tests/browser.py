@@ -131,16 +131,20 @@ def run(browser,w,h):
             check()
             if os.environ.get('CAPTURES'):
                 t.screenshot(path=os.environ['CAPTURES']+'/'+str(w)+'-'+href+'.png')
-            press('#wide')
-            check()
-            if w>=950:
-                press('#settings')
-                require(t.locator('.controls').is_visible(),'wide controls')
+            if t.locator('#wide').is_visible():
+                press('#wide')
                 check()
-                press('#settings')
-            press('#wide')
-            press('#zoomCtl button')
-            press('[data-zz=reset]')
+                if w>=950:
+                    press('#settings')
+                    require(t.locator('.controls').is_visible(),'wide controls')
+                    check()
+                    press('#settings')
+                press('#wide')
+            else:
+                require(t.locator('#jump').is_visible(),'panel navigation')
+            require(not t.locator('#zoomCtl').count(),'unexpected zoom controls')
+            require(t.evaluate('''document.querySelector('#cv').dispatchEvent(
+                new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:40}))'''),'wheel hijacked')
             if t.locator('#help').count():
                 press('#help')
                 press('dialog button')
@@ -163,7 +167,7 @@ def run(browser,w,h):
                         else:
                             t.mouse.move(x,y);t.mouse.down();t.mouse.move(x+dx,y+dy,steps=5);t.mouse.up()
                         require(before!=t.evaluate('JSON.stringify(params)'),key+' drag')
-                        require(t.evaluate('dragging===null && VIEW.x===0 && VIEW.y===0'),'pan conflict')
+                        require(t.evaluate('dragging===null'),'pan conflict')
                 if href=='induction.html':
                     t.wait_for_timeout(350)
                     t.evaluate('()=>{params.position=50;still()}')

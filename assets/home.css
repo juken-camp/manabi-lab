@@ -107,3 +107,5 @@ progress{width:100%;accent-color:var(--cyan)}
 @media(max-width:450px){#saturn{right:-17%;bottom:0;width:92%}.feature p{text-shadow:0 1px 3px #0e192c}}
 .new{position:absolute;right:12px;top:10px;padding:1px 8px;border-radius:8px;font-size:12px;font-weight:700;color:var(--cyan);background:#153736}
 @media(max-width:700px){.new{font-size:10px;top:6px;right:8px;padding:0 5px}.caption h3{line-break:strict;text-wrap:balance}}
+
+@media(max-width:1024px),(pointer:coarse){.filters select,.search input{font-size:16px}.filters select{max-width:none;min-width:92px}}

@@ -18,11 +18,6 @@
     <div class="hint"><b>P波</b>が先に届いて初期微動、<b>S波</b>で主要動<br><b>距離</b>を変えると初期微動継続時間が変わる</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
     <div class="controls">
       <div class="seg" id="modeSeg">
         <button data-m="map" class="on">模式図</button>
@@ -273,6 +268,5 @@ document.getElementById('btnGo').onclick=()=>{tQ=0;playing=true;const tg=documen
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>'初期微動 '+tDur().toFixed(1)+' 秒';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

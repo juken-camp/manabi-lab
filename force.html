@@ -18,11 +18,6 @@
     <div class="hint"><b>矢印の先をドラッグ</b>して力を変えよう<br>2つの力から<b>平行四辺形</b>で合力が決まる</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
     <div class="controls">
       <div class="seg" id="modeSeg">
         <button data-m="comp" class="on">合成</button>
@@ -54,6 +49,7 @@
 </main>
 
 <script src="assets/engine.js"></script>
+<script src="assets/drag.js"></script>
 <script>
 /* ================== ここから単元固有 ================== */
 /* ===== 力の合成と分解 ===== */
@@ -119,6 +115,8 @@ function drawComp(){
   }
   const R={x:F1.x+F2.x, y:F1.y+F2.y};
   const p1=v2p(F1),p2=v2p(F2),pr=v2p(R);
+  grip1(VST.ox+p1.x*VST.s,VST.oy+p1.y*VST.s);
+  grip2(VST.ox+p2.x*VST.s,VST.oy+p2.y*VST.s);
   if(showPara){
     ctx.setLineDash([5,5]);ctx.lineWidth=1.4;
     ctx.strokeStyle='rgba(159,240,251,.5)';
@@ -155,6 +153,7 @@ function slopeGeom(){
   return {a,bx,by,tx,ty:by,apexY,baseLen,mx,my,bottom};
 }
 function drawSlope(){
+  grip1(); grip2();
   const g=slopeGeom(),a=g.a;
   // 三角形（坂は左下→右上）
   ctx.beginPath();ctx.moveTo(g.bx,g.by);ctx.lineTo(g.tx,g.apexY);ctx.lineTo(g.tx,g.ty);ctx.closePath();
@@ -208,22 +207,13 @@ function drawSlope(){
 function drawSim(){ if(mode==='comp')drawComp(); else drawSlope(); }
 
 /* --- ドラッグ --- */
-function headDist(p,f){const q=v2p(f);return Math.hypot(p.x-q.x,p.y-q.y);}
-cv.addEventListener('pointerdown',e=>{
-  if(mode!=='comp')return;
-  const p=ptrV(e);
-  const d1=headDist(p,F1), d2=headDist(p,F2), R=40;   // 指でつかみやすい判定
-  if(Math.min(d1,d2)<R)drag=d1<=d2?'F1':'F2';
-  if(drag){cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);setPreset('free',true);}
-});
-cv.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  const p=ptrV(e);
-  let f={x:(p.x-OX)/PXN, y:(OY-p.y)/PXN};
-  f=clampF(snap(f));
-  if(drag==='F1')F1=f;else F2=f;
-});
-for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{drag=null;});
+function arrowGrip(name,update){
+  return dragHandle(cv,e=>{
+    const p=ptrV(e);
+    update(clampF(snap({x:(p.x-OX)/PXN,y:(OY-p.y)/PXN})));
+  },()=>{drag=name;setPreset('free',true);},()=>drag=null);
+}
+const grip1=arrowGrip('F1',f=>F1=f),grip2=arrowGrip('F2',f=>F2=f);
 
 /* ===== パネル ===== */
 function dataHTML(){
@@ -323,6 +313,5 @@ window.__force=(a,b)=>{F1=a;F2=b;};   // 検証用フック
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>mode==='comp'?'合力 '+Math.hypot(F1.x+F2.x,F1.y+F2.y).toFixed(2)+' N':'斜面方向 '+(W*Math.sin(th*Math.PI/180)).toFixed(1)+' N';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

@@ -16,13 +16,8 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">1本指ドラッグ＝<b>月をつかんで動かす</b><br>位置をタップ＝<b>その月へジャンプ</b><br>あいた所をドラッグ＝<b>図を動かす</b>／ピンチ・ホイール＝<b>ズーム</b><br>ダブルタップ＝<b>表示をもとに戻す</b></div>
+    <div class="hint">1本指ドラッグ＝<b>月をつかんで動かす</b><br>位置をタップ＝<b>その月へジャンプ</b></div>
     <button class="panel-toggle" id="ptog">📊 データ</button>
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
 
     <div class="controls">
       <div class="seg" id="animSeg">
@@ -78,6 +73,7 @@
   </aside>
 </main>
 
+<script src="assets/drag.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -91,7 +87,6 @@ const ctx = cv.getContext('2d');
 /* virtual coordinate system 640 x 460 */
 const VW=640, VH=460;
 let scale=1, ox=0, oy=0, DPR=1;
-var VIEW={z:1,x:0,y:0};   /* 図のパン＆ズーム（manabi v2） */
 
 const state = {
   age: 0,          // 0..29.53
@@ -214,6 +209,7 @@ function draw(){
 
   const a  = ageFrac();
   const mp = moonPos(a);
+  placeGrip(ox+mp.x*scale,oy+mp.y*scale);
 
   /* --- 太陽の光（左から平行光・やわらかいビーム） --- */
   if(state.rays){
@@ -440,25 +436,17 @@ function setAgeFromPoint(vx,vy){
   a=((a%1)+1)%1;
   state.age=a*SYN;
 }
-let dragging=false;
-function down(ev){
+function pauseOrbit(){state.anim=false;syncAnimSeg();}
+function moveBody(ev){
   const v=toVirtual(ev);
-  const mp=moonPos(ageFrac());
-  const dm=Math.hypot(v.x-mp.x, v.y-mp.y);
-  const de=Math.hypot(v.x-earth.x, v.y-earth.y);
-  // 月の近く or 軌道付近をつかんだら操作開始
-  if(dm<40 || Math.abs(de-orbitR)<46){
-    dragging=true; state.anim=false; syncAnimSeg();
-    setAgeFromPoint(v.x,v.y); syncAge(); updatePanel();
-    ev.preventDefault();
-  }
+  setAgeFromPoint(v.x,v.y);syncAge();updatePanel();
 }
-function move(ev){ if(!dragging)return; const v=toVirtual(ev); setAgeFromPoint(v.x,v.y); syncAge(); updatePanel(); ev.preventDefault(); }
-function up(){ dragging=false; }
-cv.addEventListener('pointerdown',down);
-cv.addEventListener('pointermove',move);
-window.addEventListener('pointerup',up);
-window.addEventListener('pointercancel',up);
+const placeGrip=dragHandle(cv,moveBody,pauseOrbit);
+cv.addEventListener('click',ev=>{
+  const v=toVirtual(ev);
+  const distance=Math.hypot(v.x-earth.x,v.y-earth.y);
+  if(Math.abs(distance-orbitR)*scale<20){pauseOrbit();moveBody(ev);}
+});
 
 /* ============================================================
    コントロール配線
@@ -512,10 +500,6 @@ function resize(){
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
-  /* ユーザーのパン＆ズームを上乗せ */
-  ox=VIEW.z*(ox-st.width/2)+st.width/2+VIEW.x;
-  oy=VIEW.z*(oy-st.height/2)+st.height/2+VIEW.y;
-  scale*=VIEW.z;
 }
 window.addEventListener('resize',resize);
 
@@ -534,8 +518,7 @@ function loop(t){
 /* init */
 resize(); updatePanel(); syncAnimSeg();
 requestAnimationFrame(loop);
-window.observation=()=>'輝面 '+Math.round(litFrac(ageFrac())*100)+'%';
+window.observation=()=>phaseName(state.age)[0]+'　光る部分 '+Math.round(litFrac(ageFrac())*100)+'%';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

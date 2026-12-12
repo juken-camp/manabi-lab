@@ -16,13 +16,8 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">1本指ドラッグ＝<b>物体を動かす</b><br>焦点の内側に入れると<b>像が変わる</b><br>あいた所をドラッグ＝<b>図を動かす</b>／ピンチ・ホイール＝<b>ズーム</b><br>ダブルタップ＝<b>表示をもとに戻す</b></div>
+    <div class="hint">レンズの左側を横にドラッグ＝<b>物体を動かす</b><br>焦点の内側に入れると<b>像が変わる</b></div>
     <button class="panel-toggle" id="ptog">📊 データ</button>
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
 
     <div class="controls">
       <div class="seg" id="animSeg">
@@ -93,7 +88,6 @@ const TAU=Math.PI*2;
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const VW=640, VH=460;
 let scale=1, ox=0, oy=0, DPR=1, tNow=0;
-var VIEW={z:1,x:0,y:0};   /* 図のパン＆ズーム（manabi v2） */
 
 const PPC=9;                 // px / cm
 const lensX=302, axisY=232;  // レンズ位置・光軸
@@ -366,21 +360,37 @@ function updatePanel(){
    ============================================================ */
 function toV(ev){ const r=cv.getBoundingClientRect();
   return { x:((ev.clientX-r.left)-ox)/scale, y:((ev.clientY-r.top)-oy)/scale }; }
-let dragging=false;
-function grab(ev){
-  const v=toV(ev);
-  if(v.x < lensX-14 && v.y>10 && v.y<VH-10){
-    dragging=true; state.anim=false; syncAnim();
-    setA(v.x); ev.preventDefault();
-  }
-}
+cv.classList.add('horizontal');
+let gesture=null;
+cv.addEventListener('pointerdown',e=>{
+  const v=toV(e);
+  if(!e.isPrimary||e.button!==0||v.x>=lensX-14){gesture=null;return;}
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moving:false};
+  cv.setPointerCapture(e.pointerId);
+});
 function setA(vx){
   let a=(lensX-vx)/PPC; a=Math.max(2.5,Math.min(28,a));
   state.a=Math.round(a*10)/10; syncSliders(); updatePanel();
 }
-cv.addEventListener('pointerdown',grab);
-cv.addEventListener('pointermove',ev=>{ if(dragging){ setA(toV(ev).x); ev.preventDefault(); } });
-for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>dragging=false);
+cv.addEventListener('pointermove',e=>{
+  if(gesture?.id!==e.pointerId)return;
+  if(!gesture.moving){
+    const dx=Math.abs(e.clientX-gesture.x),dy=Math.abs(e.clientY-gesture.y);
+    if(dy>dx&&dy>7){gesture=null;return;}
+    if(dx<7)return;
+    gesture.moving=true;
+    state.anim=false;syncAnim();
+  }
+  setA(toV(e).x);
+});
+cv.addEventListener('pointerup',e=>{
+  if(gesture?.id===e.pointerId&&!gesture.moving&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<7){
+    const v=toV(e);
+    if(Math.abs(v.y-axisY)*scale<23){state.anim=false;syncAnim();setA(v.x);}
+  }
+  gesture=null;
+});
+cv.addEventListener('pointercancel',()=>gesture=null);
 
 /* ============================================================
    コントロール
@@ -419,10 +429,6 @@ function resize(){
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
-  /* ユーザーのパン＆ズームを上乗せ */
-  ox=VIEW.z*(ox-st.width/2)+st.width/2+VIEW.x;
-  oy=VIEW.z*(oy-st.height/2)+st.height/2+VIEW.y;
-  scale*=VIEW.z;
 }
 window.addEventListener('resize',resize);
 
@@ -439,8 +445,10 @@ function loop(t){
 }
 resize(); syncSliders(); updatePanel(); syncAnim();
 requestAnimationFrame(loop);
-window.observation=()=>compute().noImg?'焦点上':(compute().real?'実像 ':'虚像 ')+'×'+Math.abs(compute().m).toFixed(2);
+window.observation=()=>{
+  const s=compute();
+  return s.noImg?'焦点上・像なし':(s.real?'倒立実像 ':'正立虚像 ')+'×'+Math.abs(s.m).toFixed(2);
+};
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

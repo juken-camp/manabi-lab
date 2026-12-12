@@ -18,11 +18,6 @@
     <div class="hint"><b>深さ</b>を変えると水圧の矢印がのびる<br><b>密度</b>を変えると浮く・沈むが決まる</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
     <div class="controls">
       <div class="seg" id="modeSeg">
         <button data-m="solid" class="on">固体の圧力</button>
@@ -315,6 +310,5 @@ document.getElementById('btnDrop').onclick=()=>{ob={y:dens===1?0.15:-0.1,v:0};};
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>mode==='buoy'?'浮力 '+buoyCalc().Fb.toFixed(1)+' N':(mode==='solid'?F/S:RHOW*G*depth/100).toFixed(0)+' Pa';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

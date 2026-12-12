@@ -16,13 +16,8 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">スイッチをタップ＝<b>回路を入/切</b><br>「拡大」で<b>電極の中を見る</b><br>あいた所をドラッグ＝<b>図を動かす</b>／ピンチ・ホイール＝<b>ズーム</b><br>ダブルタップ＝<b>表示をもとに戻す</b></div>
+    <div class="hint">スイッチをタップ＝<b>回路を入/切</b><br>「電極の中」で<b>電子の受け渡しを見る</b></div>
     <button class="panel-toggle" id="ptog">📊 データ</button>
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
 
     <div class="controls">
       <div class="seg" id="swSeg">
@@ -31,7 +26,7 @@
       </div>
       <div class="seg" id="viewSeg">
         <button data-view="macro" class="on">全体</button>
-        <button data-view="micro">拡大</button>
+        <button data-view="micro">電極の中</button>
       </div>
       <div class="toggle on" id="eTog"><span>電子 e⁻</span><span class="sw"></span></div>
       <div class="toggle on" id="ionTog"><span>イオン</span><span class="sw"></span></div>
@@ -75,7 +70,7 @@
         <div class="pt"><span class="b">●</span><span><b>−極（亜鉛）</b>：Zn → Zn²⁺ + 2e⁻（<b>酸化</b>）。残った電子が導線を通って銅へ。これが電流のもと（電流の向きは電子と逆）。</span></div>
         <div class="pt"><span class="b">●</span><span><b>＋極（銅）</b>：溶液中の Cu²⁺ が電子を受けとり Cu²⁺ + 2e⁻ → Cu（<b>還元</b>）。銅が表面につき、青色がうすくなる。</span></div>
         <div class="pt"><span class="b">●</span><span>溶液の中では<b>イオンが移動</b>して電気を運ぶ。陽イオンは＋極側へ、陰イオンは−極側へ。<b>素焼き板</b>は2つの水溶液が急に混ざるのを抑えつつイオンを通す。</span></div>
-        <div class="note">確かめ方：スイッチを入/切して、流れる⇄止まるを見よう。「拡大」では、亜鉛が Zn²⁺ になってとけ出し、銅イオンが電子を受けとって銅になる原子レベルの出入りが見られる。</div>
+        <div class="note">確かめ方：スイッチを入/切して、流れる⇄止まるを見よう。「電極の中」では、亜鉛が Zn²⁺ になってとけ出し、銅イオンが電子を受けとって銅になる原子レベルの出入りが見られる。</div>
       </div>
 
     </div>
@@ -91,7 +86,6 @@ const TAU=Math.PI*2;
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const VW=640, VH=460;
 let scale=1, ox=0, oy=0, DPR=1, tNow=0;
-var VIEW={z:1,x:0,y:0};   /* 図のパン＆ズーム（manabi v2） */
 
 /* 色 */
 const COL={ zn:'#b9c2cc', znDark:'#7f8893', cu:'#d98a5a', cuDark:'#a85f38',
@@ -582,14 +576,15 @@ function updatePanel(){
 function toV(ev){ const r=cv.getBoundingClientRect();
   return { x:((ev.clientX-r.left)-ox)/scale, y:((ev.clientY-r.top)-oy)/scale }; }
 let swDown=null;
+cv.addEventListener('pointercancel',()=>swDown=null);
 cv.addEventListener('pointerdown',ev=>{
   swDown=null;
-  if(state.view!=='macro') return;
+  if(state.view!=='macro'||!ev.isPrimary||ev.button!==0)return;
   const v=toV(ev);
-  if(Math.abs(v.x-SW.x)<30 && Math.abs(v.y-SW.y)<30){ swDown={x:ev.clientX,y:ev.clientY}; }
+  if(Math.hypot(v.x-SW.x,v.y-SW.y)*scale<24){ swDown={id:ev.pointerId,x:ev.clientX,y:ev.clientY}; }
 });
 cv.addEventListener('pointerup',ev=>{
-  if(swDown && Math.hypot(ev.clientX-swDown.x, ev.clientY-swDown.y)<10){ setOn(!state.on); }
+  if(swDown?.id===ev.pointerId && Math.hypot(ev.clientX-swDown.x, ev.clientY-swDown.y)<10){ setOn(!state.on); }
   swDown=null;
 });
 
@@ -628,10 +623,6 @@ function resize(){
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
-  /* ユーザーのパン＆ズームを上乗せ */
-  ox=VIEW.z*(ox-st.width/2)+st.width/2+VIEW.x;
-  oy=VIEW.z*(oy-st.height/2)+st.height/2+VIEW.y;
-  scale*=VIEW.z;
 }
 window.addEventListener('resize',resize);
 
@@ -646,6 +637,5 @@ resize(); updatePanel();
 requestAnimationFrame(loop);
 window.observation=()=>state.on?'電子　Zn → Cu':'電流なし';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

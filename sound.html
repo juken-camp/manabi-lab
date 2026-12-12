@@ -18,11 +18,6 @@
     <div class="hint"><b>振動数</b>で音の高さ、<b>大きさ</b>で振幅が変わる<br><b>音を鳴らす</b>で実際の音も聞ける（音量注意）</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
     <div class="controls">
       <div class="seg" id="modeSeg">
         <button data-m="wave" class="on">波形</button>
@@ -327,6 +322,5 @@ showCls();
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>(mode==='mono'?monoF():fq)+' Hz';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

@@ -15,16 +15,11 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint"><b>電圧・抵抗</b>で粒の速さと明るさが変わる<br><b>スイッチ</b>を切ると回路が切れて消える<br>あいた所をドラッグ＝<b>図を動かす</b>／ピンチ・ホイール＝<b>ズーム</b><br>ダブルタップ＝<b>表示をもとに戻す</b></div>
+    <div class="hint"><b>直列・並列</b>でつなぎ方を変更。図の下に全体の電流と合成抵抗を表示<br>図の丸い<b>スイッチ</b>を押すと、電流が止まったり流れたりします</div>
     <button class="panel-toggle" id="ptog">📊 測定値</button>
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
 
     <div class="controls">
-      <div class="seg" id="modeSeg">
+      <div class="seg wiring" id="modeSeg">
         <button data-m="single" class="on">基本</button>
         <button data-m="series">直列</button>
         <button data-m="parallel">並列</button>
@@ -54,7 +49,6 @@
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let mode='single', V=4.5, R1=20, R2=20, closed=true, showDir=true;
 let DPR=1, cw=0, ch=0;
-var VIEW={z:1,x:0,y:0};   /* 図のパン＆ズーム（manabi v2） */
 const VW=660, VH=460;
 let phases=[];
 
@@ -103,7 +97,7 @@ function build(){
     bulbs=[{x:330,y:yU,I:I1,Vd:on?V:0,P:V*I1,label:'豆電球①',n:'①'},
            {x:330,y:yD,I:I2,Vd:on?V:0,P:V*I2,label:'豆電球②',n:'②'}];
     battery={x:330,y:yB,horiz:true}; sw={x:xL,y:(yMid+yB)/2,horiz:false};
-    fit={x:135,y:116,w:390,h:316};
+    fit={x:120,y:116,w:410,h:316};
   }
   else if(mode==='combo1'){
     /* ①を直列 → そのあと上下へ均等に枝分かれして②③が並列 */
@@ -119,7 +113,7 @@ function build(){
            {x:cx,y:yU,  I:Ih,  Vd:Vpar,    P:Ih*Ih*R2,    label:'豆電球②(並列)',n:'②'},
            {x:cx,y:yD,  I:Ih,  Vd:Vpar,    P:Ih*Ih*R2,    label:'豆電球③(並列)',n:'③'}];
     battery={x:330,y:yB,horiz:true}; sw={x:xL,y:(yMid+yB)/2,horiz:false};
-    fit={x:136,y:116,w:400,h:316};
+    fit={x:120,y:116,w:420,h:316};
   }
   else{ /* combo2 : ①の枝 ∥ ②③直列の枝（上下へ均等に枝分かれ） */
     const xL=150,xR=510,yMid=246,yU=166,yD=326,yB=396,jL=240,jR=460,cxT=350;
@@ -135,7 +129,7 @@ function build(){
            {x:300,y:yD,I:I2,Vd:on?I2*R2:0, P:I2*I2*R2, label:'豆電球②(直列)',n:'②'},
            {x:405,y:yD,I:I2,Vd:on?I2*R2:0, P:I2*I2*R2, label:'豆電球③(直列)',n:'③'}];
     battery={x:330,y:yB,horiz:true}; sw={x:xL,y:(yMid+yB)/2,horiz:false};
-    fit={x:135,y:116,w:390,h:316};
+    fit={x:120,y:116,w:410,h:316};
   }
   if(phases.length!==paths.length) phases=new Array(paths.length).fill(0);
   return {paths,bulbs,battery,sw,Itot,Rtot,fit};
@@ -242,6 +236,14 @@ function drawBattery(bt){
 }
 function drawSwitch(sw){
   const x=sw.x,y=sw.y;
+  ctx.save();
+  ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);
+  ctx.fillStyle=closed?'#54efd51f':'#ff887722';
+  ctx.fill();
+  ctx.lineWidth=1.6;
+  ctx.strokeStyle=closed?'#6ae3cd':'#ff9078';
+  ctx.stroke();
+  ctx.restore();
   if(!closed){
     // 回路を断つ（配線を背景色で塗りつぶして隙間を作る）
     ctx.fillStyle='#05060d';
@@ -272,14 +274,16 @@ function drawSwitch(sw){
 
 /* ===== ループ ===== */
 let switchPoint={};
+cv.addEventListener('pointercancel',()=>switchPoint.start=null);
 cv.addEventListener('pointerdown',e=>{
   const r=cv.getBoundingClientRect();
-  switchPoint.start=Math.hypot(e.clientX-r.left-switchPoint.x,e.clientY-r.top-switchPoint.y)<28;
+  switchPoint.start=e.isPrimary&&e.button===0&&Math.hypot(e.clientX-r.left-switchPoint.x,e.clientY-r.top-switchPoint.y)<24?e:null;
 });
 cv.addEventListener('pointerup',e=>{
   const r=cv.getBoundingClientRect();
-  if(switchPoint.start&&Math.hypot(e.clientX-r.left-switchPoint.x,e.clientY-r.top-switchPoint.y)<28)document.getElementById('tgSw').click();
-  switchPoint.start=false;
+  const start=switchPoint.start;
+  if(start?.pointerId===e.pointerId&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<9&&Math.hypot(e.clientX-r.left-switchPoint.x,e.clientY-r.top-switchPoint.y)<24)document.getElementById('tgSw').click();
+  switchPoint.start=null;
 });
 let last=performance.now();
 function loop(t){
@@ -301,7 +305,6 @@ function loop(t){
   const availW=cw;
   let s=Math.min(availW/FIT.w, ch/FIT.h);
   let vtx=(availW-FIT.w*s)/2 - FIT.x*s, vty=(ch-FIT.h*s)/2 - FIT.y*s;
-  vtx=VIEW.z*(vtx-cw/2)+cw/2+VIEW.x; vty=VIEW.z*(vty-ch/2)+ch/2+VIEW.y; s*=VIEW.z;
   switchPoint.x=vtx+s*c.sw.x;switchPoint.y=vty+s*c.sw.y;
   ctx.save();ctx.translate(vtx,vty);ctx.scale(s,s);
 
@@ -412,8 +415,10 @@ function updateMeter(c){
 
 /* ===== 起動 ===== */
 resize();renderPanel();requestAnimationFrame(loop);
-window.observation=()=>'全体 '+fmtA(build().Itot)+' A';
+window.observation=()=>{
+  const {Itot,Rtot}=build();
+  return closed?'電流 '+fmtA(Itot)+' A　抵抗 '+Number(Rtot.toFixed(1))+' Ω':'スイッチ切　0 A';
+};
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

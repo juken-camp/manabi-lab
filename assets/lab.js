@@ -44,20 +44,34 @@
     update();
     setInterval(update,150);
   }
-  if($('.zoomctl'))tools.append($('.zoomctl'));
-  if(!$('.ctl-head')){
-    const button=document.createElement('button');
-    button.className='ctl-head';
-    button.innerHTML='条件を変える<span>⌄</span>';
-    controls.prepend(button);
-    button.onclick=()=>controls.classList.toggle('min');
-  }
   if(id==='solar'){
     const side=document.createElement('aside');
     side.innerHTML='<div class="panelbody"><h2>天体データ</h2><div id="facts"></div><p class="note">天体を選ぶと特徴を表示します。距離と大きさは見やすく調整しています。円軌道上で公転周期を比べるモデルです。1 AU は地球と太陽の平均距離です。</p></div>';
     main.append(side);
     $('#facts').append($('#chip'));
   }
+  // On a narrow screen jump between the two panels without changing the diagram.
+  const sidePanel=$('aside');
+  const jump=document.createElement('button');
+  jump.id='jump';
+  tools.append(jump);
+  const inData=()=>sidePanel.getBoundingClientRect().top<=pane.getBoundingClientRect().bottom+18 ||
+    (scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-2);
+  const jumpLabel=()=>{
+    if(!jump.offsetWidth)return;
+    const label=inData()?'操作へ ↑':id==='solar'?'天体データ ↓':'データ ↓';
+    if(jump.textContent!==label)jump.textContent=label;
+  };
+  jump.onclick=()=>{
+    const target=inData()?controls:sidePanel;
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    window.scrollTo(0,target===controls?0:scrollY+target.getBoundingClientRect().top-pane.offsetHeight-10);
+  };
+  addEventListener('scroll',jumpLabel,{passive:true});
+  addEventListener('resize',jumpLabel);
+  new ResizeObserver(jumpLabel).observe(main);
+  jumpLabel();
   const wide=$('#wide');
   wide.insertAdjacentHTML('afterend','<button id="settings" aria-expanded="false">条件を変える</button>');
   const settings=$('#settings');
@@ -65,7 +79,6 @@
     document.body.classList.toggle('adjust',on);
     settings.setAttribute('aria-expanded',on);
     settings.textContent=on?'条件を隠す':'条件を変える';
-    if(on)controls.classList.remove('min');
   }
   settings.onclick=()=>expose(!document.body.classList.contains('adjust'));
   function setWide(on){
@@ -75,6 +88,8 @@
     wide.setAttribute('aria-pressed',on);
     if(on)window.scrollTo(0,0);
   }
+  const compact=matchMedia('(max-width:720px) and (orientation:portrait), (max-width:595px)');
+  compact.addEventListener('change',()=>{if(compact.matches)setWide(false)});
   wide.onclick=()=>setWide(!document.body.classList.contains('wide'));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)setWide(false)});
   const dialog=document.createElement('dialog');
@@ -116,7 +131,6 @@
     for(const b of document.querySelectorAll('.seg button,.tabbar button,.toggle')){
       b.setAttribute(b.matches('.toggle')?'aria-checked':'aria-pressed',b.classList.contains('on'));
     }
-    $('.ctl-head').setAttribute('aria-expanded',!controls.classList.contains('min'));
   }
   const obs=new MutationObserver(sync);
   for(const el of [controls,$('.tabbar')])if(el)obs.observe(el,{subtree:true,attributes:true,attributeFilter:['class']});

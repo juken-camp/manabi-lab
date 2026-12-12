@@ -16,13 +16,8 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">1本指ドラッグ＝<b>金星をつかんで動かす</b><br>位置をタップ＝<b>その位置へジャンプ</b><br>あいた所をドラッグ＝<b>図を動かす</b>／ピンチ・ホイール＝<b>ズーム</b><br>ダブルタップ＝<b>表示をもとに戻す</b></div>
+    <div class="hint">1本指ドラッグ＝<b>金星をつかんで動かす</b><br>位置をタップ＝<b>その位置へジャンプ</b></div>
     <button class="panel-toggle" id="ptog">📊 データ</button>
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
 
     <div class="controls">
       <div class="seg" id="animSeg">
@@ -76,6 +71,7 @@
   </aside>
 </main>
 
+<script src="assets/drag.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -89,7 +85,6 @@ const ctx=cv.getContext('2d');
 
 const VW=640, VH=460;
 let scale=1, ox=0, oy=0, DPR=1;
-var VIEW={z:1,x:0,y:0};   /* 図のパン＆ズーム（manabi v2） */
 
 /* シーン配置（仮想座標）：太陽中心・地球は下に固定 */
 const SUN={x:250,y:222};
@@ -228,6 +223,7 @@ function draw(){
   ctx.save(); ctx.translate(ox,oy); ctx.scale(scale,scale);
 
   const vp=venusPos(state.day);
+  placeGrip(ox+vp.x*scale,oy+vp.y*scale);
 
   /* 太陽光（左上から放射状の代わりに、内側を満たす淡い光） */
   if(state.rays){
@@ -406,19 +402,17 @@ function setDayFromPoint(vx,vy){
   d=((d%SYNODIC)+SYNODIC)%SYNODIC;
   state.day=d;
 }
-let dragging=false;
-cv.addEventListener('pointerdown',ev=>{
-  const v=toVirtual(ev), vp=venusPos(state.day);
-  const dm=Math.hypot(v.x-vp.x,v.y-vp.y);
-  const ds=Math.hypot(v.x-SUN.x,v.y-SUN.y);
-  if(dm<42 || Math.abs(ds-RV)<46){
-    dragging=true; state.anim=false; syncAnim();
-    setDayFromPoint(v.x,v.y); syncDay(); updatePanel(); ev.preventDefault();
-  }
+function pauseOrbit(){state.anim=false;syncAnim();}
+function moveBody(ev){
+  const v=toVirtual(ev);
+  setDayFromPoint(v.x,v.y);syncDay();updatePanel();
+}
+const placeGrip=dragHandle(cv,moveBody,pauseOrbit);
+cv.addEventListener('click',ev=>{
+  const v=toVirtual(ev);
+  const distance=Math.hypot(v.x-SUN.x,v.y-SUN.y);
+  if(Math.abs(distance-RV)*scale<20){pauseOrbit();moveBody(ev);}
 });
-cv.addEventListener('pointermove',ev=>{ if(!dragging)return;
-  const v=toVirtual(ev); setDayFromPoint(v.x,v.y); syncDay(); updatePanel(); ev.preventDefault(); });
-for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>dragging=false);
 
 /* ============================================================
    コントロール
@@ -459,10 +453,6 @@ function resize(){
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
-  /* ユーザーのパン＆ズームを上乗せ */
-  ox=VIEW.z*(ox-st.width/2)+st.width/2+VIEW.x;
-  oy=VIEW.z*(oy-st.height/2)+st.height/2+VIEW.y;
-  scale*=VIEW.z;
 }
 window.addEventListener('resize',resize);
 
@@ -479,8 +469,11 @@ function loop(t){
 
 resize(); updatePanel(); syncAnim();
 requestAnimationFrame(loop);
-window.observation=()=>'輝面 '+Math.round(litFrac(venusPos(state.day))*100)+'%';
+window.observation=()=>{
+  const p=venusPos(state.day);
+  const when=elongDeg(p)<9?'太陽の近く':p.x<SUN.x?'夕方・西':'明け方・東';
+  return when+'　光る部分 '+Math.round(litFrac(p)*100)+'%';
+};
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

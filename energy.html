@@ -18,11 +18,6 @@
     <div class="hint"><b>高さ・質量</b>を変えてエネルギーの移り変わりを見よう<br><b>摩擦</b>を入れると熱に変わって減っていく</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
-    <div class="zoomctl" id="zoomCtl">
-      <button type="button" data-zz="in" aria-label="拡大">＋</button>
-      <button type="button" data-zz="out" aria-label="縮小">−</button>
-      <button type="button" data-zz="reset" aria-label="表示をもとに戻す">⟲</button>
-    </div>
     <div class="controls">
       <div class="seg" id="modeSeg">
         <button data-m="coaster" class="on">コースター</button>
@@ -383,6 +378,5 @@ resetSim();
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>'速さ '+energies().v.toFixed(1)+' m/s';
 </script>
-<script src="assets/zoom.js"></script>
 </body>
 </html>

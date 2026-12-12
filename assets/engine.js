@@ -41,7 +41,6 @@ var drawBackdrop=function(){
 };
 
 /* ===== ループ（FIT写像つき） ===== */
-const VIEW={z:1,x:0,y:0};
 let VST={s:1,ox:0,oy:0};
 function ptrV(e){const r=cv.getBoundingClientRect();
   return {x:(e.clientX-r.left-VST.ox)/VST.s, y:(e.clientY-r.top-VST.oy)/VST.s};}
@@ -54,8 +53,8 @@ function loop(t){
   drawBackdrop(dt);
   const FIT=getFIT();
   const availW=cw;
-  const s=VIEW.z*Math.min(availW/FIT.w, ch/FIT.h);
-  const ox=VIEW.x+(availW-FIT.w*s)/2-FIT.x*s, oy=VIEW.y+(ch-FIT.h*s)/2-FIT.y*s;
+  const s=Math.min(availW/FIT.w, ch/FIT.h);
+  const ox=(availW-FIT.w*s)/2-FIT.x*s, oy=(ch-FIT.h*s)/2-FIT.y*s;
   VST={s,ox,oy};
   ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
   drawSim(dt);
