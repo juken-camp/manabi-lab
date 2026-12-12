@@ -45,7 +45,7 @@ with sync_playwright() as p:
         painted()
         page.evaluate("""()=>{
           const cards=[...document.querySelectorAll('.card')];
-          if(cards.length!==38)throw Error('Missing card');
+          if(cards.length!==39)throw Error('Missing card');
           for(const card of cards){
             const p=card.querySelector('.caption p');
             if(p.offsetHeight>2*parseFloat(getComputedStyle(p).lineHeight)+1||
@@ -79,5 +79,5 @@ with sync_playwright() as p:
               if(ctx.getImageData(x,y,1,1).data[0]<50)fail('missing bulb');
             }""")
     assert not errors,errors
-    print('PASS',browser.browser_type.name,len(sizes),'layouts, 38 cards, 5 circuits')
+    print('PASS',browser.browser_type.name,len(sizes),'layouts, 39 cards, 5 circuits')
     browser.close()

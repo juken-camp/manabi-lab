@@ -1,0 +1,51 @@
+.stars .task{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:9px 12px;font-size:clamp(13px,1.15vw,19px)}
+.stars .task b{margin:0}
+.stars .task span{color:var(--amber-soft);font-weight:700}
+.stars #cv{display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,#102444,#060c18 75%);container-type:size}
+.stars svg{font-weight:600}
+.stars #map,.stars #ground{width:100%;min-height:0;flex:7}
+.stars #ground{flex:3;border-top:1px solid var(--line);background:linear-gradient(#091329,#112945)}
+@container (min-width:470px) and (aspect-ratio > 1.06){
+  .stars #map{width:52%;height:100%;position:absolute;left:0}
+  .stars #ground{position:absolute;right:1%;top:50%;transform:translateY(-50%);width:47%;height:auto;max-height:95%;border:1px solid var(--line);border-radius:14px}
+}
+.stars [data-star],.stars [data-position]{cursor:pointer;touch-action:manipulation}
+.stars [data-star]:hover text,.stars [data-position]:hover text{fill:white}
+.stars .tools .summary{line-height:1.45;flex:1}
+.stars .summary small{display:block;font-weight:500;color:#d8e6f9}
+.stars .controls{gap:12px}
+.stars #times small{display:block;color:inherit;font-size:.95em}
+.stars #times button{line-height:1.4;padding:6px 0}
+.stars .quick-actions button{font-size:clamp(12px,1vw,16px)}
+.stars .sl{margin:6px 0}
+.stars #target{margin-top:5px}
+.stars .year #monthGroup{order:-1}
+.stars .year #mode{order:-2}
+.stars #readings h3{margin:0 0 6px}
+.stars #readings .quick-actions{margin-bottom:16px}
+.stars #readings button{font-variant-numeric:tabular-nums;color:var(--cyan-soft);font-size:.93em}
+.stars #readings button span{display:block;color:var(--text);font-size:.9em}
+.stars #readings button.on{border-color:var(--cyan);background:#123837}
+.stars .note{margin:10px 0 16px;padding:12px;font-size:.94em}
+.stars .meter{padding:9px 0}
+@media(max-width:720px) and (orientation:portrait),(max-width:595px){
+  .stars .visual{height:clamp(315px,122vw,57svh)}
+  .stars .task{padding:5px 9px}
+  .stars .controls{gap:8px}
+  .stars .sl{margin:2px 0}
+  .stars .quick-actions button{font-size:14px}
+  .stars .tools{padding:6px 8px}
+  .stars .tools .summary small{font-size:clamp(11px,3.25vw,14px)}
+  .stars .controls *,.stars aside *{scroll-margin-top:58svh}
+}
+@media(max-height:520px) and (min-width:596px){
+  .stars .task{padding:3px 9px}
+  .stars .tools{padding:4px 8px}
+  .stars .tools .summary{font-size:13px}
+}
+@media(max-height:655px) and (orientation:portrait){
+  .stars .visual{height:63svh}
+  .stars .controls *,.stars aside *{scroll-margin-top:64svh}
+}
+.stars [data-turn],.stars [data-turn] circle{cursor:grab;touch-action:none}
+.stars [data-turn]:active{cursor:grabbing}

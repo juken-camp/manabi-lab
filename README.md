@@ -2,7 +2,7 @@
 
 [教材一覧を開く](https://manabi-lab.vercel.app/)　｜　[太陽系](https://manabi-lab.vercel.app/solar.html)　｜　[状態変化と粒子](https://manabi-lab.vercel.app/particle.html)　｜　[遺伝](https://manabi-lab.vercel.app/gene.html)
 
-中学生が条件を一つ変え、変化を予想して確かめるための理科30教材と数学8教材。授業では「大画面」で図を見せ、個人学習では条件を変えながら図とデータを比べられる。
+中学生が条件を一つ変え、変化を予想して確かめるための理科31教材と数学8教材。授業では「大画面」で図を見せ、個人学習では条件を変えながら図とデータを比べられる。
 
 ## タッチ操作
 
@@ -10,6 +10,14 @@
 - スマートフォンの縦画面では図の下の「データ」「操作へ」で移動する。回路の丸いスイッチ、月や金星、力の矢印、図形の点などは図の中から直接操作できる。
 - 太陽系では天体を選んでも視点が変わらない。3D表示では横スワイプで向きを変える。「斜め」「真上」「横」で視点をそろえられる。名前が重なる場合は選択した天体を優先する。
 - 教室では横向きや広い画面で「大画面」を使える。電池の「電極の中」は電子の受け渡しを示す別の図に切り替える。
+
+## 星の方角を読む（39教材版）
+
+[星の見え方](stars.html) は、中学理科の模式図から時刻と東・南・西の方角を読むための教材。実際の日時の空を調べる場合は [星空と星の動き](sky.html) を使う。
+
+- 基準の月に星Aを追う。緑の観測者を動かすと、18時に東の地平線、0時に南中、6時に西の地平線となる。地上で南を向いた図では東が左、西が右。星を押すと別の星も追える。
+- 公転の図では軌道上の点を押すか地球をドラッグする。真夜中の南は太陽から地球を通る線の先にある。1か月後の同じ時刻と、同じ月の2時間後を比較できる。
+- 地軸の傾きを省き、北緯36°、太陽時、円軌道、1か月で30°、1日内は公転なしとしたモデル。A〜Lは天の赤道上に30°間隔で置いた仮の恒星。自転図の外周は観測者から見た方向の目盛り。南の空は方位角と高度を計算して描く。地平線上では出入りの位置を示す。昼や薄明に肉眼で観測できることを意味しない。
 
 ## 38教材版の変更点
 
@@ -123,11 +131,13 @@ python tests/diagrams.py
 python tests/visuals.py
 python tests/mitosis.py
 python tests/observations.py
+python tests/directions.py
 python -m playwright install webkit
 WEBKIT=1 WIDTHS=390 python tests/browser.py
 WEBKIT=1 python tests/visuals.py
 WEBKIT=1 python tests/mitosis.py
 WEBKIT=1 python tests/observations.py
+WEBKIT=1 python tests/directions.py
 WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 ```
 
@@ -135,6 +145,7 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 - `tests/diagrams.py` は血液・湿度・金星・太陽のカードの形状や間隔と、各SVG教材の初期値と12通りの操作後の文字の重なり・はみ出しを検査する。
 - `tests/visuals.py` は9種類の画面サイズで、一覧の折り返し、電気回路5種類のスイッチの位置、再表示後の描画を検査する。月の暗部と星の重なり、三平方の定理の正方形も確認する。
 - `tests/mitosis.py` は9画面で各段階の解説が図の直下に収まることを検査する。分離の途中で紡錘糸と染色体が離れないこと、再生・一時停止・再開も確認する。
+- `tests/directions.py` は12個の星・12か月・24時刻の計算、自転・公転図の576状態、画面9種類、観測者と地球のドラッグ、星の選択を検査する。
 - `tests/observations.py` は血液の全経路の連続性と停止・再生、濃度の式と表の間隔、星空の日時・観察地・方角の変更と星の選択、9画面での星図108通りのラベルを確認する。日本国外のタイムゾーンでも日本時間で日をまたぐことを検査する。
 - `tests/science.js` はページ上の計算を直接呼ぶ。例として、エネルギーは3種の運動、4通りの高さ、摩擦の有無で各1,600ステップを検証する。これは代表条件での回帰検査であり、全入力値の検証や教科監修を保証するものではない。
 - `WIDTHS` はカンマ区切り。既定の Chromium は `/usr/bin/chromium`。管理環境でブラウザとOSの証明書ストアが異なる場合のみ `SYSTEM_TLS_FETCH=1` を指定すると、同じ本番URLからOSの証明書検証を通して応答を取得し、ブラウザ内で実行する。
@@ -143,4 +154,4 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 
 GitHub の `main` が Vercel の本番に連動する。公開前に `git diff --cached --check` と差分、テスト結果、リモート先端を確認する。公開後は [本番](https://manabi-lab.vercel.app/) の割り当て先、コミット、HTTP応答、ブラウザでの操作を確認する。
 
-星空追加・血液と溶解度の改訂前の配信先は `dpl_JB749mE9zv9rqhSU7MoAh7Q77ndf`（[6d3a227](https://github.com/juken-camp/manabi-lab/tree/6d3a22724f6b2c7bbe62662f31e7a8c8c3b100cd)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
+「星の見え方」追加前の配信先は `dpl_5BC7LzL3DEUn6JrcutEELjtHtQYf`（[0709a81](https://github.com/juken-camp/manabi-lab/tree/0709a8166c03d00334777d093d9c2999df3ee612)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。

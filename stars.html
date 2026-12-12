@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星の見え方｜まなびラボ</title>
+<meta name="description" content="夕方・真夜中・明け方の東西南を、地球の自転と公転から読み取ろう。まなびラボ by JUKEN CAMP。">
+<meta name="author" content="JUKEN CAMP">
+<meta name="theme-color" content="#0a1323">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/atom-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="まなびラボ">
+<meta property="og:title" content="星の見え方｜まなびラボ">
+<meta property="og:description" content="夕方・真夜中・明け方の東西南を、地球の自転と公転から読み取ろう。まなびラボ by JUKEN CAMP。">
+<meta property="og:url" content="https://manabi-lab.vercel.app/stars.html">
+<meta property="og:image" content="https://manabi-lab.vercel.app/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="まなびラボ by JUKEN CAMP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/stars.css">
+</head>
+<body class="stars">
+<header><a class="home" href="./">← 一覧</a><h1>星の見え方</h1></header>
+<main>
+  <div class="stage">
+    <div class="task"><b id="dateLabel"></b><span id="timeLabel"></span></div>
+    <div id="cv">
+      <svg id="map" viewBox="-220 -220 440 440" aria-label="北極側から見た図"></svg>
+      <svg id="ground" viewBox="0 0 460 188" aria-label="地上から南を向いた空"></svg>
+    </div>
+    <span class="summary"></span>
+    <div class="controls">
+      <div class="seg" id="mode" role="group" aria-label="地球の動き"><button>自転と時刻</button><button>公転と季節</button></div>
+      <div id="timeGroup">
+        <div class="seg" id="times" role="group" aria-label="時刻を選ぶ"><button>夕方<small>18時</small></button><button>真夜中<small>0時</small></button><button>明け方<small>6時</small></button><button>正午<small>12時</small></button></div>
+        <div class="sl"><label>時刻</label><input id="hour" type="range" min="-6" max="17" value="0"><b></b></div>
+        <div class="quick-actions thirds"><button id="before">−2時間</button><button id="play" class="warm">▶ 再生</button><button id="after">＋2時間</button></div>
+      </div>
+      <div id="monthGroup">
+        <div class="sl"><label>地球の位置</label><input id="month" type="range" min="-12" max="12" value="0"><b></b></div>
+        <div class="quick-actions"><button id="prev">−1か月</button><button id="next">＋1か月</button></div>
+      </div>
+      <label class="caption">追いかける星<select id="target"></select></label>
+      <button id="reset">↺ はじめに戻す</button>
+    </div>
+  </div>
+  <aside>
+    <div class="tabbar"><button class="on" data-tab="data">データ</button><button data-tab="ex">解説</button></div>
+    <div class="panelbody">
+      <div id="readings"></div>
+      <div id="explanation" hidden>
+        <h3>① 太陽から時刻を読む</h3>
+        <p>自転の図は北極側から見た地球。太陽に正面を向けると正午、その反対側が真夜中だよ。地球は反時計回りに自転する。正午から夜に入る境目が夕方、夜から朝に入る境目が明け方。</p>
+        <h3>② 観測者から方角を読む</h3>
+        <p>地球の中心から観測者の点へ線をのばそう。北極側から見た図でその先の星が南中するよ。南中とは星が真南を通ること。自転で進む向きが東、逆が西。地上で南を向くと、左が東、右が西だよ。</p>
+        <p>星は地軸のまわりを1時間に約15°動いて見える。A〜Lは30°ずつ離れているから、2時間で星1つ分。地平線に沿って測った角度とは違うよ。</p>
+        <h3>③ 同じ時刻で季節を比べる</h3>
+        <p>公転の図で、太陽から地球を通る線をのばすと、真夜中に南中する星が分かるよ。地球は1か月で約30°公転する。だから同じ星の南中は約2時間早まるよ。</p>
+        <p>「はじめに戻す」から2時間進めた空と、もう一度戻して1か月進めた空を比べよう。</p>
+        <h3>この図の約束</h3>
+        <p>北緯36°で、天の赤道上に等間隔に置いた仮の星を使うよ。自転の図の円は観測者を中心とした方向の目盛り。地球の大きさや星までの距離は縮尺通りではないよ。</p>
+        <p>地軸の傾きと公転速度の変化を省き、太陽の南中を12時とする。6時・18時は日の出・日の入りの目安。昼や薄明でも位置を示すために星を描くよ。地平線上は出入りの境目。実際の星では出る方角や南中高度、見える時間が違うよ。</p>
+        <a class="cyan" href="sky.html">実際の日時で星空を調べる ↗</a>
+      </div>
+    </div>
+  </aside>
+</main>
+<script src="assets/catalog.js"></script>
+<script src="assets/directions.js"></script>
+<script src="assets/lab.js"></script>
+</body>
+</html>

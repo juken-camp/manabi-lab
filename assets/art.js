@@ -122,6 +122,12 @@ function illustration(id,c){
     pressure:()=>line('M53 73H227V123H53Z',b,1,'#194b79')+line('M53 73H227',b,3)+
       line('M104 47H176V99H104Z',a,3,'#986538')+line('M104 73H176V99H104Z',b,1,b+'55')+
       dot(140,73,4,w)+arrow(140,73,140,24,m,4)+arrow(140,73,140,122,r,4),
+    stars:()=>glow(64,78,33)+ball(64,78,16,a)+
+      line('M88 78H123',a,2,'none',dash)+ball(145,78,22,b)+
+      line('M145 56A22 22 0 0 1 145 100Z','#122849',1,'#122849')+
+      line('M167 31V124',b,2,'none',dash)+arrow(170,78,214,78,m,3)+
+      dot(167,78,4,m)+glow(230,78,20)+line('M230 65L233 75L242 78L233 81L230 91L227 81L218 78L227 75Z',a,1,a)+
+      dot(167,31,4,w)+dot(167,124,4,w),
     sky:()=>{
       // The Big Dipper, bowl towards the right.
       const points=[[44,79],[89,58],[121,66],[162,73],[178,103],[237,88],[236,47]];

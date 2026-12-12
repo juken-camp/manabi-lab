@@ -139,6 +139,31 @@
         close(model.prob,1-a*b/4);
       }
       break;
+    case 'stars':{
+      const {model}=directions;
+      // For an equatorial star the time from rising to transit is 6 h.
+      for(let month=0;month<12;month++){
+        for(let star=0;star<12;star++){
+          const t=(star-month+12)*2;
+          for(const [dt,az,alt] of [[-6,-90,0],[0,0,54],[6,90,0]]){
+            const v=model((t+dt)%24,month,star);
+            close(v.az,az);close(v.altitude,alt);close(v.transit,t%24);
+            if(!v.above)throw Error('horizon');
+          }
+          for(let h=0;h<24;h++){
+            const v=model(h,month,star);
+            close(v.south,model((h+2)%24,(month+11)%12,star).south);
+            close(v.east,(v.south+3)%12);close(v.west,(v.south+9)%12);
+            if(v.above!==(v.altitude>=-1e-6))throw Error('visibility');
+          }
+        }
+      }
+      for(const [h,e,s,w] of [[18,0,9,6],[0,3,0,9],[6,6,3,0],[12,9,6,3]]){
+        const v=model(h,0,0);
+        close(v.east,e);close(v.south,s);close(v.west,w);
+      }
+      break;
+    }
     case 'sky':{
       // Topocentric, no refraction. PyEphem, Tokyo, 2026-01-15 22:00 JST.
       const ms=Date.UTC(2026,0,15,13);
