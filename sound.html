@@ -62,7 +62,6 @@
     <div class="tabbar">
       <button data-tab="data" class="on">データ</button>
       <button data-tab="ex">解説</button>
-      <button data-tab="quiz">クイズ</button>
     </div>
     <div class="panelbody" id="panelbody"></div>
   </aside>
@@ -297,17 +296,6 @@ function exHTML(){
   <div class="note">ヒトに聞こえるのはおよそ<b>20〜20000Hz</b>。それより高い音は<b>超音波</b>といい、コウモリやイルカが使っています。</div>
   </div>`;
 }
-const QUIZ_PERFECT='パーフェクト！音の博士🔊';
-const QBANK=[
- {q:'音の高さを決めるのは？',o:['振幅','振動数','音の速さ'],a:1,e:'振動数（1秒間に振動する回数）が大きいほど高い音になります。'},
- {q:'同じ高さの音で、大きさに関係するのは？',o:['振幅','振動数','波長'],a:0,e:'振幅（振動のはば）が大きいほど大きい音になります。'},
- {q:'同じ時間に波の数が多い音は？',o:['高い音','大きい音','低い音'],a:0,e:'同じ時間に波の数が多い＝振動数が大きい＝高い音です。'},
- {q:'モノコードの弦を短くすると音は？',o:['高くなる','低くなる','変わらない'],a:0,e:'振動する部分が短いほど振動数が大きくなり、高い音が出ます。'},
- {q:'モノコードの弦を強く張ると音は？',o:['高くなる','低くなる','大きくなるだけ'],a:0,e:'強く張るほど振動数が大きくなり、高い音になります。'},
- {q:'弦を強くはじくと変わるのは？',o:['音の高さ','音の大きさ','音の速さ'],a:1,e:'はじく強さで変わるのは振幅＝音の大きさ。高さは変わりません。'},
- {q:'真空中では音は？',o:['速く伝わる','伝わらない','光と同じ速さで伝わる'],a:1,e:'音は物質の振動が伝わる波なので、伝えるものがない真空では伝わりません。'},
- {q:'空気中の音の速さはおよそ？',o:['約34 m/s','約340 m/s','約30万 km/s'],a:1,e:'約340m/s。雷が光ってから音が届くまでの時間で距離がわかります。'},
-];
 
 /* ===== コントロール ===== */
 function silence(){
@@ -322,7 +310,7 @@ function showCls(){
   document.querySelectorAll('.cc').forEach(el=>el.classList.toggle('hide',mode!=='comp'));
   document.querySelectorAll('.cm').forEach(el=>el.classList.toggle('hide',mode!=='mono'));
 }
-bindSeg('modeSeg',v=>{mode=v;silence();showCls();refreshSound();if(activeTab!=='quiz')renderPanel();});
+bindSeg('modeSeg',v=>{mode=v;silence();showCls();refreshSound();renderPanel();});
 bindSlider('fq',v=>v+' Hz',v=>{fq=v;refreshSound();});
 bindSlider('am',v=>v+' %',v=>{am=v;refreshSound();});
 bindToggle('tgSnd',v=>{sndOn=v;refreshSound();});

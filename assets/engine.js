@@ -1,4 +1,4 @@
-/* ===== まなびラボ共通基盤（サイズ・ループ・パネル・クイズ・描画ヘルパ） ===== */
+/* ===== まなびラボ共通基盤（サイズ・ループ・パネル・描画ヘルパ） ===== */
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let DPR=1, cw=0, ch=0;
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2);const r=cv.getBoundingClientRect();cw=r.width;ch=r.height;cv.width=Math.max(1,cw*DPR);cv.height=Math.max(1,ch*DPR);}
@@ -87,44 +87,6 @@ function renderPanel(){
   const body=document.getElementById('panelbody');
   if(activeTab==='data')body.innerHTML=dataHTML();
   else if(activeTab==='ex')body.innerHTML=exHTML();
-  else{body.innerHTML=quizHTML();bindQuiz();body.scrollTop=0;}
 }
 function setT(id,val){const el=document.getElementById(id);if(el&&el.textContent!==String(val))el.textContent=val;}
 function setW(id,pct){const el=document.getElementById(id);if(el)el.style.width=clamp(pct,0,100).toFixed(0)+'%';}
-
-/* ===== クイズ（QBANK と QUIZ_PERFECT は単元側で定義） ===== */
-let quiz=null;
-function newQuiz(){return {active:true,order:[...Array(QBANK.length).keys()].sort(()=>Math.random()-0.5).slice(0,6),idx:0,score:0,answered:null};}
-function quizHTML(){
-  if(!quiz||!quiz.active)return `<div class="empty"><span class="big">📝</span>このページのクイズに挑戦！<br>予想してから答えよう。<button class="btn primary" id="qstart" style="margin-top:14px">クイズを始める</button></div>`;
-  const Q=QBANK[quiz.order[quiz.idx]];
-  const opts=Q.o.map((o,i)=>{
-    let cls='quiz-opt';
-    if(quiz.answered!=null){if(i===Q.a)cls+=' ok';else if(i===quiz.answered)cls+=' ng';}
-    return `<button class="${cls}" data-i="${i}" ${quiz.answered!=null?'disabled':''}>${o}</button>`;
-  }).join('');
-  let fb='';
-  if(quiz.answered!=null){const ok=quiz.answered===Q.a;
-    fb=`<div class="quiz-fb show ${ok?'ok':'ng'}"><span class="lab">${ok?'正解':'おしい'}</span>${Q.e}</div>`;}
-  const next=quiz.answered!=null?`<button class="btn primary" id="qnext">${quiz.idx<quiz.order.length-1?'次の問題 →':'結果を見る'}</button>`:'';
-  return `<div class="quiz-prog">Q ${quiz.idx+1} / ${quiz.order.length} ・ SCORE ${quiz.score}</div>
-    <div class="quiz-q"><span class="num">Q${quiz.idx+1}</span>${Q.q}</div>${opts}${fb}${next}`;
-}
-function bindQuiz(){
-  const s=document.getElementById('qstart');if(s)s.onclick=()=>{quiz=newQuiz();renderPanel();};
-  document.querySelectorAll('.quiz-opt').forEach(b=>b.onclick=()=>{
-    if(quiz.answered!=null)return;quiz.answered=+b.dataset.i;
-    if(quiz.answered===QBANK[quiz.order[quiz.idx]].a)quiz.score++;renderPanel();
-  });
-  const n=document.getElementById('qnext');if(n)n.onclick=()=>{
-    if(quiz.idx<quiz.order.length-1){quiz.idx++;quiz.answered=null;renderPanel();}
-    else{
-      const sc=quiz.score,tot=quiz.order.length;
-      const msg=sc===tot?QUIZ_PERFECT:sc>=tot*0.6?'よくできました！':'解説タブを見て復習しよう。';
-      document.getElementById('panelbody').innerHTML=`<div class="quiz-result"><div class="score">${sc}/${tot}</div><div class="lab">${msg}</div><button class="btn primary" id="qretry">もう一度</button></div>`;
-      document.getElementById('qretry').onclick=()=>{quiz=newQuiz();renderPanel();};
-      quiz.active=false;
-      window.Lab?.record(sc===tot);
-    }
-  };
-}

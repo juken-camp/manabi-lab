@@ -2,21 +2,12 @@
   const $=s=>document.querySelector(s);
   const id=location.pathname.split('/').pop().replace(/\.html$/,'');
   const lesson=Lessons.find(l=>l.id===id);
-  const {title,field,task}=lesson;
-  const next=Lessons.find((l,i)=>i>Lessons.indexOf(lesson)&&l.field===field)||Lessons.find(l=>l.field===field);
+  const {title,task}=lesson;
   const stage=$('.stage'), controls=$('.controls'), main=$('main'), header=$('header');
   const back=header.querySelector('.home');
   back.setAttribute('aria-label','教材一覧へ');
   back.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>一覧</span>';
-  LabStore.write('last',id);
-  window.Lab={record(ok){
-    const saved=LabStore.write(id,ok?'done':'review');
-    $('#check').textContent=ok?'✓ 確認済み':'再挑戦';
-    return saved;
-  }};
-  header.insertAdjacentHTML('beforeend','<button id="wide" aria-pressed="false">大画面</button><button id="check" class="primary">確認問題</button>');
-  if(LabStore.read(id)==='review')$('#check').textContent='再挑戦';
-  if(LabStore.read(id)==='done')$('#check').textContent='✓ 確認済み';
+  header.insertAdjacentHTML('beforeend','<button id="wide" aria-pressed="false">大画面</button>');
   main.prepend(controls);
   const visual=$('#cv');
   visual.setAttribute('aria-label',title+'のシミュレーション');
@@ -104,26 +95,6 @@
     dialog.innerHTML='<form method="dialog"><button aria-label="閉じる">×</button></form><h2 id="dialogTitle">'+heading+'</h2>'+body;
     dialog.showModal();
   }
-  function check(){
-    const {question,choices,answer,why}=window.lessonCheck||lesson;
-    openDialog('確認問題','<p>'+question+'</p>'+choices.map((c,i)=>'<button class="choice" data-i="'+i+'">'+c+'</button>').join('')+'<div role="status" id="feedback"></div>');
-    dialog.querySelectorAll('.choice').forEach(btn=>btn.onclick=()=>{
-      const ok=Number(btn.dataset.i)===answer;
-      const saved=Lab.record(ok);
-      dialog.querySelectorAll('.choice').forEach((el,i)=>{
-        el.disabled=true;
-        if(i===answer)el.classList.add('ok');
-        else if(el===btn)el.classList.add('ng');
-      });
-      $('#feedback').innerHTML='<h3>'+(ok?'正解！':'もう一度比べよう')+'</h3>'+why+
-        (saved?'':'<p>このブラウザでは記録を保存できません。</p>')+
-        '<div class="actions"><button>実験に戻る</button>'+(ok?'<a href="'+next.id+'.html">'+next.title+' →</a>':'<button id="retry">再挑戦</button>')+'</div>';
-      $('#feedback button').onclick=()=>dialog.close();
-      if($('#retry'))$('#retry').onclick=()=>{dialog.close();check()};
-      $('#feedback button').focus();
-    });
-  }
-  $('#check').onclick=check;
   for(const sl of document.querySelectorAll('.sl')){
     const range=sl.querySelector('input'),label=sl.querySelector('label');
     if(range&&label)label.htmlFor=range.id;

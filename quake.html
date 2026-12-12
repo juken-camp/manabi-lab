@@ -51,7 +51,6 @@
     <div class="tabbar">
       <button data-tab="data" class="on">データ</button>
       <button data-tab="ex">解説</button>
-      <button data-tab="quiz">クイズ</button>
     </div>
     <div class="panelbody" id="panelbody"></div>
   </aside>
@@ -255,23 +254,12 @@ function exHTML(){
   <div class="note"><b>震度</b>はその場所のゆれの強さ（0〜7の10段階）、<b>マグニチュード</b>は地震そのものの規模。1つの地震でマグニチュードは1つ、震度は場所ごとにちがいます。</div>
   </div>`;
 }
-const QUIZ_PERFECT='パーフェクト！地震マスター📳';
-const QBANK=[
- {q:'先に観測点に届くのは？',o:['P波','S波','同時'],a:0,e:'P波の方が速いので先に届きます（Pは Primary＝最初の、の頭文字）。'},
- {q:'初期微動を起こす波は？',o:['P波','S波','津波'],a:0,e:'先に届くP波が小さなゆれ＝初期微動を起こします。'},
- {q:'主要動を起こす波は？',o:['P波','S波','表面の風'],a:1,e:'あとから届くS波が大きなゆれ＝主要動を起こします。'},
- {q:'初期微動継続時間とは？',o:['P波が伝わる時間','S波が伝わる時間','P波到着からS波到着までの時間'],a:2,e:'P波が届いてからS波が届くまでの時間です。'},
- {q:'P波とS波がそれぞれ一定の速さで進むとき、震源から遠くなると初期微動継続時間は？',o:['長くなる','短くなる','変わらない'],a:0,e:'距離に比例して長くなります。これを使って震源までの距離が求められます。'},
- {q:'震源から70kmの地点。P波7km/s、S波3.5km/sのとき初期微動継続時間は？',o:['10秒','20秒','30秒'],a:0,e:'P波：70÷7＝10秒、S波：70÷3.5＝20秒。差は20−10＝10秒です。'},
- {q:'地震そのものの規模を表すのは？',o:['震度','マグニチュード','ヘクトパスカル'],a:1,e:'規模はマグニチュード。震度は各地点でのゆれの強さです。'},
- {q:'緊急地震速報が利用しているのは？',o:['P波とS波の速さのちがい','光と音の速さのちがい','気圧の変化'],a:0,e:'先に届くP波を検知し、強いゆれの到着を予測します。'},
-];
 
 /* ===== コントロール ===== */
 bindSeg('modeSeg',v=>{
   mode=v;
   document.querySelectorAll('.cmap').forEach(el=>el.classList.toggle('hide',mode!=='map'));
-  if(activeTab!=='quiz')renderPanel();
+  renderPanel();
 });
 bindSlider('dist',v=>v+' km',v=>dist=v);
 bindSlider('vp',v=>v.toFixed(1)+' km/s',v=>Vp=v);

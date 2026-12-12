@@ -28,8 +28,7 @@
 <body>
 <header><div class="wrap">
   <a class="brand" href="./"><img width="48" height="48" src="assets/header-mark.svg" alt=""><span>まなびラボ<small>by JUKEN CAMP</small></span></a>
-  <a id="resume" hidden></a>
-  <button id="history" aria-label="学習記録を開く"><span>学習記録</span><b id="count"></b></button>
+
 </div></header>
 <main class="wrap">
   <section class="hero">
@@ -52,15 +51,8 @@
     <div id="grid"></div>
     <div id="empty" hidden><p></p><button>すべての教材に戻る</button></div>
   </section>
-  <footer>学年は目安です。学習記録はこのブラウザに保存されます。</footer>
+
 </main>
-<dialog aria-labelledby="histitle">
-  <form method="dialog"><button aria-label="閉じる">×</button></form>
-  <h2 id="histitle">学習記録</h2>
-  <p id="stats"></p>
-  <progress id="bar"></progress>
-  <p>確認問題に答えると、ここに記録されます。記録はこのブラウザだけに保存されます。</p>
-  <div id="historyList"></div>
-</dialog>
+
 </body>
 </html>

@@ -286,7 +286,7 @@
       for(let i=1;i<=4;i++){
         click('#cycles button:nth-child('+i+')');
         close(model.cells,2**i);
-        if(byId('phase').offsetWidth||!window.lessonCheck)throw Error('mixed time scales');
+        if(byId('phase').offsetWidth)throw Error('mixed time scales');
       }
       click('#focus button');close(params.phase,5);close(model.cells,2);
       break;

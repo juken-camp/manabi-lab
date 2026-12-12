@@ -38,22 +38,16 @@ exercise="""async () => {
     b.click();await frame();
     if(!document.querySelector('.panelbody').innerText.trim())throw Error('empty panel');
   }
-  if(document.querySelector('#qstart')){
-    document.querySelector('#qstart').click();
-    for(let i=0;i<6;i++){
-
-      const q=QBANK[quiz.order[quiz.idx]];
-      document.querySelector('.quiz-opt[data-i="'+q.a+'"]').click();
-      document.querySelector('#qnext').click();
-    }
-    if(document.querySelector('.score').textContent!=='6/6')throw Error('quiz score');
-    document.querySelector('#qretry').click();
-  }
   document.querySelector('.tabbar button')?.click();
   return seen.size;
 }"""
 layout="""() => {
   const issues=[];
+  for(const group of document.querySelectorAll('#fields,.seg,.tabbar,.quick-actions')){
+    const buttons=[...group.querySelectorAll('button')].filter(b=>b.offsetWidth);
+    if(buttons.some(b=>Math.abs(b.offsetWidth-buttons[0].offsetWidth)>1||b.scrollWidth>b.clientWidth+2))
+      issues.push('button widths '+group.id+' '+buttons.map(b=>b.textContent));
+  }
   for(const sel of ['header','main','.visual','.stage','.controls','aside','.panelbody','.task','.tools','#cv']){
     const e=document.querySelector(sel);
     if(e&&e.clientWidth&&e.scrollWidth>e.clientWidth+2)issues.push(sel+' overflow '+(e.scrollWidth-e.clientWidth));
@@ -132,8 +126,7 @@ def run(browser,w,h):
         for name,grades in [('number','13'),('pressure','23'),('chance','12'),('moving','23'),('circle','3'),('equation','2')]:
             require(bool(t.locator('#grid [href="'+name+'.html"]').count())==(grade in grades),name+' grade '+grade)
     t.select_option('#grade','')
-    press('#history')
-    press('dialog button')
+    require(not t.locator('#history,#resume,footer').count(),'removed home controls')
     press('#fields button:nth-child(4)')
     require(t.locator('#grid a').count()==4,'biology')
     t.select_option('#grade','3')
@@ -148,7 +141,7 @@ def run(browser,w,h):
     for href in links:
         try:
             goto(href)
-            t.wait_for_selector('#check')
+            t.wait_for_selector('.visual')
             t.wait_for_timeout(100)
             check()
             if os.environ.get('CAPTURES'):
@@ -230,28 +223,13 @@ def run(browser,w,h):
                 check()
                 goto(href)
                 t.evaluate(models,href[:-5])
-            press('#check')
-            correct=t.evaluate("Lessons.find(l=>location.pathname.endsWith(l.id+'.html')).answer")
-            press('.choice[data-i="'+str((correct+1)%3)+'"]')
-            require(t.evaluate('LabStore.read("'+href[:-5]+'")')=='review','review')
-            press('#retry')
-            press('.choice[data-i="'+str(correct)+'"]')
-            require(t.evaluate('LabStore.read("'+href[:-5]+'")')=='done','done')
-            press('#feedback button')
-            if href=='circuit.html':
-                press('.home')
-                press('#resume')
-                t.wait_for_selector('#tgSw')
-                require(t.locator('#check').inner_text().endswith('確認済み'),'persist')
-
+            require(not t.locator('#check,[data-tab=quiz]').count(),'quiz')
         except Exception as e:
             problems.append((w,href,str(e)[:250]))
             print('FAIL',problems[-1],flush=True)
     press('a.home')
-    t.wait_for_selector('#resume')
-    require(t.locator('#resume').get_attribute('href')==links[-1],'resume')
-    require(t.locator('#count').inner_text()==f'{len(links)} / {len(links)}','progress')
-    print('END',w,h,'controls',total,'record',t.locator('#count').inner_text(),flush=True)
+    t.wait_for_selector('#grid a')
+    print('END',w,h,'controls',total,flush=True)
     t.close()
 with sync_playwright() as p:
     browser=p.webkit.launch(executable_path=p.webkit.executable_path) if os.environ.get('WEBKIT') else p.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--enable-unsafe-swiftshader'])

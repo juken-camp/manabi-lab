@@ -57,7 +57,6 @@
     <div class="tabbar">
       <button data-tab="data" class="on">データ</button>
       <button data-tab="ex">解説</button>
-      <button data-tab="quiz">クイズ</button>
     </div>
     <div class="panelbody" id="panelbody"></div>
   </aside>
@@ -288,17 +287,6 @@ function exHTML(){
   <div class="note">角度を10°→60°に動かして、2つの分力の入れかわりを見てみよう。90°に近づくと「坂にそう分力」は重力そのものに近づきます。</div>
   </div>`;
 }
-const QUIZ_PERFECT='パーフェクト！力の達人🧭';
-const QBANK=[
- {q:'同じ点にはたらく3Nと4Nの力が同じ向きのとき、合力は？',o:['1N','5N','7N'],a:2,e:'同じ向きなら足し算。3＋4＝7Nです。'},
- {q:'同じ点にはたらく3Nと4Nの力が反対向きのとき、合力は？',o:['1N','5N','7N'],a:0,e:'反対向きなら引き算。4−3＝1N（大きい方の向き）です。'},
- {q:'3Nと4Nの力が直角のとき、合力の大きさは？',o:['5N','7N','3.5N'],a:0,e:'平行四辺形（長方形）の対角線。√(3²＋4²)＝5Nです。'},
- {q:'大きさが一定の2力の間の角を0°から180°に近づけると、合力の大きさは？',o:['大きくなる','小さくなる','変わらない'],a:1,e:'平行四辺形がつぶれていき、対角線（合力）は小さくなります。'},
- {q:'静止した物体に、同一直線上で大きさが等しく反対向きの2力だけがはたらくと？',o:['動き出す','つり合って静止し続ける','回転する'],a:1,e:'合力が0なので、静止している物体は静止し続けます（2力のつり合い）。'},
- {q:'同じ物体で斜面を急にすると、坂にそう重力の分力は？',o:['大きくなる','小さくなる','変わらない'],a:0,e:'角度が大きいほど坂にそう分力が大きくなり、すべりやすくなります。'},
- {q:'斜面上の物体の重力の「坂に垂直な分力」とつり合う力は？',o:['摩擦力','垂直抗力','浮力'],a:1,e:'斜面が物体を垂直に押し返す垂直抗力とつり合います。'},
- {q:'力の合成・分解の作図に使う図形は？',o:['平行四辺形','円','二等辺三角形'],a:0,e:'2力を2辺とする平行四辺形をかき、対角線が合力です。分解はその逆の手順。'},
-];
 
 /* ===== コントロール ===== */
 function setPreset(p,uiOnly){
@@ -314,7 +302,7 @@ bindSeg('modeSeg',v=>{
   mode=v;
   document.querySelectorAll('.cset').forEach(el=>el.classList.toggle('hide',mode!=='comp'));
   document.querySelectorAll('.sset').forEach(el=>el.classList.toggle('hide',mode==='comp'));
-  if(activeTab!=='quiz')renderPanel();
+  renderPanel();
 });
 bindSeg('presetSeg',v=>setPreset(v));
 bindToggle('tgPara',v=>showPara=v);

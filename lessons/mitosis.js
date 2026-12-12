@@ -15,15 +15,10 @@ playButton.onclick=()=>{
   if(params.phase===5){params.phase=1;refresh()}
   togglePlay();
 };
-document.addEventListener('DOMContentLoaded',()=>byId('check').addEventListener('click',stop));
 segment('pairs','もとの染色体の数',['2 本','4 本','6 本'],1);
 segment('cycles','すべての細胞が分裂する回数',['1 回','2 回','3 回','4 回']);
 segment('focus','見たいもの',['染色体の動き','細胞の増え方']);
 byId('focus').parentElement.classList.add('experiment');
-const growthQuiz={
-  question:'1個から始めて、すべての細胞が3回続けて分裂すると、細胞は何個になる？',
-  choices:['4個','8個','6個'],answer:1,why:'1個 → 2個 → 4個 → 8個。毎回、前の2倍になるよ。'
-};
 fields.push(()=>{
   const {phase,focus}=params;
   for(const control of [navigation,byId('pairs').parentElement,byId('phase').parentElement])control.hidden=!!focus;
@@ -34,7 +29,6 @@ fields.push(()=>{
   byId('phase').setAttribute('aria-valuetext',phase+' / 5　'+steps[phase-1]);
   playButton.dataset.label=phase===5?'▶ もう一度':'▶ 再生';
   if(interval===null)playButton.textContent=playButton.dataset.label;
-  window.lessonCheck=focus?growthQuiz:null;
 });
 
 function heading(index,title,cells){

@@ -40,8 +40,9 @@
         <button data-m="buoy">浮力</button>
       </div>
       <div class="sl cs"><label>力（重さ）</label><input type="range" id="fc" min="10" max="60" step="5" value="30"><b id="fcv">30 N</b></div>
+      <div class="caption cs">接する面の縦 × 横（cm）</div>
       <div class="seg cs" id="areaSeg">
-        <button data-m="0.01" class="on">10×10cm</button>
+        <button data-m="0.01" class="on">10×10</button>
         <button data-m="0.04">20×20</button>
         <button data-m="0.09">30×30</button>
       </div>
@@ -56,7 +57,6 @@
     <div class="tabbar">
       <button data-tab="data" class="on">データ</button>
       <button data-tab="ex">解説</button>
-      <button data-tab="quiz">クイズ</button>
     </div>
     <div class="panelbody" id="panelbody"></div>
   </aside>
@@ -294,17 +294,6 @@ function exHTML(){
   <div class="note">密度0.50の物体はちょうど<b>半分</b>沈んで浮きます。氷（約0.92）が9割がた水中なのも同じ理屈。スライダーで確かめよう。</div>
   </div>`;
 }
-const QUIZ_PERFECT='パーフェクト！圧力マスター🛟';
-const QBANK=[
- {q:'同じ重さの物体を置くとき、スポンジが最も深くへこむのは？',o:['面積が大きい面','面積が小さい面','どれも同じ'],a:1,e:'P＝F÷S。面積が小さいほど圧力が大きく、へこみも深くなります。'},
- {q:'30Nの力が0.01m²にはたらくときの圧力は？',o:['0.3Pa','300Pa','3000Pa'],a:2,e:'P＝30÷0.01＝3000Pa です。'},
- {q:'水圧の大きさは何で決まる？',o:['水の深さ','容器の形','水そうの広さ'],a:0,e:'水圧は深さに比例します。容器の形や広さには関係しません。'},
- {q:'水圧がはたらく向きは？',o:['下向きだけ','横向きだけ','あらゆる向き'],a:2,e:'水圧はあらゆる向きからはたらきます。下からも横からも押されます。'},
- {q:'浮力の大きさと等しいのは？',o:['物体の重さ','物体が押しのけた水の重さ','水全体の重さ'],a:1,e:'浮力＝押しのけた水（水中にある部分と同体積）の重さ。アルキメデスの原理です。'},
- {q:'水に浮かんで静止している物体の浮力は、重力と比べて？',o:['大きい','小さい','等しい'],a:2,e:'静止しているので力はつり合い、浮力＝重力です。'},
- {q:'物体が水に浮く条件は？',o:['密度が水より小さい','密度が水より大きい','体積が大きい'],a:0,e:'密度が水（1.0g/cm³）より小さければ浮きます。'},
- {q:'完全に水中にある物体を深く沈めると、浮力は？',o:['大きくなる','小さくなる','変わらない'],a:2,e:'浮力は押しのけた水の体積で決まるので、全部沈んだあとは深さに関係なく一定です。'},
-];
 
 /* ===== コントロール ===== */
 bindSeg('modeSeg',v=>{
@@ -313,7 +302,7 @@ bindSeg('modeSeg',v=>{
   document.querySelectorAll('.cd').forEach(el=>el.classList.toggle('hide',mode!=='water'));
   document.querySelectorAll('.cb').forEach(el=>el.classList.toggle('hide',mode!=='buoy'));
   if(mode==='buoy'){ob={y:dens===1?0.15:-0.1,v:0};}
-  if(activeTab!=='quiz')renderPanel();
+  renderPanel();
 });
 bindSlider('fc',v=>v+' N',v=>F=v);
 bindSeg('areaSeg',v=>S=+v);

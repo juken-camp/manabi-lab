@@ -54,7 +54,7 @@ with sync_playwright() as p:
         }""")
 
     assert page.goto(base+'circuit.html').status==200
-    page.wait_for_selector('#check')
+    page.wait_for_selector('.visual')
     page.evaluate("cv.style.display='none'")
     painted()
     page.evaluate("cv.style.display=''")

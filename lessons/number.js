@@ -4,11 +4,6 @@ slider('denominator','分母（1を何等分する？）',1,8,1,4);
 slider('numerator','分子（何個分？）',0,4,1,3);
 slider('area','正方形の面積',0,16,1,5);
 
-const fractionQuiz={
-  question:'0から1までを8等分して、0から右へ6目盛り進んだ。いくつになる？',
-  choices:['0.6','0.75','1.25'],answer:1,
-  why:'6/8 は 3/4 と同じ。6 ÷ 8 ＝ 0.75 で、1の少し手前になるよ。'
-};
 const fraction=(n,d)=>(n<0?'−':'')+Math.abs(n)+'/'+d;
 const decimal=v=>(v===round(v,4)?' ＝ ':' ≈ ')+round(v,4);
 function fractions({rangeMode,denominator:d,numerator}){
@@ -70,7 +65,6 @@ start('<h3>分数は目盛りで読もう</h3><p>分母は1を何等分するか
   for(const id of ['rangeMode','numerator','denominator','area']){
     document.getElementById(id).parentElement.hidden=root!==(id==='area');
   }
-  window.lessonCheck=root?null:fractionQuiz;
   window.lessonTask=root?'面積を変えて、正方形の一辺が数直線のどこまで届くか見よう。':
     state.rangeMode?'分子を負の数にしよう。点は0のどちら側に動く？':'分子を分母と同じ数にしよう。帯と点はどこまで進む？';
   const task=document.querySelector('.task');
