@@ -65,48 +65,123 @@ function illustration(id,c){
   const dot=(x,y,r,color)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
   const ring=(x,y,rx,ry,col)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" stroke="${col}" stroke-width="1.6" fill="none"/>`;
   const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-  const wave=(mul,amp,off=0)=>'M'+rep(155,i=>(i+62)+' '+(82+amp*Math.sin(i*mul+off))+' ');
-  const bulb=(x,y)=>`<g transform="translate(${x} ${y})">`+dot(0,0,38,'url(#glow)')+line('M-10 15C-10 7 -19 6 -19 -6A19 19 0 1 1 19 -6C19 6 10 7 10 15Z',a,2,'#f7b33260')+line('M-5 13L-8 -6L0 1L8 -6L5 13','#fff6b5',2.5)+line('M-8 20H8M-6 25H6',w,3)+'</g>';
-  const beaker=line('M99 39H111V100Q111 119 130 119H150Q169 119 169 100V39H181',w,2.8)+line('M115 78Q132 71 140 78T165 78V100Q165 115 150 115H130Q115 115 115 100Z',c,1,c+'44');
-  const axis=line('M59 84H221M140 38V126',w+'77',1.5);
-  const cards={
-    circuit:()=>line('M113 79H69V114H205V79H165',b,3)+dot(69,98,4,m)+dot(179,114,4,m)+dot(205,83,4,m)+bulb(139,75)+line('M131 105V123M142 109V119',w,3),
-    particle:()=>rep(15,i=>{const x=77+i%5*31+Math.sin(i*5)*9,y=51+Math.floor(i/5)*29+Math.cos(i*7)*9;return dot(x,y,8+i%4,'url(#orbparticle)')+dot(x-3,y-3,2,w)}),
-    photo:()=>line('M136 118Q70 95 81 52Q149 52 139 104Q141 38 211 36Q205 109 138 104Z',m,2,'#24896b')+line('M136 124Q138 78 192 51M138 107L96 66M161 77L181 75M158 81L157 64',w,2.5)+dot(122,37,11,a),
-    moon:()=>dot(140,82,42,'url(#orbmoon)')+dot(124,76,40,'#162039')+rep(6,i=>dot(65+i*31,56+(i*23)%61,1.8,w)),
-    sound:()=>line(wave(.12,35),c,3)+line(wave(.12,19,1.3),m,1.8)+line('M55 82H226',w+'77',1),
-    solubility:()=>beaker+rep(8,i=>dot(122+i*5,85+(i*7)%26,3,c)),
-    neutral:()=>beaker+line('M127 88H139M133 82V94M148 103H158',w,2.6)+dot(139,52,6,a),
-    blood:()=>line('M140 117C122 105 76 73 103 50Q121 36 140 60Q161 33 180 52C203 77 156 108 140 117Z',r,2,'#d85366')+line('M67 81H119L129 65L141 98L151 80H217',w,3),
-    weather:()=>dot(172,63,25,a)+line('M93 99C72 86 89 62 109 69C112 36 163 34 167 73C204 65 208 106 173 103H98Z',w,2,'#aecae6')+rep(5,i=>line('M'+(105+i*17)+' 111l-4 9',b,3)),
-    lens:()=>axis+line('M61 51H140L216 109M61 113H140L216 55',a,2)+line('M140 32Q177 81 140 131Q103 81 140 32Z',b,2,'#75badd66'),
-    battery:()=>line('M83 62V99H190V62M136 72V99',w,3)+line('M103 80V44H178V80',c,2)+line('M103 59V89','#bfc8dc',9)+line('M178 59V89','#e09165',9)+dot(143,44,5,a),
-    gene:()=>line(wave(.061,27),c,4)+line(wave(.061,-27),b,4)+rep(14,i=>{const x=68+i*11,y=Math.sin((x-62)*.061)*26;return line(`M${x} ${82-y}v${2*y}`,w+'aa',2)}),
-    quake:()=>line('M44 85H80L85 80L89 89L94 72L102 96L110 80L120 92L132 34L141 126L150 51L159 100L166 71L177 90L186 80L194 85H236',c,3),
-    pressure:()=>line('M64 69Q83 60 102 69T140 69T178 69T216 69V119H64Z',b,2,'#1675b944')+line('M114 45H166V94H114Z',a,2,'#89572c')+line('M140 118V83M133 90L140 83L147 90',m,3),
-    sunpath:()=>line('M54 107Q140 -34 226 107',c,2)+ring(140,107,86,12,b)+dot(168,44,15,a),
-    energy:()=>line('M60 42C90 177 122 24 160 93Q199 157 221 41',c,3)+dot(87,80,13,'url(#orbenergy)')+dot(85,77,3,w),
-    strata:()=>rep(4,i=>line(`M75 ${63+17*i}l130 -23`,[a,w,r,'#b88767'][i],14)),
-    light:()=>axis+line('M62 39L140 84L218 39',a,3)+line('M140 84L180 126',m,3),
-    venus:()=>dot(140,82,39,'url(#orbvenus)')+ring(140,82,87,25,a+'88')+dot(218,92,6,w),
-    force:()=>line('M77 118V42H200V118Z',w+'77',1.5,'none','stroke-dasharray="4 5"')+line('M77 40V118H200',b,3)+line('M77 118L200 42L181 44M200 42L189 59',a,4),
-    solar:()=>ring(140,80,87,28,c)+ring(140,80,61,17,w)+dot(140,80,24,'url(#orbsolar)')+dot(78,100,9,b)+dot(210,63,6,r),
-    motion:()=>line('M46 100H224M119 62H195V89H119Z',c,3,'#375f89')+dot(132,94,8,w)+dot(183,94,8,w)+line('M73 65H102M55 80H94',m,3),
-    induction:()=>rep(6,i=>ring(159+i*10,80,12,36,a))+line('M57 80H96',b,26)+line('M96 80H131',r,26)+line('M77 52H126L116 42',w,3),
-    equation:()=>rep(3,i=>dot(84+56*i,71,18,i===1?b:r)+dot(68+56*i,91,11,w)+dot(100+56*i,91,11,w)),
-    mass:()=>rep(6,i=>line('M'+(85+i*23)+' 118v-'+Math.min(84,20+i*21),i<4?c:a,14))+line('M69 118H222',w),
-    electrolysis:()=>beaker+line('M118 92V44H163V92',w,6)+rep(4,i=>dot(122+i%2*8,105-i*6,4,a)+dot(153+i%2*7,98-i*9,4,m)),
-    mitosis:()=>rep(2,i=>ring(100+80*i,81,39,43,c)+line('M'+(85+80*i)+' 61l18 39m0 -39l-18 39',b,6)+line('M'+(106+80*i)+' 72l11 24m0 -24l-11 24',r,5)),
-    front:()=>line('M69 118Q95 42 167 43',b,4)+rep(3,i=>dot(139+i*23,72-i%2*15,21,w))+rep(5,i=>line('M'+(119+i*15)+' 99l-6 13',b,3)),
-    eclipse:()=>dot(140,79,46,a)+dot(153,75,41,'#081020')+ring(140,79,51,51,a+'66'),
-    similar:()=>line('M56 119L123 37L224 119Z',c,3,c+'22')+line('M94 72H166L123 37Z',a,3,a+'44'),
-    circle:()=>ring(140,80,49,49,c)+line('M105 114L152 33L175 114L140 80Z',w,2)+dot(152,33,6,a)+line('M105 114Q140 144 175 114',a,4),
-    pythagoras:()=>line('M117 79V43H81V79H117V127H165V79H117',b,2,b+'33')+line('M117 43L165 79L192 43L144 7Z',c,2,c+'33'),
-    moving:()=>line('M60 42H153V116H60Z',w,2)+line('M60 42L153 72L60 116Z',c,3,c+'33')+dot(153,72,7,a)+line('M170 107L188 67H208L227 107',a,3),
-    chance:()=>rep(10,i=>dot(82+i%5*29,66+Math.floor(i/5)*31,12,i<3?r:b)),
-    graph:()=>axis+line('M71 37Q140 198 209 37',c,3),
-    balance:()=>line('M140 46V121M113 121H167M65 55H215M88 55L63 99H113L88 55M192 55L167 99H217L192 55',c,3)+dot(140,54,7,w),
-    number:()=>line('M44 87H236',w,2)+rep(9,i=>line('M'+(56+21*i)+' 79v16',c,3))+dot(119,87,9,a)
+  const dash='stroke-dasharray="5 6"';
+  const arrow=(x,y,X,Y,col,weight=3)=>{
+    const angle=Math.atan2(Y-y,X-x)*180/Math.PI;
+    return line(`M${x} ${y}L${X} ${Y}`,col,weight)+
+      line('M-10 -5L0 0L-10 5',col,weight,'none',`transform="translate(${X} ${Y}) rotate(${angle})"`);
   };
-  return `<svg aria-hidden="true" viewBox="0 0 280 145"><defs><radialGradient id="orb${id}" cx=".3" cy=".2" r=".8"><stop stop-color="#fff"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".42"/></radialGradient>${id==='circuit'?'<radialGradient id="glow"><stop stop-color="#ffd566"/><stop offset="1" stop-color="#f7931c" stop-opacity="0"/></radialGradient>':''}</defs>${cards[id]()}</svg>`;
+  const ball=(x,y,radius,col)=>dot(x,y,radius,col)+dot(x,y,radius,'url(#shine-'+id+')');
+  const glow=(x,y,radius)=>dot(x,y,radius,'url(#glow-'+id+')');
+  const wave=(cycles,amp)=>'M'+rep(81,i=>(48+i*2.3)+' '+(72-amp*Math.sin(i*Math.PI*cycles/40)).toFixed(1)+' ');
+  const beaker=fluid=>line('M84 27H95V101Q95 118 112 118H168Q185 118 185 101V27H196',w,3.5)+
+    line('M100 62H180V101Q180 113 168 113H112Q100 113 100 101Z',fluid,1,fluid+'42')+
+    line('M100 62H180',fluid,3)+line('M96 44H106M96 56H102M96 68H106M96 80H102M96 92H106',w,2);
+  const stars=[[54,52],[78,91],[198,35],[217,83],[188,118],[99,26]].map(([x,y],i)=>dot(x,y,1+i%3*.65,w)).join('');
+  // A projected half-lit sphere has a semicircular limb and an elliptical terminator.
+  const phase=(x,y,R,rx,col)=>dot(x,y,R,'#1a2942')+ring(x,y,R,R,col+'55')+
+    line(`M${x} ${y-R}a${R} ${R} 0 0 1 0 ${2*R}a${Math.abs(rx)} ${R} 0 0 ${rx<0?1:0} 0 ${-2*R}Z`,col,1.5,col);
+  const cell=(x,y)=>line(`M${x-7} ${y-14}v28`,w,3)+line(`M${x+7} ${y-8}v16`,w,5);
+  const cards={
+    circuit:()=>line('M120 42H62V108H133M147 108H218V42H160',b,3.6)+
+      cell(140,108)+glow(140,42,40)+dot(140,42,20,'#ffce70')+ring(140,42,20,20,'#fffae3')+
+      line('M126 28L154 56M154 28L126 56','#975321',3.4)+
+      dot(62,78,4,m)+dot(185,108,4,m)+dot(218,57,4,m),
+    // Six identical particles in each state, separated rather than stacked.
+    particle:()=>rep(6,i=>ball(55+i%2*19,56+Math.floor(i/2)*19,8,c))+
+      arrow(91,75,111,75,w)+rep(6,i=>ball(...[[129,85],[144,94],[160,86],[129,67],[145,74],[146,56]][i],8,c))+
+      arrow(177,75,197,75,w)+rep(6,i=>ball(...[[209,31],[237,45],[215,65],[241,80],[207,100],[235,115]][i],8,c)),
+    photo:()=>glow(88,40,34)+dot(88,40,13,a)+
+      line('M133 117Q123 41 214 27Q216 114 133 117Z',m,3,'#187e63')+
+      line('M133 117Q63 111 64 65Q121 59 133 117Z',c,3,'#215e52')+
+      line('M129 127Q145 84 195 47M135 111L81 77M158 85L158 63M154 90L182 86',w,3),
+    moon:()=>stars+phase(140,73,47,20,'#ffe0a1')+
+      dot(172,58,5,'#ddad6f')+dot(167,95,7,'#ebbf80')+dot(179,82,3,'#ddad6f'),
+    sound:()=>line('M43 72H237',w+'66',2)+line(wave(2,34),m,3)+line(wave(4,34),b,3.5),
+    solubility:()=>beaker(c)+rep(6,i=>dot(116+i%3*24,71+(i%2)*8+Math.floor(i/3)*10,3.3,c))+
+      line('M113 112L124 98L136 112L152 92L170 112Z','#eadbff',2,'#ac80ee'),
+    neutral:()=>beaker(b)+line('M135 24Q119 44 135 47Q151 44 135 24Z',a,2,a)+
+      dot(124,83,13,r)+dot(157,95,13,b)+line('M118 83H130M124 77V89M151 95H163','#0a2134',3),
+    blood:()=>line('M140 120C126 110 66 74 97 43Q118 25 140 51Q162 25 183 43C214 74 154 110 140 120Z',r,2.5,'#cc4c65')+
+      arrow(80,101,76,57,b)+arrow(202,49,206,93,r)+line('M101 76H125L135 59L146 91L155 76H178',w,3.5),
+    weather:()=>line('M141 18C129 39 102 64 102 85A39 39 0 0 0 180 85C180 62 152 40 141 18Z',b,3,'#287db7')+
+      line('M117 86Q119 105 136 108','#b0eeff',5)+line('M198 38V90',w,15)+dot(198,94,15,w)+
+      line('M198 60V95',r,7)+dot(198,94,10,r),
+    lens:()=>line('M39 72H241',w+'77',2,'none',dash)+
+      line('M140 17Q181 72 140 127Q99 72 140 17Z',b,3,'#75badd55')+
+      line('M47 38H140L228 106M47 106H140L228 38M47 72H228',a,3)+dot(184,72,5,w)+dot(96,72,4,b),
+    battery:()=>line('M68 47V116H212V47',w,3)+line('M73 68H207V111H73Z',b,1,b+'44')+
+      line('M140 56V115',w,3,'none',dash)+line('M98 76V31H121M159 31H182V76',w,3)+
+      line('M98 56V98','#c8d5e7',13)+line('M182 56V98','#ed9569',13)+line('M121 21H159V41H121Z',a,3,'#574025'),
+    gene:()=>rep(15,i=>{const x=59+i*11,y=Math.sin((x-48)*Math.PI/46)*33;return line(`M${x} ${72-y}v${2*y}`,w+'99',2.5)})+
+      line(wave(2,33),c,5)+line(wave(2,-33),b,5),
+    quake:()=>line('M37 72H243',w+'55',2)+line('M40 72H68L75 65L81 82L88 58L98 86L108 67L119 76L128 24L139 121L151 41L162 93L174 59L185 81L194 68L202 72H240',c,3.6),
+    pressure:()=>line('M53 73H227V123H53Z',b,1,'#194b79')+line('M53 73H227',b,3)+
+      line('M104 47H176V99H104Z',a,3,'#986538')+line('M104 73H176V99H104Z',b,1,b+'55')+
+      dot(140,73,4,w)+arrow(140,73,140,24,m,4)+arrow(140,73,140,122,r,4),
+    sunpath:()=>ring(140,105,90,14,b)+line('M50 105Q140 -45 230 105',c,3)+
+      glow(185,48.75,32)+dot(185,48.75,14,a)+line('M59 105Q140 28 221 105',w+'77',2,'none',dash),
+    energy:()=>line('M55 26V36A85 85 0 0 0 225 36V26',c,4)+
+      line('M70 36A70 70 0 0 0 210 36',w+'55',2,'none',dash)+
+      ball(70,36,13,a)+ball(140,106,13,b)+arrow(166,96,193,77,m),
+    strata:()=>rep(5,i=>line(`M58 ${49+i*18}l104 -23`,[a,'#bd825f',w,'#bf8668','#f7af6a'][i],16))+
+      rep(5,i=>line(`M190 ${38+i*18}h30`,[a,'#bd825f',w,'#bf8668','#f7af6a'][i],16)),
+    light:()=>{
+      const t=Math.atan2(72,48),dx=46*Math.tan(Math.asin(Math.sin(t)/1.33));
+      return line('M45 74H235V120H45Z',b+'44',1,b+'22')+line('M45 74H235',b,3)+
+        line('M140 16V130',w+'99',2,'none',dash)+line('M68 26L140 74L212 26',a,3.5)+
+        line(`M140 74l${dx} 46`,m,3.5)+dot(140,74,5,w);
+    },
+    venus:()=>phase(75,73,20,-14,a)+phase(138,73,31,0,a)+phase(216,73,44,24,a),
+    force:()=>line('M72 32H207V114',w+'88',2.5,'none',dash)+
+      arrow(72,114,72,32,b,4)+arrow(72,114,207,114,c,4)+arrow(72,114,207,32,a,4)+dot(72,114,5,w),
+    solar:()=>stars+ring(140,72,99,42,c+'99')+ring(140,72,63,25,w+'99')+
+      glow(140,72,46)+ball(140,72,21,a)+ball(89.6,87,10,b)+ball(219.2,46.8,13,'#ecaa71'),
+    motion:()=>line('M42 110H238',w+'aa',3)+line('M108 61H209V87H108Z',c,3,'#285486')+
+      ball(127,98,11,w)+ball(190,98,11,w)+line('M54 67H93M69 81H93',m,3)+arrow(108,38,200,38,a),
+    induction:()=>rep(6,i=>ring(157+i*12,79,13,38,a))+line('M49 62H93V96H49Z',b,2,b)+
+      line('M93 62H137V96H93Z',r,2,r)+arrow(71,40,136,40,w),
+    equation:()=>{
+      // 2 H₂ + O₂ → 2 H₂O. Oxygen and hydrogen keep their colours and counts.
+      const h=(x,y)=>ball(x,y,9,w),o=(x,y)=>ball(x,y,13,r);
+      return rep(2,i=>h(39,51+i*42)+h(56,51+i*42))+line('M75 72H91M83 64V80',w,3)+
+        o(112,72)+o(137,72)+arrow(161,72,187,72,a)+
+        rep(2,i=>o(222,39+i*53)+h(206,52+i*53)+h(238,52+i*53));
+    },
+    mass:()=>line('M57 115H223M57 115V22',w+'99',2)+
+      line('M57 115L151 35H223',c,4)+line('M151 35V115',w+'66',2,'none',dash)+dot(151,35,7,a),
+    electrolysis:()=>beaker(b)+line('M118 64V24H133M147 24H162V64',w,3)+cell(140,24)+
+      line('M118 46V99M162 46V99','#8d9db6',9)+line('M162 67V98','#ec9760',12)+
+      rep(4,i=>ring(129+i%2*9,94-i*12,4,4,'#dcf383')),
+    mitosis:()=>rep(2,i=>ring(96+88*i,72,41,45,c)+
+      rep(4,j=>line(`M${81+88*i+j%2*30} ${47+32*Math.floor(j/2)}l0 ${j<2?19:16}`,j%2?r:b,7))),
+    front:()=>line('M48 119H232',w+'77',2)+line('M48 56Q94 62 139 119H48Z',b,3,b+'33')+
+      arrow(66,102,105,102,b)+arrow(195,108,171,76,r)+
+      rep(5,i=>line(`M${126+i*12} 75l-6 14`,b,3))+
+      line('M111 64C82 64 85 32 110 36C119 4 161 14 162 36C192 25 207 64 181 64Z',w,2,'#b9d4e7'),
+    eclipse:()=>glow(140,73,72)+dot(140,73,46,a)+dot(159,68,45,'#0a1428')+ring(159,68,45,45,'#fed68d55'),
+    similar:()=>line('M50 119L130 23L230 119Z',c,3,c+'22')+
+      line('M90 71H180L130 23Z',a,3,a+'44')+dot(90,71,4,w)+dot(180,71,4,w),
+    circle:()=>{
+      const x=50*Math.sin(Math.PI/3),left=140-x,right=140+x;
+      return ring(140,72,50,50,w+'aa')+line(`M${left} 97L140 122L${right} 97L140 72Z`,b,3,b+'22')+
+        line(`M${left} 97A50 50 0 1 1 ${right} 97`,m,5)+dot(140,72,4,w)+dot(140,122,7,a);
+    },
+    // Sides 30, 40, 50. The hypotenuse (40,30) has perpendicular (30,-40).
+    pythagoras:()=>line('M125 82V52H95V82ZM125 82V122H165V82Z',b,3,b+'44')+
+      line('M125 52L165 82L195 42L155 12Z',c,3,c+'44')+line('M125 73H134V82',w,2),
+    moving:()=>line('M39 35H123V109H39Z',w,3)+line('M39 35L123 72L39 109Z',c,3,c+'33')+
+      dot(123,72,6,a)+line('M147 35V109H247',w+'88',2)+line('M147 109L181 46H211L245 109',a,3.5)+dot(196,46,5,w),
+    chance:()=>rep(10,i=>ball(70+i%5*35,53+Math.floor(i/5)*38,14,i<3?r:b)),
+    graph:()=>line('M49 106H231M140 14V128',w+'88',2.5)+
+      line('M72 23Q140 189 208 23',c,4)+dot(140,106,5,a),
+    balance:()=>line('M140 37V120M108 120H172M60 49H220',c,4)+
+      line('M86 49L55 92H117ZM194 49L163 92H225Z',w,2)+dot(140,49,7,a)+
+      line('M55 92Q86 126 117 92ZM163 92Q194 126 225 92Z',b,2,b+'55'),
+    number:()=>line('M43 104H237',w,2.5)+rep(9,i=>line('M'+(52+22*i)+' 97v14',c,3))+
+      line('M96 38H162V104H96Z',b,3,b+'33')+dot(162,104,7,a)
+  };
+  const defs=`<radialGradient id="shine-${id}" cx=".3" cy=".22" r=".82"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#05152a" stop-opacity=".45"/></radialGradient>
+    <radialGradient id="glow-${id}"><stop stop-color="#ffd566" stop-opacity=".8"/><stop offset="1" stop-color="#f7931c" stop-opacity="0"/></radialGradient>`;
+  return `<svg aria-hidden="true" viewBox="0 0 280 145"><defs>${defs}</defs>${cards[id]()}</svg>`;
 }

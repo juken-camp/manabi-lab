@@ -5,6 +5,9 @@
   const {title,field,task,question,choices,answer,why}=lesson;
   const next=Lessons.find((l,i)=>i>Lessons.indexOf(lesson)&&l.field===field)||Lessons.find(l=>l.field===field);
   const stage=$('.stage'), controls=$('.controls'), main=$('main'), header=$('header');
+  const back=header.querySelector('.home');
+  back.setAttribute('aria-label','教材一覧へ');
+  back.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>一覧</span>';
   LabStore.write('last',id);
   window.Lab={record(ok){
     const saved=LabStore.write(id,ok?'done':'review');

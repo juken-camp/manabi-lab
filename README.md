@@ -106,13 +106,15 @@ python -m playwright install chromium
 export CHROMIUM="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
 python tests/browser.py
 python tests/gestures.py
+python tests/visuals.py
 python -m playwright install webkit
 WEBKIT=1 WIDTHS=390 python tests/browser.py
-python tests/gestures.py
+WEBKIT=1 python tests/visuals.py
 WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 ```
 
 - 1366×768、390×844、768×1024 で各教材の操作部、既存のクイズ、モデル検証を実行。844×390、320×568、1920×1080 も含む6画面で一覧・表示のはみ出し・ホイール操作・確認問題・再挑戦・記録を確認する。実機の代わりにビューポートとタッチ入力を使う自動テスト。
+- `tests/visuals.py` は9種類の画面サイズで、一覧の折り返し、電気回路5種類のスイッチの位置、再表示後の描画を検査する。月の暗部と星の重なり、三平方の定理の正方形も確認する。
 - `tests/science.js` はページ上の計算を直接呼ぶ。例として、エネルギーは3種の運動、4通りの高さ、摩擦の有無で各1,600ステップを検証する。これは代表条件での回帰検査であり、全入力値の検証や教科監修を保証するものではない。
 - `WIDTHS` はカンマ区切り。既定の Chromium は `/usr/bin/chromium`。管理環境でブラウザとOSの証明書ストアが異なる場合のみ `SYSTEM_TLS_FETCH=1` を指定すると、同じ本番URLからOSの証明書検証を通して応答を取得し、ブラウザ内で実行する。
 
@@ -120,4 +122,4 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 
 GitHub の `main` が Vercel の本番に連動する。公開前に `git diff --cached --check` と差分、テスト結果、リモート先端を確認する。公開後は [本番](https://manabi-lab.vercel.app/) の割り当て先、コミット、HTTP応答、ブラウザでの操作を確認する。
 
-タッチ操作変更前の配信先は `dpl_3MkJaMSVGBwEnGJcQRyT4cK3tqyx`（[8d0c7dd](https://github.com/juken-camp/manabi-lab/tree/8d0c7ddaec7f303d33d684c0ff64cd87bc880a26)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
+一覧と回路図の改訂前の配信先は `dpl_FsxMegUayNM6QuGwEBToxKxp6zSz`（[94fbda0](https://github.com/juken-camp/manabi-lab/tree/94fbda0bf5cf060096e6f81e912b26016331a4c4)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。

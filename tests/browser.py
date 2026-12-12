@@ -59,6 +59,18 @@ layout="""() => {
     if(e&&e.clientWidth&&e.scrollWidth>e.clientWidth+2)issues.push(sel+' overflow '+(e.scrollWidth-e.clientWidth));
   }
   if(document.documentElement.scrollWidth>innerWidth+1)issues.push('page overflow');
+  const home=document.querySelector('header .home'),back=home?.querySelector('span');
+  if(back?.clientHeight){
+    const mid=node=>node.getBoundingClientRect().top+node.getBoundingClientRect().height/2;
+    if(Math.abs(mid(home)-mid(back))>1)issues.push('back label not centered');
+  }
+  for(const slider of document.querySelectorAll('.sl input[type=range]')){
+    if(!slider.offsetWidth)continue;
+    const pct=parseFloat(slider.style.getPropertyValue('--p'));
+    const span=slider.max-slider.min;
+    const expected=span?(slider.value-slider.min)/span*100:0;
+    if(!Number.isFinite(pct)||Math.abs(pct-expected)>1)issues.push('track '+slider.id+' '+pct+' vs '+expected);
+  }
   const r=document.querySelector('#cv')?.getBoundingClientRect();
   if(r&&(r.width<220||r.height<120))issues.push([r.width,r.height]);
   if(document.body.innerText.match(/NaN|undefined|Infinity/))issues.push('nonfinite');
@@ -105,6 +117,12 @@ def run(browser,w,h):
     links=t.locator('#grid a').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))')
     require(sorted(links)==sorted(f.name for f in Path('.').glob('*.html') if f.stem!='index'),'catalog')
     require(len(links)==37,'lesson count')
+    require(t.locator('.art svg').count()==len(links),'illustrations')
+    require(t.evaluate('''[...document.querySelectorAll('.art svg')].every(svg=>{
+      const b=svg.getBBox(),v=svg.viewBox.baseVal;
+      return b.width>0 && b.height>0 && b.x>=0 && b.y>=0 &&
+        b.x+b.width<=v.width && b.y+b.height<=v.height;
+    })'''),'illustration outside viewBox')
     for grade in ('1','2','3'):
         t.select_option('#grade',grade)
         for name,grades in [('number','13'),('pressure','23'),('chance','12'),('circle','3'),('equation','2')]:

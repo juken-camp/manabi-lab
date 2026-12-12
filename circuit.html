@@ -9,14 +9,17 @@
 <script defer src="assets/catalog.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
-<body>
+<body class="circuit">
 <header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>電気回路</h1></header>
 
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
+    <dl class="summary">
+      <div><dt id="currentLabel">全体の電流</dt><dd id="currentValue"></dd></div>
+      <div><dt id="resistanceLabel">抵抗</dt><dd id="resistanceValue"></dd></div>
+    </dl>
     <div class="hint"><b>直列・並列</b>でつなぎ方を変更。図の下に全体の電流と合成抵抗を表示<br>図の丸い<b>スイッチ</b>を押すと、電流が止まったり流れたりします</div>
-    <button class="panel-toggle" id="ptog">📊 測定値</button>
 
     <div class="controls">
       <div class="seg wiring" id="modeSeg">
@@ -27,15 +30,14 @@
         <button data-m="combo2">複合②</button>
       </div>
       <div class="sl"><label>電圧</label><input type="range" id="volt" min="0" max="6" step="0.5" value="4.5"><b id="voltv">4.5 V</b></div>
-      <div class="sl"><label>抵抗①</label><input type="range" id="r1" min="10" max="50" step="5" value="20"><b id="r1v">20 Ω</b></div>
-      <div class="sl r2 hide"><label>抵抗②</label><input type="range" id="r2" min="10" max="50" step="5" value="20"><b id="r2v">20 Ω</b></div>
+      <div class="sl r1"><label>電球の抵抗</label><input type="range" id="r1" min="10" max="50" step="5" value="20"><b id="r1v">20 Ω</b></div>
+      <div class="sl r2 hide"><label>電球②の抵抗</label><input type="range" id="r2" min="10" max="50" step="5" value="20"><b id="r2v">20 Ω</b></div>
       <div class="toggle on" id="tgSw"><span>スイッチ</span><span class="sw"></span></div>
       <div class="toggle on" id="tgDir"><span>電流の向き</span><span class="sw"></span></div>
     </div>
   </div>
 
   <aside id="aside">
-    <button class="panel-close" id="pclose">×</button>
     <div class="tabbar">
       <button data-tab="meter" class="on">測定値</button>
       <button data-tab="ex">解説</button>
@@ -49,21 +51,26 @@
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let mode='single', V=4.5, R1=20, R2=20, closed=true, showDir=true;
 let DPR=1, cw=0, ch=0;
-const VW=660, VH=460;
+
 let phases=[];
 
 /* ===== サイズ ===== */
-function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,2);
-  const r=cv.getBoundingClientRect(); cw=r.width; ch=r.height;
-  cv.width=cw*DPR; cv.height=ch*DPR;
+// Resizing clears a canvas. Change the backing store only in the frame that redraws it.
+function syncCanvasSize(){
+  const r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+  if(!r.width||!r.height)return false;
+  if(cw!==r.width||ch!==r.height||DPR!==dpr){
+    cw=r.width;ch=r.height;DPR=dpr;
+    cv.width=Math.round(cw*DPR);
+    cv.height=Math.round(ch*DPR);
+  }
+  return true;
 }
-window.addEventListener('resize',resize);
 
 /* ===== 回路の計算＋配置 ===== */
 function build(){
   const on = closed && V>0;
-  let paths=[], bulbs=[], battery, sw, Itot=0, Rtot=0, fit;
+  let paths=[], bulbs=[], battery, sw, Itot=0, Rtot=0;
 
   if(mode==='single'){
     const xL=150,xR=510,yT=140,yB=350;
@@ -72,7 +79,6 @@ function build(){
     paths=[{pts:loop,current:Itot}];
     bulbs=[{x:330,y:yT,I:Itot,Vd:Itot*R1,P:Itot*Itot*R1,label:'豆電球',n:''}];
     battery={x:330,y:yB,horiz:true}; sw={x:xR,y:(yT+yB)/2,horiz:false};
-    fit={x:136,y:96,w:408,h:300};
   }
   else if(mode==='series'){
     const xL=150,xR=510,yT=140,yB=350;
@@ -82,7 +88,6 @@ function build(){
     bulbs=[{x:250,y:yT,I:Itot,Vd:Itot*R1,P:Itot*Itot*R1,label:'豆電球①',n:'①'},
            {x:400,y:yT,I:Itot,Vd:Itot*R2,P:Itot*Itot*R2,label:'豆電球②',n:'②'}];
     battery={x:330,y:yB,horiz:true}; sw={x:xR,y:(yT+yB)/2,horiz:false};
-    fit={x:136,y:96,w:408,h:300};
   }
   else if(mode==='parallel'){
     /* 1本の主線が中央を通り、そこから上下へ均等に枝分かれして、また1本に戻る */
@@ -97,7 +102,6 @@ function build(){
     bulbs=[{x:330,y:yU,I:I1,Vd:on?V:0,P:V*I1,label:'豆電球①',n:'①'},
            {x:330,y:yD,I:I2,Vd:on?V:0,P:V*I2,label:'豆電球②',n:'②'}];
     battery={x:330,y:yB,horiz:true}; sw={x:xL,y:(yMid+yB)/2,horiz:false};
-    fit={x:120,y:116,w:410,h:316};
   }
   else if(mode==='combo1'){
     /* ①を直列 → そのあと上下へ均等に枝分かれして②③が並列 */
@@ -113,7 +117,6 @@ function build(){
            {x:cx,y:yU,  I:Ih,  Vd:Vpar,    P:Ih*Ih*R2,    label:'豆電球②(並列)',n:'②'},
            {x:cx,y:yD,  I:Ih,  Vd:Vpar,    P:Ih*Ih*R2,    label:'豆電球③(並列)',n:'③'}];
     battery={x:330,y:yB,horiz:true}; sw={x:xL,y:(yMid+yB)/2,horiz:false};
-    fit={x:120,y:116,w:420,h:316};
   }
   else{ /* combo2 : ①の枝 ∥ ②③直列の枝（上下へ均等に枝分かれ） */
     const xL=150,xR=510,yMid=246,yU=166,yD=326,yB=396,jL=240,jR=460,cxT=350;
@@ -129,10 +132,9 @@ function build(){
            {x:300,y:yD,I:I2,Vd:on?I2*R2:0, P:I2*I2*R2, label:'豆電球②(直列)',n:'②'},
            {x:405,y:yD,I:I2,Vd:on?I2*R2:0, P:I2*I2*R2, label:'豆電球③(直列)',n:'③'}];
     battery={x:330,y:yB,horiz:true}; sw={x:xL,y:(yMid+yB)/2,horiz:false};
-    fit={x:120,y:116,w:410,h:316};
   }
   if(phases.length!==paths.length) phases=new Array(paths.length).fill(0);
-  return {paths,bulbs,battery,sw,Itot,Rtot,fit};
+  return {paths,bulbs,battery,sw,Itot,Rtot};
 }
 
 /* ===== 幾何ヘルパ ===== */
@@ -150,126 +152,100 @@ function ptAt(pts,t){
 }
 
 /* ===== 描画 ===== */
+// Draw the wire and charge markers separately from the component symbols.
 function drawWire(pts){
   ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
-  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);
-  ctx.strokeStyle='#11182a';ctx.lineWidth=6;ctx.stroke();
-  ctx.strokeStyle='rgba(160,178,215,0.85)';ctx.lineWidth=2.8;ctx.stroke();
-  ctx.strokeStyle='rgba(235,244,255,0.35)';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();
+  pts.forEach(({x,y},i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.strokeStyle='#9cb5d5';ctx.lineWidth=2.7;ctx.stroke();
 }
 function drawDots(path){
-  const I=path.current; const len=pathLen(path.pts);
-  if(I<=0) return;                      // 電流ゼロ＝粒は流れない（消える）
-  const n=Math.max(4,Math.round(len/42));
-  for(let k=0;k<n;k++){
-    const t=(phases[path._i]+k/n)%1;
-    const p=ptAt(path.pts,t);
-    /* 流れの尾（電流があるときだけ） */
-    if(I>0){
-      for(let j=1;j<=2;j++){
-        const tp=ptAt(path.pts,(t+1-j*9/len)%1);
-        ctx.fillStyle='rgba(140,228,242,'+(0.26-j*0.1)+')';
-        ctx.beginPath();ctx.arc(tp.x,tp.y,4.4-j*1.1,0,Math.PI*2);ctx.fill();
-      }
-    }
-    const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,6);
-    g.addColorStop(0,'rgba(180,245,255,1)');g.addColorStop(1,'rgba(95,211,224,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,5.5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#dffaff';ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,Math.PI*2);ctx.fill();
+  if(path.current<=0)return;
+  const len=pathLen(path.pts),count=Math.max(3,Math.round(len/64));
+  for(let k=0;k<count;k++){
+    const p=ptAt(path.pts,phases[path._i]+k/count);
+    ctx.fillStyle='#74f6df33';ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#91f4e0';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill();
   }
-  if(showDir && I>0){
-    for(let k=0;k<Math.max(2,Math.round(len/150));k++){
-      const p=ptAt(path.pts,(k+0.5)/Math.max(2,Math.round(len/150)));
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);
-      ctx.fillStyle='rgba(95,211,224,0.7)';ctx.beginPath();
-      ctx.moveTo(7,0);ctx.lineTo(-4,-4.5);ctx.lineTo(-4,4.5);ctx.closePath();ctx.fill();ctx.restore();
-    }
+  if(!showDir)return;
+  // Put arrows on straight stretches, away from junctions, bulbs and the switch.
+  for(let i=1;i<path.pts.length;i++){
+    const a=path.pts[i-1],b=path.pts[i];
+    if(Math.hypot(b.x-a.x,b.y-a.y)<98||a.x===b.x)continue;
+    ctx.save();
+    ctx.translate((a.x+b.x)/2,a.y);
+    if(b.x<a.x)ctx.rotate(Math.PI);
+    ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-6,-6);ctx.lineTo(-6,6);ctx.closePath();
+    ctx.fillStyle='#6bf1d5';ctx.fill();ctx.restore();
   }
 }
 function drawBulb(b){
   const br=Math.max(0,Math.min(1,b.P/3.6));
   // glow
-  if(br>0.01){
-    const R=20+br*34;
+  if(br>0){
+    const R=20+Math.sqrt(br)*31;
     const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,R);
     g.addColorStop(0,`rgba(255,230,150,${0.25+br*0.6})`);g.addColorStop(0.5,`rgba(245,166,35,${0.15+br*0.3})`);g.addColorStop(1,'rgba(245,166,35,0)');
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,R,0,Math.PI*2);ctx.fill();
   }
   // 記号：丸＋×（ガラスの質感）
   const g2=ctx.createRadialGradient(b.x-5,b.y-6,1,b.x,b.y,15);
-  if(br>0.01){
-    g2.addColorStop(0,'#fffef2');
-    g2.addColorStop(0.5,`rgba(255,${205+br*35|0},${130+br*60|0},1)`);
-    g2.addColorStop(1,`rgba(232,${156+br*44|0},66,1)`);
+  if(br>0){
+    const t=Math.sqrt(br);
+    g2.addColorStop(0,`hsl(48 100% ${48+50*t}%)`);
+    g2.addColorStop(.55,`hsl(36 95% ${19+66*t}%)`);
+    g2.addColorStop(1,`hsl(30 80% ${14+54*t}%)`);
   }else{
     g2.addColorStop(0,'rgba(72,84,112,0.95)'); g2.addColorStop(0.55,'#1a1f30'); g2.addColorStop(1,'#131726');
   }
   ctx.beginPath();ctx.arc(b.x,b.y,15,0,Math.PI*2);
   ctx.fillStyle=g2;ctx.fill();
-  ctx.strokeStyle=br>0.01?'#fff6d8':'rgba(150,165,200,0.7)';ctx.lineWidth=2.4;ctx.stroke();
+  ctx.strokeStyle=br>0?`hsl(44 90% ${52+44*Math.sqrt(br)}%)`:'rgba(150,165,200,0.7)';ctx.lineWidth=2.4;ctx.stroke();
   const d=10.6;ctx.beginPath();
   ctx.moveTo(b.x-d,b.y-d);ctx.lineTo(b.x+d,b.y+d);ctx.moveTo(b.x+d,b.y-d);ctx.lineTo(b.x-d,b.y+d);
-  ctx.strokeStyle=br>0.01?'rgba(120,80,10,0.6)':'rgba(150,165,200,0.5)';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.strokeStyle=br>0?'#684218':'rgba(150,165,200,0.5)';ctx.lineWidth=1.6;ctx.stroke();
   // ガラスの照り
-  ctx.fillStyle='rgba(255,255,255,'+(br>0.01?0.6:0.25)+')';
+  ctx.fillStyle='rgba(255,255,255,'+(br>0?0.6:0.25)+')';
   ctx.beginPath();ctx.ellipse(b.x-5,b.y-6.5,3,1.8,-0.6,0,Math.PI*2);ctx.fill();
 }
 function drawBattery(bt){
-  // 横向きワイヤ上：縦の板。長い線＝＋、短く太い線＝－（金属の質感）
-  const x=bt.x,y=bt.y;
-  let mg=ctx.createLinearGradient(x-11,0,x-7,0);
-  mg.addColorStop(0,'#8c98b4'); mg.addColorStop(0.45,'#f2f6ff'); mg.addColorStop(1,'#8c98b4');
-  ctx.fillStyle=mg; ctx.fillRect(x-10.5,y-15,3,30);                    // 長(＋)
-  mg=ctx.createLinearGradient(x+6,0,x+13,0);
-  mg.addColorStop(0,'#76829e'); mg.addColorStop(0.45,'#e6ecf8'); mg.addColorStop(1,'#76829e');
-  ctx.fillStyle=mg;
+  const {x,y}=bt;
+  ctx.fillStyle='#dcecff';
+  ctx.fillRect(x-10,y-16,3,32);
+  ctx.fillRect(x+6,y-9,6,18);
+  ctx.strokeStyle='#c1d5f4';ctx.lineWidth=2;
   ctx.beginPath();
-  ctx.moveTo(x+6.5,y-8); ctx.lineTo(x+12.5,y-8); ctx.lineTo(x+12.5,y+8); ctx.lineTo(x+6.5,y+8);
-  ctx.closePath(); ctx.fill();                                          // 短(－)
-  // ＋極のわずかな光
-  const pg=ctx.createRadialGradient(x-9,y,0,x-9,y,16);
-  pg.addColorStop(0,'rgba(235,244,255,0.18)'); pg.addColorStop(1,'rgba(235,244,255,0)');
-  ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(x-9,y,16,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#9aa6c4';ctx.font="13px 'JetBrains Mono','Zen Kaku Gothic New',sans-serif";ctx.textAlign='center';
-  ctx.fillText('＋',x-9,y+30);ctx.fillText('－',x+9,y+30);
+  ctx.moveTo(x-16,y+29);ctx.lineTo(x-6,y+29);
+  ctx.moveTo(x-11,y+24);ctx.lineTo(x-11,y+34);
+  ctx.moveTo(x+6,y+29);ctx.lineTo(x+16,y+29);
+  ctx.stroke();
 }
-function drawSwitch(sw){
-  const x=sw.x,y=sw.y;
-  ctx.save();
+function drawSwitch({x,y}){
+  const color=closed?'#66e5ce':'#ff9c8d';
   ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);
-  ctx.fillStyle=closed?'#54efd51f':'#ff887722';
-  ctx.fill();
-  ctx.lineWidth=1.6;
-  ctx.strokeStyle=closed?'#6ae3cd':'#ff9078';
-  ctx.stroke();
-  ctx.restore();
-  if(!closed){
-    // 回路を断つ（配線を背景色で塗りつぶして隙間を作る）
-    ctx.fillStyle='#05060d';
-    ctx.beginPath();
-    const px=x-9,py=y-15,pw=27,ph=30,pr=6;
-    ctx.moveTo(px+pr,py); ctx.arcTo(px+pw,py,px+pw,py+ph,pr); ctx.arcTo(px+pw,py+ph,px,py+ph,pr);
-    ctx.arcTo(px,py+ph,px,py,pr); ctx.arcTo(px,py,px+pw,py,pr); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=closed?'#10323d':'#39232e';ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y+24);ctx.lineTo(x,y+13);
+  ctx.moveTo(x,y-24);ctx.lineTo(x,y-13);
+  ctx.strokeStyle='#bbcee6';ctx.lineWidth=2.8;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y+13);
+  ctx.lineTo(x+(closed?0:15),y-(closed?13:7));
+  ctx.strokeStyle=color;ctx.lineWidth=3.4;ctx.stroke();
+  for(const cy of [y-13,y+13]){
+    ctx.beginPath();ctx.arc(x,cy,3.5,0,Math.PI*2);
+    ctx.fillStyle='#f2f7ff';ctx.fill();
   }
-  // 接点（金属のつまみ）
-  [y+16,y-16].forEach(ty=>{
-    const tg=ctx.createRadialGradient(x-1,ty-1,0.4,x,ty,4.4);
-    tg.addColorStop(0,'#f0f5ff'); tg.addColorStop(1,'#76829e');
-    ctx.fillStyle=tg; ctx.beginPath();ctx.arc(x,ty,3.8,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(10,14,26,0.7)'; ctx.lineWidth=0.8; ctx.stroke();
-  });
-  // レバー（2パスで金属感）
-  ctx.lineCap='round';
-  ctx.strokeStyle='#121a2e'; ctx.lineWidth=5;
-  ctx.beginPath();ctx.moveTo(x,y+16);
-  if(closed) ctx.lineTo(x,y-16); else ctx.lineTo(x+16,y-8);
-  ctx.stroke();
-  ctx.strokeStyle=closed?'#5fd3e0':'rgba(190,202,228,0.95)'; ctx.lineWidth=2.6;
-  ctx.beginPath();ctx.moveTo(x,y+16);
-  if(closed) ctx.lineTo(x,y-16); else ctx.lineTo(x+16,y-8);
-  ctx.stroke();
-  if(!closed){ctx.fillStyle='#ff7a7a';ctx.font='12px Zen Kaku Gothic New';ctx.textAlign='left';ctx.fillText('切',x+14,y+22);}
+}
+
+// Coordinates of parts stay independent of the amount of white space around the circuit.
+function layoutCircuit(c,w,h){
+  const branched=c.paths.length>1;
+  const centerX=mode==='combo1'?335:330;
+  const centerY=branched?281:251;
+  const scale=Math.min(w/(branched?500:570),h/(branched?385:355));
+  // Keep components legible on phones, even with the smaller loop.
+  const symbolScale=Math.max(scale,Math.min(.86,h/245,w/380));
+  return {scale,unit:symbolScale/scale,x:w/2-centerX*scale,y:h/2-centerY*scale};
 }
 
 /* ===== ループ ===== */
@@ -277,18 +253,23 @@ let switchPoint={};
 cv.addEventListener('pointercancel',()=>switchPoint.start=null);
 cv.addEventListener('pointerdown',e=>{
   const r=cv.getBoundingClientRect();
-  switchPoint.start=e.isPrimary&&e.button===0&&Math.hypot(e.clientX-r.left-switchPoint.x,e.clientY-r.top-switchPoint.y)<24?e:null;
+  const inside=Math.hypot(e.clientX-r.left-switchPoint.x,e.clientY-r.top-switchPoint.y)<switchPoint.radius;
+  switchPoint.start=e.isPrimary&&e.button===0&&inside?e:null;
 });
 cv.addEventListener('pointerup',e=>{
   const r=cv.getBoundingClientRect();
   const start=switchPoint.start;
-  if(start?.pointerId===e.pointerId&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<9&&Math.hypot(e.clientX-r.left-switchPoint.x,e.clientY-r.top-switchPoint.y)<24)document.getElementById('tgSw').click();
+  if(start?.pointerId===e.pointerId &&
+     Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<9 &&
+     Math.hypot(e.clientX-r.left-switchPoint.x,e.clientY-r.top-switchPoint.y)<switchPoint.radius){
+    document.getElementById('tgSw').click();
+  }
   switchPoint.start=null;
 });
 let last=performance.now();
 function loop(t){
   const dt=Math.min((t-last)/1000,0.05);last=t;
-  resizeIfNeeded();
+  if(!syncCanvasSize()){requestAnimationFrame(loop);return;}
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,cw,ch);
   /* 背景：設計図ふうのドットグリッド＋ビネット */
@@ -301,13 +282,15 @@ function loop(t){
   ctx.fillStyle='rgba(140,170,230,0.05)';
   for(let gx=18;gx<cw;gx+=26)for(let gy=18;gy<ch;gy+=26){ ctx.fillRect(gx,gy,1.2,1.2); }
   const c=build();
-  const FIT=c.fit;   // モードごとに「中身が収まる範囲」を切り替える
-  const availW=cw;
-  let s=Math.min(availW/FIT.w, ch/FIT.h);
-  let vtx=(availW-FIT.w*s)/2 - FIT.x*s, vty=(ch-FIT.h*s)/2 - FIT.y*s;
+  const {scale:s,unit,x:vtx,y:vty}=layoutCircuit(c,cw,ch);
+  switchPoint.radius=Math.max(24,24*s*unit);
   switchPoint.x=vtx+s*c.sw.x;switchPoint.y=vty+s*c.sw.y;
   ctx.save();ctx.translate(vtx,vty);ctx.scale(s,s);
-
+  // No wire or moving dots across the gap between the two battery plates.
+  ctx.save();
+  ctx.beginPath();ctx.rect(0,0,660,460);
+  ctx.rect(c.battery.x-8*unit,c.battery.y-11*unit,16*unit,22*unit);
+  ctx.clip('evenodd');
   c.paths.forEach((p,i)=>{p._i=i; phases[i]=(phases[i]+p.current*1150*dt/pathLen(p.pts))%1;});
   c.paths.forEach(p=>drawWire(p.pts));
   /* 分岐点（3本以上の線が集まる点に端子を打つ） */
@@ -321,26 +304,31 @@ function loop(t){
       ctx.strokeStyle='rgba(10,14,26,0.8)'; ctx.lineWidth=1; ctx.stroke();
     }});
   c.paths.forEach(drawDots);
-  c.bulbs.forEach(drawBulb);
-  c.bulbs.forEach(b=>{ if(b.n){
-    ctx.save(); ctx.font="700 14px 'Zen Kaku Gothic New','JetBrains Mono',sans-serif"; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillStyle='#9ff0fb'; ctx.fillText(b.n, b.x, b.y-23); ctx.restore();
-  }});
-  drawBattery(c.battery);
-  drawSwitch(c.sw);
-
   ctx.restore();
-  if(activeTab==='meter') updateMeter(c);
+  function component(point,draw){
+    ctx.save();ctx.translate(point.x,point.y);ctx.scale(unit,unit);
+    draw({...point,x:0,y:0});
+    ctx.restore();
+  }
+  for(const bulb of c.bulbs){
+    component(bulb,drawBulb);
+    if(bulb.n){
+      ctx.font='600 '+(16*unit)+'px sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillStyle='#bde9ff';ctx.fillText(bulb.n,bulb.x,bulb.y-28*unit);
+    }
+  }
+  component(c.battery,drawBattery);
+  component(c.sw,drawSwitch);
+  ctx.restore();
   requestAnimationFrame(loop);
 }
-let lastW=0,lastH=0;
-function resizeIfNeeded(){const r=cv.getBoundingClientRect();if(r.width!==lastW||r.height!==lastH){lastW=r.width;lastH=r.height;resize();}}
-
 /* ===== コントロール ===== */
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.remove('on'));
   b.classList.add('on');mode=b.dataset.m;phases=[];
-  document.querySelector('.r2 label').textContent=mode.startsWith('combo')?'抵抗②③':'抵抗②';
+  document.querySelector('.r1 label').textContent=mode==='single'?'電球の抵抗':'電球①の抵抗';
+  document.querySelector('.r2 label').textContent=mode.startsWith('combo')?'電球②③の抵抗':'電球②の抵抗';
   document.querySelector('.sl.r2').classList.toggle('hide',mode==='single');
   renderPanel();
 });
@@ -353,8 +341,6 @@ r2El.oninput=()=>{R2=+r2El.value;document.getElementById('r2v').textContent=R2+'
 function bindToggle(id,fn){const el=document.getElementById(id);el.onclick=()=>{el.classList.toggle('on');fn(el.classList.contains('on'));};}
 bindToggle('tgSw',v=>closed=v);
 bindToggle('tgDir',v=>showDir=v);
-document.getElementById('ptog').onclick=()=>document.getElementById('aside').classList.toggle('open');
-document.getElementById('pclose').onclick=()=>document.getElementById('aside').classList.remove('open');
 
 /* ===== サイドパネル ===== */
 let activeTab='meter';
@@ -387,18 +373,25 @@ function meterHTML(c){
      <div class="lab">オームの法則　V ≈ I × R（抵抗部分）</div></div>`;
 }
 function exHTML(){
-  const common=`<h3>電流ってなに？</h3><p>青く流れる粒が電流のイメージです。粒は電流の向きを示し、電子は逆に動きます。抵抗を一定としたモデルです。明るさの目安は電力（電圧×電流）です。電圧を上げる・抵抗を下げると粒が速くなり、豆電球が明るくなります（オームの法則 I＝V÷R）。スイッチを切ると回路が一周つながらず、電流は流れません。</p>`;
+  const common=`<h3>電流ってなに？</h3><p>緑色に流れる粒が電流のイメージです。粒は電流の向きを示し、電子は逆に動きます。抵抗を一定としたモデルです。明るさの目安は電力（電圧×電流）です。電圧を上げる・抵抗を下げると粒が速くなり、豆電球が明るくなります（オームの法則 I＝V÷R）。スイッチを切ると回路が一周つながらず、電流は流れません。</p>`;
   let body;
   if(mode==='single')body=common+`<h3>基本回路</h3><div class="pt">電圧を2倍にすると電流も2倍。</div><div class="pt">抵抗を2倍にすると電流は半分。</div><div class="pt">電流は回路のどこでも同じ大きさ。</div>`;
   else if(mode==='series')body=common+`<h3>直列回路のポイント</h3><div class="pt">電流はどこも<b>同じ</b>大きさ。</div><div class="pt">電圧は各豆電球に<b>分かれる</b>（足すと電池の電圧）。</div><div class="pt">合成抵抗は和（R＝R₁＋R₂）で<b>大きく</b>なるため、電流は流れにくく、豆電球は1個のときより<b>暗い</b>。</div>`;
-  else if(mode==='parallel')body=common+`<h3>並列回路のポイント</h3><div class="pt">各豆電球にかかる電圧は<b>同じ</b>（電池の電圧と等しい）。</div><div class="pt">電流は枝分かれして<b>分かれる</b>（足すと全体の電流）。</div><div class="pt">合成抵抗は各抵抗より<b>小さく</b>なり、全体の電流は<b>増える</b>。各豆電球は1個のときと同じ明るさ。</div>`;
+  else if(mode==='parallel')body=common+`<h3>並列回路のポイント</h3><div class="pt">各豆電球にかかる電圧は<b>同じ</b>（電池の電圧と等しい）。</div><div class="pt">電流は枝分かれして<b>分かれる</b>（足すと全体の電流）。</div><div class="pt">合成抵抗は各抵抗より<b>小さく</b>なり、全体の電流は<b>増える</b>。各豆電球は、その電球だけを同じ電池につないだときと同じ明るさ。</div>`;
   else if(mode==='combo1')body=common+`<h3>複合①：①が直列、②③が並列</h3><div class="pt">①には<b>全体の電流</b>がそのまま流れる（抵抗が同じなら一番明るい）。</div><div class="pt">①を通った電流が②と③に<b>半分ずつ</b>分かれる（②③は同じ明るさ）。</div><div class="pt">合成抵抗は <b>R₁ ＋ R₂/2</b>（②③は同じ抵抗R₂で計算）。電池の電圧は「①にかかる分」と「並列部にかかる分」に分かれる。</div>`;
   else body=common+`<h3>複合②：①の枝と、②③直列の枝が並列</h3><div class="pt">①の枝にも②③の枝にも、<b>電池と同じ電圧</b>がかかる。</div><div class="pt">抵抗がすべて同じなら①は単独なので<b>明るい</b>。②③は直列で電圧を半分ずつに分けるので<b>暗い</b>（②と③は同じ明るさ）。</div><div class="pt">合成抵抗は <b>1 ÷ ( 1/R₁ ＋ 1/(2R₂) )</b>。全体の電流＝①の枝＋②③の枝。</div>`;
   return `<div class="ex">${body}</div>`;
 }
 
+function set(id,val){const el=document.getElementById(id);if(el&&el.textContent!==val)el.textContent=val;}
+function updateReadings(c){
+  set('currentLabel',closed?'全体の電流':'スイッチ切');
+  set('currentValue',fmtA(c.Itot)+' A');
+  set('resistanceLabel',mode==='single'?'抵抗':'合成抵抗');
+  set('resistanceValue',Number(c.Rtot.toFixed(1))+' Ω');
+  if(activeTab==='meter')updateMeter(c);
+}
 function updateMeter(c){
-  const set=(id,val)=>{const el=document.getElementById(id);if(el&&el.textContent!==val)el.textContent=val;};
   // 構造が無ければ（モード切替直後など）作り直す
   if(!document.getElementById('mI')){document.getElementById('panelbody').innerHTML=meterHTML(c);return;}
   set('mV',V.toFixed(1));set('mI',fmtA(c.Itot));set('mR',c.Rtot.toFixed(1));
@@ -414,11 +407,10 @@ function updateMeter(c){
 }
 
 /* ===== 起動 ===== */
-resize();renderPanel();requestAnimationFrame(loop);
-window.observation=()=>{
-  const {Itot,Rtot}=build();
-  return closed?'電流 '+fmtA(Itot)+' A　抵抗 '+Number(Rtot.toFixed(1))+' Ω':'スイッチ切　0 A';
-};
+const controls=document.querySelector('.controls');
+controls.addEventListener('click',()=>updateReadings(build()));
+for(const slider of [voltEl,r1El,r2El])slider.addEventListener('input',()=>updateReadings(build()));
+renderPanel();updateReadings(build());requestAnimationFrame(loop);
 </script>
 </body>
 </html>

@@ -23,7 +23,12 @@ function slider(id,title,min,max,step,value,unit=''){
   controls.insertAdjacentHTML('beforeend',`<div class="sl"><label>${title}</label><input type="range" min="${min}" max="${max}" step="${step}" id="${id}" value="${value}"><b></b></div>`);
   const el=document.getElementById(id);
   el.oninput=()=>{stop();params[id]=+el.value;refresh()};
-  fields.push(()=>{el.value=params[id];el.nextElementSibling.textContent=round(params[id],3)+unit});
+  fields.push(()=>{
+    el.value=params[id];
+    const span=el.max-el.min;
+    el.style.setProperty('--p',(span?(el.value-el.min)*100/span:0)+'%');
+    el.nextElementSibling.textContent=round(params[id],3)+unit;
+  });
 }
 function segment(id,title,options,n=0){
   params[id]=n;

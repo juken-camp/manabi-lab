@@ -1,6 +1,8 @@
 @import url('base.css');
 body{height:100vh;height:100dvh;display:flex;flex-direction:column}
 header,.tools,.actions,.toggle,.meter,.phasehead,.legend,.tabbar{display:flex;align-items:center;gap:10px}
+header .home,header button{display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.25;min-height:44px}
+header .home svg{flex:none}
 header{padding:12px 20px;border-bottom:1px solid var(--line)}
 h1{font-size:clamp(17px,1.5vw,25px);line-height:1.35;margin-right:auto}
 h2{font-size:1.22em}
@@ -77,7 +79,7 @@ body.wide main{grid-template-columns:1fr}
 }
 @media(max-width:720px) and (orientation:portrait),(max-width:595px){
  body{height:auto}
- header{padding:9px 10px;gap:6px}
+ header{padding:9px 10px;gap:10px}
  header button,.home{font-size:13px;white-space:nowrap;padding:6px 9px}
  h1{font-size:16px}
  main{display:flex;flex-direction:column;gap:10px;overflow:visible;padding:8px}
@@ -116,7 +118,7 @@ svg .beam{filter:drop-shadow(0 0 5px currentColor)}
  aside *, .controls *{scroll-margin-top:55dvh}
  .wide main{grid-template-columns:1fr;grid-template-rows:100%}
 }
-@media(max-width:350px){header .home{font-size:0}header .home::after{content:"←";font-size:16px}h1{font-size:14px}}
+@media(max-width:350px){header .home span{display:none}header .home{min-width:42px}h1{font-size:14px}}
 .reading{font-size:clamp(13px,1.1vw,19px);font-weight:700;color:var(--cyan-soft);font-variant-numeric:tabular-nums}
 .tools:has(.reading){gap:9px}
 .legend i{width:26px;border-top:3px solid;flex:none}
@@ -159,3 +161,39 @@ svg [data-grip]:active{cursor:grabbing}
 }
 .planet-marker{position:absolute;top:-14px;left:-14px;width:28px;height:28px;pointer-events:none;border:2px solid var(--cyan);border-radius:50%;box-shadow:0 0 9px #60ffe866}
 .planet-name{position:absolute;top:0;left:0;color:#e1ebfc;font-weight:600;line-height:1.25;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 4px #000}
+
+/* Keep the diagram steady when a branch is added. */
+@media(max-width:720px) and (orientation:portrait),(max-width:595px){
+  .circuit .visual{height:clamp(302px,calc(57vw + 98px),48svh)}
+  .circuit .task{display:flex;align-items:center;gap:8px;font-size:clamp(12px,3.4vw,14px)}
+  .circuit .task b{flex:none;margin:0}
+  .circuit .controls{gap:5px}
+}
+.circuit .summary{display:flex;align-items:center;gap:clamp(12px,3vw,32px);font-variant-numeric:tabular-nums}
+.circuit .summary div{display:flex;gap:8px;align-items:baseline;white-space:nowrap}
+.circuit .summary dt{color:var(--dim);font-weight:500;font-size:.88em}
+.circuit .summary dd{font-weight:700}
+.circuit .summary div+div{border-left:1px solid #30415b;padding-left:clamp(12px,3vw,32px)}
+.circuit .bulb-card .top{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+@media(max-width:1120px){
+  .circuit .summary div{flex-direction:column;gap:1px}
+  .circuit .summary dt{font-size:clamp(11px,3vw,13px)}
+  .circuit .summary dd{font-size:clamp(14px,3.9vw,18px)}
+  .circuit .summary{padding-left:5px}
+}
+
+/* Preserve the native range input and its hit area; draw a consistent track and thumb. */
+@media(forced-colors:none){
+  .sl input[type=range]{
+    appearance:none;-webkit-appearance:none;background:transparent;border:0;padding:0;
+    --track:linear-gradient(to right,var(--cyan) var(--p,0%),#364962 var(--p,0%));
+  }
+  .sl input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--track)}
+  .sl input::-moz-range-track{height:6px;border-radius:6px;background:var(--track)}
+  .sl input::-webkit-slider-thumb{
+    appearance:none;-webkit-appearance:none;margin-top:-7px;width:20px;height:20px;
+    background:#ecfffb;border:2px solid var(--cyan);border-radius:50%;box-shadow:0 2px 6px #03091888;
+  }
+  .sl input::-moz-range-thumb{width:16px;height:16px;background:#ecfffb;border:2px solid var(--cyan);border-radius:50%;box-shadow:0 2px 6px #03091888}
+  .sl input:disabled{opacity:.5;cursor:default}
+}

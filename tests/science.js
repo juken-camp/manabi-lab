@@ -47,6 +47,17 @@
       for(const [i,r] of [20,50,12,35,15].entries()){
         document.querySelectorAll('#modeSeg button')[i].click();const c=build();close(c.Rtot,r);close(c.Itot,6/r);
         close(c.bulbs.reduce((v,b)=>v+b.P,0),6*c.Itot);
+        close(parseFloat(document.querySelector('#currentValue').textContent),Number(fmtA(c.Itot)));
+        for(const [w,h] of [[302,210],[375,230],[540,270],[740,540],[1600,800]]){
+          const {x,y,scale,unit}=layoutCircuit(c,w,h);
+          const margin=Math.min(x+150*scale,w-x-520*scale);
+          if(margin<.1*w)throw Error('side margin '+mode);
+          const wireWidth=360*scale;
+          if(mode==='single'&&wireWidth>.65*w)throw Error('oversized loop');
+          const top=y+scale*(c.bulbs[0].y-unit*(mode==='single'?17:37));
+          const bottom=y+scale*(c.battery.y+unit*35);
+          if(top<8||bottom>h-8)throw Error('vertical margin '+mode);
+        }
       }
       click('#tgSw');updateMeter(build());close(build().Itot,0);close(value('oV'),0);break;
     case 'battery':

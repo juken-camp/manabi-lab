@@ -37,12 +37,13 @@ h2{font-size:24px;letter-spacing:.025em}
 .card{display:flex;flex-direction:column;overflow:hidden;position:relative;border-radius:19px;background:#111c2f;border:1px solid var(--line);transition:transform .2s,border-color .2s}
 .card:hover{transform:translateY(-4px);border-color:var(--accent)}
 .art{position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 52% 70%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 75%),radial-gradient(#b2d6ff17 1px,transparent 1px),#0e192c;background-size:auto,16px 16px,auto}
-.art svg{width:100%;height:145px;display:block}
+.art svg{width:100%;height:155px;padding:23px 0 4px;display:block}
 .meta{position:absolute;left:14px;top:12px;font-size:12px;color:var(--accent);font-weight:700}
 .caption{padding:16px 18px 20px;position:relative;flex:1}
 h3{font-size:18px;line-height:1.45;padding-right:16px}
 .go{position:absolute;right:18px;top:17px;color:var(--accent);font-size:17px}
-.caption p{font-size:14px;color:#b8c8de;margin-top:8px}
+.caption p span{display:inline-block;max-width:100%}
+.caption p{font-size:14px;color:#b8c8de;margin-top:8px;text-wrap:pretty}
 small{color:var(--cyan-soft);display:block;margin-top:10px}
 #empty,footer{text-align:center;color:var(--dim);padding:32px 0}
 #empty button{margin-top:20px}
@@ -88,12 +89,12 @@ progress{width:100%;accent-color:var(--cyan)}
  .filters select{max-width:26%}
  #grid{gap:10px}
  .card{border-radius:14px}
- .art svg{height:110px;padding-top:14px}
+ .art svg{height:clamp(104px,28vw,138px);padding:22px 0 1px}
  .meta{top:8px;left:11px;font-size:11px}
  .caption{padding:12px}
  h3{font-size:15px;padding-right:0}
  .go{display:none}
- .caption p{font-size:12.5px}
+ .caption p{font-size:clamp(12px,3.28vw,14px);line-height:1.65;margin-top:6px;text-wrap:balance}
  footer{font-size:12px}
 }
 @media(max-width:380px){
@@ -102,10 +103,20 @@ progress{width:100%;accent-color:var(--cyan)}
  .feature p{font-size:12px}
  .caption{padding:10px}
 }
-@media(min-width:1500px){.wrap{width:min(1440px,90%)}.art svg{height:170px}h3{font-size:21px}.caption p{font-size:16px}}
+@media(min-width:1500px){.wrap{width:min(1440px,90%)}.art svg{height:180px}h3{font-size:21px}.caption p{font-size:16px}}
 @media(max-width:870px){#saturn{mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}}
 @media(max-width:450px){#saturn{right:-17%;bottom:0;width:92%}.feature p{text-shadow:0 1px 3px #0e192c}}
 .new{position:absolute;right:12px;top:10px;padding:1px 8px;border-radius:8px;font-size:12px;font-weight:700;color:var(--cyan);background:#153736}
 @media(max-width:700px){.new{font-size:10px;top:6px;right:8px;padding:0 5px}.caption h3{line-break:strict;text-wrap:balance}}
 
 @media(max-width:1024px),(pointer:coarse){.filters select,.search input{font-size:16px}.filters select{max-width:none;min-width:92px}}
+
+@media(max-width:700px){
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .filters select{min-width:0;width:100%;max-width:none;padding:6px 14px 6px 2px;
+    appearance:none;text-align:center;text-align-last:center;
+    background:linear-gradient(45deg,transparent 50%,#adc3dc 50%) right 10px center/4px 4px no-repeat,
+               linear-gradient(135deg,#adc3dc 50%,transparent 50%) right 6px center/4px 4px no-repeat,#111d31}
+  .filters button,.filters select{min-height:42px;line-height:1.25}
+}
+@media(max-width:355px){.filters{gap:5px}.filters select{padding-right:10px;background-position:right 6px center,right 2px center}}
