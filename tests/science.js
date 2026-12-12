@@ -170,8 +170,15 @@
         if(model.phase!==phase)throw Error(model.phase+' != '+phase);
       }break;
     case 'circle':
-      for(const arc of [40,60,102,120,180])for(const point of [-65,-30,0,45,65]){
-        Object.assign(params,{arc,point});refresh();close(model.inscribed,arc/2);
+      for(const arc of [20,40,120,179,180,181,240,270,300,340])for(const point of [-100,-30,0,45,100]){
+        Object.assign(params,{arc,point,other:false});refresh();
+        const {A,B,inscribed}=model;
+        close(inscribed,arc/2);
+        close(document.getElementById('selectedArc').getTotalLength(),149*Math.PI*arc/180,1);
+        actions[1].click();
+        close(model.inscribed+inscribed,180);
+        for(const i of [0,1]){close(model.A[i],A[i]);close(model.B[i],B[i])}
+        close(document.getElementById('selectedArc').getTotalLength(),149*Math.PI*(360-arc)/180,1);
       }break;
     case 'similar':
       for(const ratio of [2,5,7.5,9])for(const height of [4,8]){
