@@ -259,11 +259,37 @@
         close(2*model.cu-model.cl,0);close(model.electrons,2*step);
       }break;
     case 'mitosis':
-      for(const pairs of [0,1,2])for(let phase=0;phase<5;phase++){
-        Object.assign(params,{pairs,phase,cycles:3});refresh();
-        close(model.n,2+2*pairs);close(model.dna,(phase?2:1)*model.n);
-        close(model.perSide,phase>=3?model.n:0);close(model.cells,16);
-      }break;
+      for(const pairs of [0,1,2]){
+        click('#pairs button:nth-child('+(pairs+1)+')');
+        const n=2+2*pairs;
+        for(let phase=1;phase<=5;phase++){
+          slider('phase',phase);
+          close(model.n,n);close(model.dna,(phase===1?1:2)*n);
+          close(model.perSide,phase>=4?n:0);close(model.cells,phase===5?2:1);
+          close(model.perCell,phase===4?2*n:n);
+          close(cv.querySelectorAll('[data-copy]').length,model.dna);
+          for(let j=0;j<n;j++){
+            const copies=cv.querySelectorAll('[data-copy="'+j+'"] path');
+            close(copies.length,phase===1?1:2);
+            if(phase===1)continue;
+            const [left,right]=[...copies].map(p=>p.getBBox().x);
+            if(copies[0].getAttribute('stroke')!==copies[1].getAttribute('stroke'))throw Error('lost color');
+            if(phase>=4&&!(left<300&&right>300))throw Error('sisters on same side');
+          }
+          const step=phase+' / 5';
+          if(byId('stepNumber').textContent!==step||byId('phase').nextElementSibling.textContent!==step)
+            throw Error('step mismatch');
+          if(!byId('cellCount').textContent.includes(model.cells+' 個'))throw Error('cell count');
+        }
+      }
+      click('#focus button:last-child');
+      for(let i=1;i<=4;i++){
+        click('#cycles button:nth-child('+i+')');
+        close(model.cells,2**i);
+        if(byId('phase').offsetWidth||!window.lessonCheck)throw Error('mixed time scales');
+      }
+      click('#focus button');close(params.phase,5);close(model.cells,2);
+      break;
     case 'front':
       for(const kind of [0,1]){
         Object.assign(params,{kind,time:-9,speed:30,difference:8});refresh();

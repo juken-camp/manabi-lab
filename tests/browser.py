@@ -59,6 +59,10 @@ layout="""() => {
     if(e&&e.clientWidth&&e.scrollWidth>e.clientWidth+2)issues.push(sel+' overflow '+(e.scrollWidth-e.clientWidth));
   }
   if(document.documentElement.scrollWidth>innerWidth+1)issues.push('page overflow');
+  for(const el of document.querySelectorAll('.controls,aside')){
+    if(getComputedStyle(el).overflowY==='visible'&&el.scrollHeight>el.clientHeight+2)
+      issues.push(el.tagName+' content outside panel');
+  }
   const home=document.querySelector('header .home'),back=home?.querySelector('span');
   if(back?.clientHeight){
     const mid=node=>node.getBoundingClientRect().top+node.getBoundingClientRect().height/2;

@@ -22,11 +22,14 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 </head>
-<body>
+<body class="mitosis">
 <header><a class="home" href="./">← 一覧</a><h1>細胞分裂と染色体</h1></header>
 <main>
   <div class="stage">
-    <svg id="cv" role="img" viewBox="0 0 600 400"></svg>
+    <div class="task" id="divisionHeader">
+      <span id="stepNumber"></span><strong id="stepName"></strong><span id="cellCount"></span>
+    </div>
+    <svg id="cv" role="img" aria-describedby="divisionNote" viewBox="0 0 600 340"></svg>
     <div class="controls"></div>
   </div>
   <aside>

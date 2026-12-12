@@ -23,7 +23,9 @@
   const pane=document.createElement('section');
   pane.className='visual';
   main.insertBefore(pane,stage);
-  pane.innerHTML='<div class="task"><b>やってみよう</b>'+(window.lessonTask||task)+'</div>';
+  const guide=stage.querySelector('.task');
+  if(guide)pane.append(guide);
+  else pane.innerHTML='<div class="task"><b>やってみよう</b>'+(window.lessonTask||task)+'</div>';
   pane.append(stage);
   const tools=document.createElement('div');
   tools.className='tools';

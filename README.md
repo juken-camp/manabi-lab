@@ -25,7 +25,7 @@
 |[化学反応式と原子・分子](equation.html)|水など3種類の反応で分子数を変える|原子の種類ごとに反応前後の数を照合。等しい場合も最小の整数比かどうかを区別する。|
 |[化学変化と質量比](mass.html)|酸素の質量を固定して金属を増やす|生成物と残量。銅と酸素は4対1、マグネシウムと酸素は3対2の教科用近似。|
 |[電離と電気分解](electrolysis.html)|電流を流し、陰極と陽極を入れ替えた場合も比べる|塩化銅の主な反応。塩素の溶解などを省略。家庭では再現しないこと。|
-|[細胞分裂と染色体](mitosis.html)|染色体数を変え、DNAの複製と分離を追う|体細胞分裂の模式図。染色体数とDNA分子数を区別し、分裂後の1細胞当たりの本数を比較。|
+|[細胞分裂と染色体](mitosis.html)|図の下の解説とともに、染色体の動きを5段階で追う|複製してもつながったX形は1本。分離した直後と分裂後の細胞ごとの本数を比較。細胞数が倍になる過程は別の図で示す。|
 |[前線と天気の変化](front.html)|寒冷前線と温暖前線を同じ速さで通過させる|典型的な雨域と気温変化。雨域の幅は比較用の仮定であり、実際の天気の予報には使えない。|
 |[日食と月食](eclipse.html)|中心のずれと月の見かけの大きさを変える|見かけの半径と中心間の角距離を比較。月食は本影と半影の境界を区別。日時や地域の予報は扱わない。|
 |[相似と比](similar.html)|底辺に平行な線を動かす|辺の比と面積の比の違い。頂点を動かしても同じ比が成り立つ。|
@@ -113,15 +113,18 @@ python tests/browser.py
 python tests/gestures.py
 python tests/diagrams.py
 python tests/visuals.py
+python tests/mitosis.py
 python -m playwright install webkit
 WEBKIT=1 WIDTHS=390 python tests/browser.py
 WEBKIT=1 python tests/visuals.py
+WEBKIT=1 python tests/mitosis.py
 WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 ```
 
 - 1366×768、390×844、768×1024 で各教材の操作部、既存のクイズ、モデル検証を実行。844×390、320×568、1920×1080 も含む6画面で一覧・表示のはみ出し・ホイール操作・確認問題・再挑戦・記録を確認する。実機の代わりにビューポートとタッチ入力を使う自動テスト。
 - `tests/diagrams.py` は血液・湿度・金星・太陽のカードの形状や間隔と、各SVG教材の初期値と12通りの操作後の文字の重なり・はみ出しを検査する。
 - `tests/visuals.py` は9種類の画面サイズで、一覧の折り返し、電気回路5種類のスイッチの位置、再表示後の描画を検査する。月の暗部と星の重なり、三平方の定理の正方形も確認する。
+- `tests/mitosis.py` は9画面で各段階の解説が図の直下に収まることを検査する。分離の途中で紡錘糸と染色体が離れないこと、再生・一時停止・再開、2種類の確認問題の切り替えも確認する。
 - `tests/science.js` はページ上の計算を直接呼ぶ。例として、エネルギーは3種の運動、4通りの高さ、摩擦の有無で各1,600ステップを検証する。これは代表条件での回帰検査であり、全入力値の検証や教科監修を保証するものではない。
 - `WIDTHS` はカンマ区切り。既定の Chromium は `/usr/bin/chromium`。管理環境でブラウザとOSの証明書ストアが異なる場合のみ `SYSTEM_TLS_FETCH=1` を指定すると、同じ本番URLからOSの証明書検証を通して応答を取得し、ブラウザ内で実行する。
 
@@ -129,4 +132,4 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 
 GitHub の `main` が Vercel の本番に連動する。公開前に `git diff --cached --check` と差分、テスト結果、リモート先端を確認する。公開後は [本番](https://manabi-lab.vercel.app/) の割り当て先、コミット、HTTP応答、ブラウザでの操作を確認する。
 
-分数・地層・透明半球の改訂前の配信先は `dpl_AAJ1P5dK6gqBoDswHCmLMQci55J8`（[3da72c3](https://github.com/juken-camp/manabi-lab/tree/3da72c3393fc866a0c6f0e207931f598e1335e7e)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
+細胞分裂と横向きレイアウトの改訂前の配信先は `dpl_GiL1Gu2NW3BAYwD6CqD11fLJbfXR`（[99c8740](https://github.com/juken-camp/manabi-lab/tree/99c8740d67ba69094ffc195e85c76d2bf4e3efe9)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
