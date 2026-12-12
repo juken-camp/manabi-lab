@@ -139,7 +139,35 @@
         close(model.prob,1-a*b/4);
       }
       break;
+    case 'sky':{
+      // Topocentric, no refraction. PyEphem, Tokyo, 2026-01-15 22:00 JST.
+      const ms=Date.UTC(2026,0,15,13);
+      const night=Sky.calculate(ms,3);
+      for(const [id,az,alt] of [['Moon',57.975,-76.988],['Sun',293.794,-61.819],
+        ['Jupiter',120.076,67.158],['2491',165.9,36.384],['424',359.474,36.133]]){
+        const o=night.byId[id];
+        close(o.az,az,.1);close(o.alt,alt,.1);close(+o.shown,+(alt>0));
+      }
+      const day=Sky.calculate(ms-36000000,3);
+      if(!day.byId.Sun.shown||day.objects.some(o=>o.shown&&!o.body))throw Error('daylight');
+      if(!Sky.figures.every(([, ...lines])=>lines.flat().every(id=>night.byId[id])))throw Error('unknown star');
+      const all=Sky.projection(400,400,4);
+      close(all(90,0).x,30);close(all(0,0).y,30);close(all(180,90).y,200);
+      for(let i=0;i<4;i++){
+        const project=Sky.projection(400,300,i);
+        if(!(project(i*90-30,20).x<200&&project(i*90+30,20).x>200))throw Error('mirrored sky');
+      }
+      sky.change({ms:Date.UTC(2024,0,31,14,55)});click('#nextMonth');
+      if(document.querySelector('#date').value!=='2024-02-29')throw Error('leap year');
+      click('#later');close(sky.state.ms,Date.UTC(2024,1,29,15,55));
+      break;
+    }
     case 'blood':
+      document.querySelector('[data-stop="0"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      for(const [i,road] of roads.entries()){
+        const end=road.getPointAtLength(lengths[i]),start=roads[(i+1)%count].getPointAtLength(0);
+        close(end.x,start.x,.01);close(end.y,start.y,.01);
+      }
       for(let i=0;i<10;i++){
         close(params.index,i);close(+model.rich,+(i>=3&&i<=7));actions[0].click();
       }

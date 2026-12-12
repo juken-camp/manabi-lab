@@ -62,7 +62,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 function refresh(){
   const {picture,rows,note,summary}=renderLesson(params);
   fields.forEach(f=>f());
-  cv.innerHTML=picture;
+  // A continuously animated SVG can keep its existing paths and update them in place.
+  if(picture!==undefined)cv.innerHTML=picture;
   document.querySelector('.summary').textContent=summary;
   document.querySelector('#readings').innerHTML=rows.map(([k,v])=>`<div class="meter"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')+'<p class="note">'+note+'</p>';
 }

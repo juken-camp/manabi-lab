@@ -18,6 +18,7 @@
     quake:['震源から遠いと','初期微動は長い？'],
     pressure:['水に浮くか沈むか、','何で決まる？'],
     neutral:['どれだけ加えると','中性になる？'],
+    sky:['今夜、どの方角に','どんな星が見える？'],
     sunpath:['夏と冬で太陽の','通り道はどう違う？'],
     energy:['速さが最大に','なるのはどこ？'],
     strata:['離れた場所の地層は','どうつながる？'],
@@ -42,7 +43,7 @@
     balance:['つり合いを保って','方程式を解ける？'],
     graph:['係数を変えると','放物線の開きは？']
   };
-  const fresh=new Set(['induction','equation','mass','electrolysis','mitosis','front','eclipse','similar','circle','pythagoras','moving','chance']);
+  const fresh=new Set(['sky','induction','equation','mass','electrolysis','mitosis','front','eclipse','similar','circle','pythagoras','moving','chance']);
   const filters=$('#fields'),grid=$('#grid'),query=$('#query'),grade=$('#grade');
   const normalize=s=>s.normalize('NFKC').trim().toLowerCase();
   let field=0;

@@ -100,7 +100,7 @@ function drawBeaker(){
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+h);
   ctx.quadraticCurveTo(x,y+h+10,x+12,y+h+10);ctx.lineTo(x+w-12,y+h+10);
   ctx.quadraticCurveTo(x+w,y+h+10,x+w,y+h);ctx.lineTo(x+w,y);ctx.stroke();
-  txt('水 100g',x+w-10,y+50,{size:10.5,color:'#9ff0fb',align:'right'});
+  txt('水 100g',x+w-10,y+50,{size:15,color:'#9ff0fb',align:'right'});
   // とけている粒子
   const n=Math.round(c.dis/3.2), col=SUBS[sub].c;
   ctx.fillStyle=col;
@@ -129,7 +129,7 @@ function drawBeaker(){
       ctx.save();ctx.translate(px,py);ctx.rotate(i);
       ctx.fillRect(-2.4,-0.7,4.8,1.4);ctx.fillRect(-0.7,-2.4,1.4,4.8);ctx.restore();
     }
-    txt('結晶 '+c.cry.toFixed(1)+'g',x+w/2,y+h+26,{size:10.5,w:700,color:col});
+    txt('固体 '+c.cry.toFixed(1)+'g',x+w/2,y+h+29,{size:18,w:700,color:col});
   }
   // 温度計
   const tx=x+w+26, ty=y+24, th=h-40;
@@ -139,10 +139,10 @@ function drawBeaker(){
   tg.addColorStop(0,'#ff8d7a');tg.addColorStop(1,'#c23b2e');
   ctx.fillStyle=tg;rrect(ctx,tx-3,fy,6,ty+th-fy,3);ctx.fill();
   ctx.beginPath();ctx.arc(tx,ty+th+6,8,0,TAU);ctx.fillStyle='#c23b2e';ctx.fill();
-  txt(temp.toFixed(0)+'℃',tx,ty-14,{size:12,w:700,color:'#ff9a8a',mono:true});
+  txt(temp.toFixed(0)+'℃',tx-8,ty-14,{size:16,w:700,color:'#ff9a8a',mono:true});
   // 状態
   const st=c.cry>1e-7?'飽和（とけ残りあり）':c.sat?'ちょうど飽和':'まだとける（あと'+(c.sol-amt).toFixed(1)+'g）';
-  txt(st,x+w/2,96,{size:12.5,w:700,color:c.cry>1e-7?'#ff9a8a':c.sat?'#ffce7a':'#5fe09a'});
+  txt(st,x+w/2,96,{size:16,w:700,color:c.cry>1e-7?'#ff9a8a':c.sat?'#ffce7a':'#5fe09a'});
 }
 
 /* --- 溶解度曲線 --- */
@@ -153,14 +153,14 @@ function drawGraph(){
   ctx.strokeStyle='rgba(120,150,210,.16)';ctx.lineWidth=1;
   for(let v=0;v<=YMAX;v+=50){
     ctx.beginPath();ctx.moveTo(gx,Y(v));ctx.lineTo(gx+gw,Y(v));ctx.stroke();
-    txt(v,gx-10,Y(v),{size:9,color:'#5d6a88',align:'right',mono:true});
+    txt(v,gx-10,Y(v),{size:15,color:'#afbed7',align:'right',mono:true});
   }
   for(let t=0;t<=80;t+=20){
     ctx.beginPath();ctx.moveTo(X(t),gy);ctx.lineTo(X(t),gy+gh);ctx.stroke();
-    txt(t,X(t),gy+gh+12,{size:9,color:'#5d6a88',mono:true});
+    txt(t,X(t),gy+gh+12,{size:15,color:'#afbed7',mono:true});
   }
-  txt('水温[℃]',gx+gw,gy+gh+26,{size:9.5,color:'#8893ad',align:'right'});
-  txt('100gの水にとける量[g]',gx-2,gy-22,{size:9.5,color:'#8893ad',align:'left'});
+  txt('水温[℃]',gx+gw,gy+gh+32,{size:15,color:'#bbcce2',align:'right'});
+  txt('100gの水にとける量[g]',gx-2,gy-22,{size:15,color:'#bbcce2',align:'left'});
   // 曲線
   ctx.save();ctx.beginPath();ctx.rect(gx-1,gy-1,gw+2,gh+2);ctx.clip();
   SUBS.forEach((sd,i)=>{
@@ -181,7 +181,7 @@ function drawGraph(){
   ctx.strokeStyle='rgba(200,214,240,.4)';
   ctx.beginPath();ctx.moveTo(X(temp),gy);ctx.lineTo(X(temp),gy+gh);ctx.stroke();
   ctx.setLineDash([]);
-  txt('加えた量 '+amt+'g',gx+4,Y(amt)-9,{size:9.5,color:'#ffce7a',align:'left'});
+  txt('加えた量 '+amt+'g',gx+4,gy+22,{size:16,color:'#ffce7a',align:'left'});
   // 現在点：とけている量
   const py=Y(c.dis);
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(temp),py,4.6,0,TAU);ctx.fill();
@@ -189,9 +189,9 @@ function drawGraph(){
   if(c.cry>1e-7){ // 結晶の量＝線と曲線の差
     ctx.strokeStyle='#ff8d7a';ctx.lineWidth=2.4;
     ctx.beginPath();ctx.moveTo(X(temp),Y(amt));ctx.lineTo(X(temp),Y(c.sol));ctx.stroke();
-    txt('結晶'+c.cry.toFixed(0)+'g',X(temp)+(temp>=62?-8:8),(Y(amt)+Y(c.sol))/2,{size:9.5,w:700,color:'#ff8d7a',align:temp>=62?'right':'left'});
+    txt('固体 '+c.cry.toFixed(1)+'g',gx+4,gy+48,{size:16,w:700,color:'#ff9c8a',align:'left'});
   }
-  txt('曲線より上にはみ出した分が結晶になる',gx+gw/2,gy+gh+40,{size:10,color:'#8893ad'});
+  txt('赤い線 ＝ とけ残り',gx,gy+gh+32,{size:15,color:'#ff9c8a',align:'left'});
 }
 function drawSim(dt){
   T+=dt;
@@ -216,10 +216,10 @@ function dataHTML(){
   <div class="meter"><span class="k">とけている量</span><span class="v" style="color:#9ff0fb"><span id="dDis">0</span> <small>g</small></span></div>
   <div class="meter"><span class="k">結晶（とけ残り）</span><span class="v" style="color:#ff9a8a"><span id="dCry">0</span> <small>g</small></span></div>
   <div class="meter"><span class="k">質量パーセント濃度</span><span class="v"><span id="dCon">0</span> <small>%</small></span></div>
-  <div class="formula"><div class="eq">濃度<span>[%]</span> ＝ 溶質 ÷ (水＋溶質) × 100</div>
-    <div class="lab">飽和水溶液の濃度は溶解度から計算できる</div></div>
-  <table class="vtab"><tr><th>℃</th><th>0</th><th>20</th><th>40</th><th>60</th><th>80</th></tr>
-  <tr><td style="font-family:var(--jp);font-size:10.5px" id="dRowN">${SUBS[sub].n}</td>${SUBS[sub].d.map(v=>`<td>${v}</td>`).join('')}</tr></table>`;
+  <div class="formula"><div class="eq percent"><span>濃度 (%)</span> ＝ <span class="fraction"><span>溶質の質量</span><span>水溶液の質量</span></span> × 100</div>
+    <div class="lab">結晶やとけ残りは、水溶液の質量に含めないよ。</div></div>
+  <table class="vtab"><caption>水100 g にとける最大の量（g）</caption><tr><th>水温（℃）</th><th>0</th><th>20</th><th>40</th><th>60</th><th>80</th></tr>
+  <tr><td id="dRowN">${SUBS[sub].n}</td>${SUBS[sub].d.map(v=>`<td>${v}</td>`).join('')}</tr></table>`;
 }
 function updateData(){
   if(!document.getElementById('dSol')){document.getElementById('panelbody').innerHTML=dataHTML();return;}

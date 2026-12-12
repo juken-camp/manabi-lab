@@ -2,7 +2,7 @@
 
 [教材一覧を開く](https://manabi-lab.vercel.app/)　｜　[太陽系](https://manabi-lab.vercel.app/solar.html)　｜　[状態変化と粒子](https://manabi-lab.vercel.app/particle.html)　｜　[遺伝](https://manabi-lab.vercel.app/gene.html)
 
-中学生が条件を一つ変え、変化を予想して確かめるための理科29教材と数学8教材。授業では「大画面」で図を見せ、個人学習では条件を変えながら図とデータを比べられる。
+中学生が条件を一つ変え、変化を予想して確かめるための理科30教材と数学8教材。授業では「大画面」で図を見せ、個人学習では条件を変えながら図とデータを比べられる。
 
 ## タッチ操作
 
@@ -10,6 +10,18 @@
 - スマートフォンの縦画面では図の下の「データ」「操作へ」で移動する。回路の丸いスイッチ、月や金星、力の矢印、図形の点などは図の中から直接操作できる。
 - 太陽系では天体を選んでも視点が変わらない。3D表示では横スワイプで向きを変える。「斜め」「真上」「横」で視点をそろえられる。名前が重なる場合は選択した天体を優先する。
 - 教室では横向きや広い画面で「大画面」を使える。電池の「電極の中」は電子の受け渡しを示す別の図に切り替える。
+
+## 38教材版の変更点
+
+- [星空と星の動き](sky.html) で日本の14都市から観察地を選び、2000〜2050年の日本時間を5分刻みで指定できる。初期表示は東京の今夜20時。「観察の例」で冬の大三角を選び、1時間後と1か月後の位置を比較する。「全天」は北が上、東が左。方角別の図はその方角を向いて見上げた空。地平線と天頂の間に高度30°と60°の補助線を描く。
+- [血液の循環](blood.html) は全経路に点を流し、金色の点で1つの赤血球を追う。血管や心臓の各部の名前を押すと、選んだ場所で一時停止する。表示の速さは学習用で、血管ごとの流速や脈動を表さない。端末の「視差効果を減らす」などに応じて停止状態で開く。
+- [溶解度と再結晶](solubility.html) は濃度の分母と分子を上下に並べ、下に余白を設けて水100 gあたりの溶解度表と分けた。
+
+### 星空の出典と限界
+
+- [NASA HEASARC BSC5P](https://heasarc.gsfc.nasa.gov/FTP/heasarc/dbase/tdat_files/heasarc_bsc5p.tdat.gz) の Bright Star Catalogue 第5版（Hoffleit & Warren）から、位置が分かる視等級4.8等までの1,267件を収録。各行は HR 番号、J2000赤経・赤緯（度）、V等級、B−V色指数の順。赤経・赤緯は小数第4位までとし、色指数がない場合は0.35を用いる。星座線は一部を抜粋。
+- [Astronomy Engine 2.1.19](https://github.com/cosinekitty/astronomy)（Don Cross、MITライセンスを配布ファイルに収録）で恒星の座標を地平座標に変換し、太陽・月・水星・金星・火星・木星・土星の観測地からの位置を計算する。星表と計算ライブラリはこの教材だけで読み込み、外部APIや端末の位置情報は使わない。
+- 恒星の固有運動や年周光行差、大気差、地形、天候、都市や月の明るさは考慮しない。昼・薄明の星の省略は学習用。太陽や月の記号は中心位置を示す。満ち欠けや食はそれぞれの教材で扱う。太陽を直接見ないこと。
 
 ## 37教材版の変更点
 
@@ -110,10 +122,12 @@ python tests/gestures.py
 python tests/diagrams.py
 python tests/visuals.py
 python tests/mitosis.py
+python tests/observations.py
 python -m playwright install webkit
 WEBKIT=1 WIDTHS=390 python tests/browser.py
 WEBKIT=1 python tests/visuals.py
 WEBKIT=1 python tests/mitosis.py
+WEBKIT=1 python tests/observations.py
 WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 ```
 
@@ -121,6 +135,7 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 - `tests/diagrams.py` は血液・湿度・金星・太陽のカードの形状や間隔と、各SVG教材の初期値と12通りの操作後の文字の重なり・はみ出しを検査する。
 - `tests/visuals.py` は9種類の画面サイズで、一覧の折り返し、電気回路5種類のスイッチの位置、再表示後の描画を検査する。月の暗部と星の重なり、三平方の定理の正方形も確認する。
 - `tests/mitosis.py` は9画面で各段階の解説が図の直下に収まることを検査する。分離の途中で紡錘糸と染色体が離れないこと、再生・一時停止・再開も確認する。
+- `tests/observations.py` は血液の全経路の連続性と停止・再生、濃度の式と表の間隔、星空の日時・観察地・方角の変更と星の選択、9画面での星図108通りのラベルを確認する。日本国外のタイムゾーンでも日本時間で日をまたぐことを検査する。
 - `tests/science.js` はページ上の計算を直接呼ぶ。例として、エネルギーは3種の運動、4通りの高さ、摩擦の有無で各1,600ステップを検証する。これは代表条件での回帰検査であり、全入力値の検証や教科監修を保証するものではない。
 - `WIDTHS` はカンマ区切り。既定の Chromium は `/usr/bin/chromium`。管理環境でブラウザとOSの証明書ストアが異なる場合のみ `SYSTEM_TLS_FETCH=1` を指定すると、同じ本番URLからOSの証明書検証を通して応答を取得し、ブラウザ内で実行する。
 
@@ -128,4 +143,4 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 
 GitHub の `main` が Vercel の本番に連動する。公開前に `git diff --cached --check` と差分、テスト結果、リモート先端を確認する。公開後は [本番](https://manabi-lab.vercel.app/) の割り当て先、コミット、HTTP応答、ブラウザでの操作を確認する。
 
-一覧・選択ボタンの改訂前の配信先は `dpl_6D6NYYUgFyYAwdZebjvaK2x6b4ap`（[ab10c99](https://github.com/juken-camp/manabi-lab/tree/ab10c99043fade77fbc082fbfaf7a300dbb94c2e)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
+星空追加・血液と溶解度の改訂前の配信先は `dpl_JB749mE9zv9rqhSU7MoAh7Q77ndf`（[6d3a227](https://github.com/juken-camp/manabi-lab/tree/6d3a22724f6b2c7bbe62662f31e7a8c8c3b100cd)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
