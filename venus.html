@@ -2,238 +2,16 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>金星の満ち欠け｜まなびラボ</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#04050b;
-  --panel:rgba(14,18,32,0.85);
-  --panel-line:rgba(120,150,210,0.18);
-  --amber:#f5a623;
-  --amber-soft:#ffce7a;
-  --cyan:#5fd3e0;
-  --text:#e8ecf6;
-  --dim:#8893ad;
-  --good:#5fe09a;
-  --bad:#ff7a7a;
-  --jp:'Zen Kaku Gothic New',sans-serif;
-  --mono:'JetBrains Mono',monospace;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
-body{
-  background:
-    radial-gradient(1200px 700px at 18% -10%, rgba(245,166,35,0.10), transparent 60%),
-    radial-gradient(900px 800px at 110% 120%, rgba(95,211,224,0.08), transparent 55%),
-    var(--bg);
-  color:var(--text);font-family:var(--jp);
-  display:flex;flex-direction:column;
-  -webkit-font-smoothing:antialiased;
-}
-header{
-  display:flex;align-items:center;gap:14px;
-  padding:11px 18px;border-bottom:1px solid var(--panel-line);
-  background:rgba(6,8,16,0.6);backdrop-filter:blur(8px);flex:none;
-}
-header .accent{width:4px;height:34px;border-radius:3px;
-  background:linear-gradient(var(--amber),var(--amber-soft));box-shadow:0 0 14px rgba(245,166,35,.5)}
-header h1{font-size:18px;font-weight:700;letter-spacing:.04em}
-header .en{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.22em;margin-top:1px}
-header .sys{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);
-  display:flex;align-items:center;gap:7px;letter-spacing:.08em}
-header .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good);
-  animation:pulse 2.4s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-header .unit{color:var(--amber-soft)}
-
-main{flex:1;display:grid;grid-template-columns:1fr 318px;min-height:0}
-.stage{position:relative;overflow:hidden}
-#cv{display:block;width:100%;height:100%;touch-action:none}
-.hint{position:absolute;top:12px;left:14px;font-size:11px;line-height:1.7;color:var(--dim);
-  font-family:var(--mono);letter-spacing:.02em;pointer-events:none;
-  background:rgba(6,8,16,.4);padding:6px 9px;border-radius:8px;border:1px solid var(--panel-line)}
-.hint b{color:var(--amber-soft);font-weight:600}
-
-.controls{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
-  display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;
-  background:var(--panel);border:1px solid var(--panel-line);border-radius:16px;
-  padding:11px 16px;backdrop-filter:blur(10px);max-width:94%;
-  box-shadow:0 10px 40px rgba(0,0,0,.45)}
-.seg{display:flex;background:rgba(0,0,0,.3);border-radius:10px;padding:3px;gap:3px}
-.seg button{border:0;background:transparent;color:var(--dim);font-family:var(--jp);
-  font-size:12px;font-weight:500;padding:6px 12px;border-radius:8px;cursor:pointer;transition:.18s}
-.seg button.on{background:linear-gradient(var(--amber),#e0911a);color:#1a1206;font-weight:700;
-  box-shadow:0 0 12px rgba(245,166,35,.35)}
-.sl{display:flex;align-items:center;gap:9px}
-.sl label{font-size:12px;color:var(--dim)}
-.sl input[type=range]{-webkit-appearance:none;appearance:none;width:160px;height:4px;border-radius:3px;
-  background:linear-gradient(90deg,var(--amber) 0%,var(--amber) var(--p,0%),rgba(255,255,255,.14) var(--p,0%));
-  outline:none;cursor:pointer}
-.sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
-  background:var(--amber-soft);box-shadow:0 0 10px rgba(245,166,35,.7);cursor:pointer}
-.sl input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;
-  background:var(--amber-soft);box-shadow:0 0 10px rgba(245,166,35,.7);cursor:pointer}
-.sl b{font-family:var(--mono);font-size:13px;color:var(--amber-soft);min-width:62px;text-align:right}
-.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--dim)}
-.sw{width:38px;height:21px;border-radius:12px;background:rgba(255,255,255,.14);position:relative;transition:.2s}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;
-  background:#cfd6e6;transition:.2s}
-.toggle.on .sw{background:var(--cyan)}
-.toggle.on .sw::after{left:19px;background:#06222a}
-.toggle.on{color:var(--text)}
-
-aside{border-left:1px solid var(--panel-line);background:rgba(8,11,20,.55);
-  display:flex;flex-direction:column;min-height:0}
-.tabbar{display:flex;border-bottom:1px solid var(--panel-line);flex:none}
-.tabbar button{flex:1;border:0;background:transparent;color:var(--dim);font-family:var(--jp);
-  font-size:13px;font-weight:500;padding:13px 0;cursor:pointer;position:relative;transition:.18s}
-.tabbar button.on{color:var(--text)}
-.tabbar button.on::after{content:"";position:absolute;left:18%;right:18%;bottom:-1px;height:2px;
-  border-radius:2px;background:var(--amber);box-shadow:0 0 8px var(--amber)}
-.panelbody{flex:1;overflow-y:auto;padding:16px}
-.tabpane{display:none;animation:fade .25s}
-.tabpane.on{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-
-.phasehead{display:flex;align-items:center;gap:13px;margin-bottom:6px}
-#miniMoon{flex:none}
-.phasehead .pname{font-size:18px;font-weight:700;line-height:1.25}
-.phasehead .pyomi{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.06em;margin-top:3px}
-
-.meter{display:flex;justify-content:space-between;align-items:center;gap:8px;
-  padding:11px 13px;margin-top:9px;border:1px solid var(--panel-line);border-radius:11px;
-  background:rgba(255,255,255,.02)}
-.meter .k{font-size:12px;color:var(--dim);flex:none}
-.meter .v{font-family:var(--mono);font-size:14px;color:var(--text);text-align:right}
-.meter .v small{color:var(--dim);font-size:11px}
-.meter .v.amber{color:var(--amber-soft)}
-.meter .v.jp{font-family:var(--jp);font-size:12.5px}
-
-.pt{display:flex;gap:9px;margin-bottom:13px;font-size:13.5px;line-height:1.72}
-.pt .b{color:var(--amber);flex:none;margin-top:1px}
-.pt b{color:var(--amber-soft);font-weight:700}
-.note{font-size:12px;color:var(--dim);line-height:1.7;margin-top:6px;
-  padding:11px 13px;border-left:2px solid var(--cyan);background:rgba(95,211,224,.05);border-radius:0 8px 8px 0}
-
-.quiz-q{font-size:14.5px;font-weight:500;line-height:1.7;margin-bottom:14px}
-.quiz-prog{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.1em;margin-bottom:10px}
-.quiz-opt{display:block;width:100%;text-align:left;border:1px solid var(--panel-line);
-  background:rgba(255,255,255,.02);color:var(--text);font-family:var(--jp);font-size:13.5px;
-  padding:12px 14px;border-radius:11px;margin-bottom:9px;cursor:pointer;transition:.15s}
-.quiz-opt:hover{border-color:rgba(120,150,210,.45);background:rgba(255,255,255,.05)}
-.quiz-opt.ok{border-color:var(--good);background:rgba(95,224,154,.12);color:var(--good)}
-.quiz-opt.ng{border-color:var(--bad);background:rgba(255,122,122,.12);color:var(--bad)}
-.quiz-opt:disabled{cursor:default}
-.quiz-fb{font-size:13px;line-height:1.7;margin-top:10px;padding:12px 14px;border-radius:11px;display:none}
-.quiz-fb.show{display:block}
-.quiz-fb.ok{background:rgba(95,224,154,.1);border:1px solid rgba(95,224,154,.3)}
-.quiz-fb.ng{background:rgba(255,122,122,.1);border:1px solid rgba(255,122,122,.3)}
-.quiz-fb .lab{font-weight:700;margin-right:6px}
-.quiz-fb.ok .lab{color:var(--good)}.quiz-fb.ng .lab{color:var(--bad)}
-.btn{border:1px solid var(--panel-line);background:rgba(255,255,255,.04);color:var(--text);
-  font-family:var(--jp);font-size:13px;font-weight:600;padding:11px 18px;border-radius:11px;
-  cursor:pointer;margin-top:6px;transition:.15s}
-.btn:hover{background:rgba(255,255,255,.09)}
-.btn.primary{background:linear-gradient(var(--amber),#e0911a);color:#1a1206;border:0;box-shadow:0 0 14px rgba(245,166,35,.3)}
-.quiz-result{text-align:center;padding:18px 0}
-.quiz-result .score{font-family:var(--mono);font-size:42px;font-weight:600;color:var(--amber-soft)}
-.quiz-result .lab{font-size:13px;color:var(--dim);margin:6px 0 18px}
-
-.panel-toggle{display:none}
-@media(max-width:820px){
-  main{grid-template-columns:1fr}
-  aside{position:fixed;top:0;right:0;width:min(330px,86vw);height:100%;z-index:30;
-    transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);
-    background:rgba(8,11,20,.97);backdrop-filter:blur(12px)}
-  aside.open{transform:translateX(0);box-shadow:-20px 0 60px rgba(0,0,0,.6)}
-  .panel-toggle{display:flex;position:absolute;top:12px;right:14px;z-index:20;
-    align-items:center;gap:6px;border:1px solid var(--panel-line);background:var(--panel);
-    color:var(--text);font-family:var(--jp);font-size:12px;font-weight:600;
-    padding:8px 13px;border-radius:11px;cursor:pointer;backdrop-filter:blur(8px)}
-  .panel-close{display:block;position:absolute;top:10px;right:12px;z-index:5;
-    border:0;background:rgba(255,255,255,.06);color:var(--text);width:32px;height:32px;
-    border-radius:9px;font-size:17px;cursor:pointer}
-  .hint{font-size:10px;top:auto;bottom:78px}
-  .controls{bottom:12px;gap:11px;padding:10px 13px}
-  .sl input[type=range]{width:124px}
-}
-.panel-close{display:none}
-</style>
-
-<style id="manabi-responsive">
-/* ===== まなびラボ 表示強化（操作パネルを左サイドに縦配置 / 自動追加） ===== */
-.hint{transition:opacity .4s ease}
-.hint.is-hidden{opacity:0;pointer-events:none}
-
-/* 操作パネルを左サイドに縦並びで配置（中央のシミュレーションを隠さない） */
-.controls{
-  left:14px !important; right:auto !important; bottom:auto !important; top:50% !important;
-  transform:translateY(-50%) !important;
-  flex-direction:column !important; align-items:stretch !important; flex-wrap:nowrap !important;
-  gap:9px !important; width:min(214px,46vw) !important; max-width:214px !important;
-  max-height:calc(100% - 18px) !important; overflow-y:auto !important; overflow-x:hidden !important;
-  padding:12px !important;
-}
-.controls > button{width:100% !important; justify-content:center !important; white-space:nowrap !important}
-.controls .sl{width:100% !important; display:flex !important; align-items:center !important; gap:7px !important}
-.controls .sl label{flex:0 0 auto !important; white-space:nowrap !important}
-.controls .sl input[type=range]{flex:1 1 auto !important; width:auto !important; min-width:0 !important}
-.controls .sl b{flex:0 0 auto !important; white-space:nowrap !important; text-align:right !important}
-.controls .seg{width:100% !important; display:flex !important}
-.controls .seg button{flex:1 1 0 !important; padding:6px 4px !important; text-align:center !important}
-.controls .toggle{width:100% !important; display:flex !important; align-items:center !important; justify-content:space-between !important}
-
-/* 使い方ヒントは下中央へ（左の操作パネルと重ならないように） */
-.hint{left:50% !important; right:auto !important; top:auto !important; bottom:12px !important;
-  transform:translateX(-50%) !important; max-width:80vw !important; text-align:center !important}
-
-/* 横向きスマホなど高さが低い画面でも、右パネル(データ)は引き出し式に */
-@media (max-height:520px) and (max-width:1100px){
-  main{grid-template-columns:1fr !important}
-  aside{position:fixed !important;top:0;right:0;width:min(330px,86vw);height:100%;z-index:30;
-    transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);
-    background:rgba(8,11,20,.97);backdrop-filter:blur(12px);border-left:1px solid var(--panel-line)}
-  aside.open{transform:translateX(0);box-shadow:-20px 0 60px rgba(0,0,0,.6)}
-  .panel-toggle{display:flex !important;position:absolute;top:10px;right:12px;z-index:20;
-    align-items:center;gap:6px;border:1px solid var(--panel-line);background:var(--panel);
-    color:var(--text);font-family:var(--jp);font-size:12px;font-weight:600;
-    padding:7px 12px;border-radius:11px;cursor:pointer;backdrop-filter:blur(8px)}
-  .panel-close{display:block !important;position:absolute;top:10px;right:12px;z-index:5;border:0;
-    background:rgba(255,255,255,.06);color:var(--text);width:32px;height:32px;
-    border-radius:9px;font-size:17px;cursor:pointer}
-  .controls{width:min(196px,52vw) !important;max-width:196px !important;
-    max-height:calc(100% - 14px) !important;padding:10px !important;gap:7px !important}
-}
-
-/* 縦向きスマホ：横向きをやさしく案内 */
-.rotate-tip{display:none}
-@media (max-width:820px) and (orientation:portrait){
-  .rotate-tip{display:flex;position:fixed;inset:0;z-index:90;flex-direction:column;
-    align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;
-    background:rgba(4,5,11,.94);backdrop-filter:blur(7px)}
-  .rotate-tip.is-hidden{display:none}
-  .rotate-tip .rt-ic{font-size:50px;animation:rt-turn 2.6s ease-in-out infinite;transform-origin:center}
-  @keyframes rt-turn{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(80deg)}}
-  .rotate-tip .rt-msg{font-size:16px;font-weight:700;line-height:1.7;color:var(--text)}
-  .rotate-tip .rt-sub{font-size:12px;color:var(--dim);margin-top:-6px}
-  .rotate-tip .rt-x{margin-top:4px;border:1px solid var(--panel-line);
-    background:rgba(255,255,255,.05);color:var(--text);font-family:var(--jp);
-    font-size:13px;font-weight:600;padding:11px 22px;border-radius:12px;cursor:pointer}
-}
-</style>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/lab.css">
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/lab.js"></script>
 </head>
 <body>
 
-<header>
-  <a class="navback" href="./index.html" aria-label="まなびラボのトップへ戻る"><span class="nb-arrow">←</span><span class="nb-label">まなびラボ</span></a>
-  <div class="accent"></div>
-  <div>
-    <h1>金星の満ち欠け</h1>
-    <div class="en">VENUS · PHASES &amp; APPARENT SIZE</div>
-  </div>
-  <div class="sys"><span class="dot"></span>SYS ● ONLINE&nbsp;｜&nbsp;<span class="unit">地学</span></div>
-</header>
+<header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>金星の満ち欠け</h1></header>
 
 <main>
   <div class="stage">
@@ -253,7 +31,7 @@ aside{border-left:1px solid var(--panel-line);background:rgba(8,11,20,.55);
       </div>
       <div class="sl">
         <label>会合からの日数</label>
-        <input type="range" id="day" min="0" max="583.92" step="0.5" value="0">
+        <input type="range" id="day" min="0" max="583.92" step="0.04" value="0">
         <b id="dayVal">0 日</b>
       </div>
       <div class="toggle on" id="rayTog"><span>太陽の光</span><span class="sw"></span></div>
@@ -281,13 +59,13 @@ aside{border-left:1px solid var(--panel-line);background:rgba(8,11,20,.55);
         <div class="meter"><span class="k">輝いて見える割合</span><span class="v" id="mLit">0 <small>%</small></span></div>
         <div class="meter"><span class="k">太陽との角度（離角）</span><span class="v" id="mElong">0°</span></div>
         <div class="meter"><span class="k">地球からの距離</span><span class="v" id="mDist">0 <small>AU</small></span></div>
-        <div class="meter"><span class="k">見かけの大きさ</span><span class="v amber" id="mSize">×1.0</span></div>
-        <div class="note" id="mNote">金星も太陽の光を反射して光る。光る半分はいつも太陽側。地球より内側を回るので、形（満ち欠け）と見かけの大きさが同時に変わる。</div>
+        <div class="meter"><span class="k">見かけの直径（外合比）</span><span class="v amber" id="mSize">×1.0</span></div>
+        <div class="note" id="mNote">太陽の近くを望遠鏡で見ないでください。図は円軌道を仮定し、離角9°未満を観察困難とした目安です。金星も太陽の光を反射して光る。光る半分はいつも太陽側。地球より内側を回るので、形（満ち欠け）と見かけの大きさが同時に変わる。</div>
       </div>
 
       <div class="tabpane" id="tab-explain">
         <div class="pt"><span class="b">●</span><span>金星は地球より<b>内側</b>を回る「内惑星」。だから月と同じように<b>満ち欠け</b>して見える。光る半分はいつも太陽側。</span></div>
-        <div class="pt"><span class="b">●</span><span>月と決定的に違うのは<b>大きさも変わる</b>こと。<b>内合</b>に近い＝地球に近い＝大きいけれど細い三日月状。<b>外合</b>に近い＝遠い＝小さいけれど丸い。形と大きさが逆向きに連動する。</span></div>
+        <div class="pt"><span class="b">●</span><span>円軌道のモデルでは、月に比べて<b>見かけの直径が大きく変わる</b>こと。<b>内合</b>に近い＝地球に近い＝大きいけれど細い三日月状。<b>外合</b>に近い＝遠い＝小さいけれど丸い。形と大きさが逆向きに連動する。</span></div>
         <div class="pt"><span class="b">●</span><span>金星は太陽から大きく離れない（離角は最大でも約<b>46°</b>）。だから<b>真夜中には見えない</b>。見えるのは日の出前か日の入り後の、太陽に近い空だけ。</span></div>
         <div class="pt"><span class="b">●</span><span>夕方の西の空に見えれば<b>宵の明星</b>、明け方の東の空に見えれば<b>明けの明星</b>。同じ金星が時期で呼び名を変える。</span></div>
         <div class="pt"><span class="b">●</span><span>この満ち欠けを望遠鏡で確かめた<b>ガリレオ</b>は、「金星は太陽のまわりを回っている」と気づいた。これが地動説の有力な証拠になった。</span></div>
@@ -514,11 +292,11 @@ function draw(){
   ctx.beginPath(); ctx.arc(vp.x,vp.y,16,0,TAU); ctx.stroke();
   label('金星',vp.x,vp.y-23,'11px','#ffce7a');
 
-  /* ============ 右：望遠鏡で見た金星 ============ */
+  /* ============ 右：金星の見え方（模式図） ============ */
   roundRect(ctx, GP.x-GP.r-14, GP.y-GP.r-30, (GP.r+14)*2, (GP.r+30)*2+12, 16);
   ctx.fillStyle='rgba(6,9,18,0.55)'; ctx.fill();
   ctx.strokeStyle='rgba(120,150,210,.18)'; ctx.lineWidth=1; ctx.stroke();
-  label('望遠鏡で見た金星',GP.x,GP.y-GP.r-12,'12px','#bcd0ff');
+  label('金星の見え方（模式図）',GP.x,GP.y-GP.r-12,'12px','#bcd0ff');
 
   const el=elongDeg(vp), k=litFrac(vp), dist=distAU(vp);
   const Rmax=GP.r*0.84;                       // 内合(最接近)時の最大サイズ
@@ -532,7 +310,7 @@ function draw(){
     // 太陽に近すぎて見えない
     ctx.fillStyle='rgba(245,166,35,.13)'; ctx.beginPath(); ctx.arc(GP.x,GP.y,Rtel,0,TAU); ctx.fill();
     label('☀ 太陽に近すぎて',GP.x,GP.y-4,'12px','#8893ad');
-    label('見えない',GP.x,GP.y+14,'12px','#8893ad');
+    label('観察困難',GP.x,GP.y+14,'12px','#8893ad');
   }else{
     drawPhaseK(ctx,GP.x,GP.y,Rtel,k,litRight(vp),{lit:'#ffe2a0',dark:'#3a2f1c',tex:true});
     // 太陽方向マーカー
@@ -585,7 +363,7 @@ function phaseName(k,el){
   return ['細い三日月','内合の付近 / 最も大きい'];
 }
 function viewName(p,el){
-  if(el<9) return '見えない（太陽に近い）';
+  if(el<9) return '観察困難（太陽に近い）';
   return (p.x<SUN.x) ? '宵の明星（夕方・西の空）' : '明けの明星（明け方・東の空）';
 }
 
@@ -596,7 +374,7 @@ const $=id=>document.getElementById(id);
 function updatePanel(){
   const vp=venusPos(state.day);
   const k=litFrac(vp), el=elongDeg(vp), dist=distAU(vp);
-  const sizeRatio=1.72/dist;              // 外合(=1.72AU)を1.0とした倍率
+  const sizeRatio=(1+dV)/dist;              // 外合(=1.72AU)を1.0とした倍率
 
   $('dayVal').textContent=Math.round(state.day)+' 日';
   $('day').style.setProperty('--p',(state.day/SYNODIC*100)+'%');
@@ -640,14 +418,14 @@ cv.addEventListener('pointerdown',ev=>{
 });
 cv.addEventListener('pointermove',ev=>{ if(!dragging)return;
   const v=toVirtual(ev); setDayFromPoint(v.x,v.y); syncDay(); updatePanel(); ev.preventDefault(); });
-window.addEventListener('pointerup',()=>dragging=false);
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>dragging=false);
 
 /* ============================================================
    コントロール
    ============================================================ */
 $('day').addEventListener('input',e=>{ state.day=parseFloat(e.target.value);
   state.anim=false; syncAnim(); updatePanel(); });
-function syncDay(){ $('day').value=state.day.toFixed(1);
+function syncDay(){ $('day').value=state.day.toFixed(2);
   $('day').style.setProperty('--p',(state.day/SYNODIC*100)+'%'); }
 
 const animSeg=$('animSeg');
@@ -678,11 +456,9 @@ function resize(){
   cv.width=st.width*DPR; cv.height=st.height*DPR;
   cv.style.width=st.width+'px'; cv.style.height=st.height+'px';
   const FIT={x:86,y:50,w:540,h:372};   // 太陽系(地球ラベルまで)＋望遠鏡像が収まる範囲
-  const ctrls=document.querySelector('.controls');
-  const reserveW=(ctrls?ctrls.getBoundingClientRect().width:200)+28; // 左の操作パネルのぶんを空ける
-  const availW=Math.max(150, st.width-reserveW);
+  const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
-  ox=reserveW+(availW-FIT.w*scale)/2 - FIT.x*scale;
+  ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
   /* ユーザーのパン＆ズームを上乗せ */
   ox=VIEW.z*(ox-st.width/2)+st.width/2+VIEW.x;
@@ -704,206 +480,8 @@ function loop(t){
 
 resize(); updatePanel(); syncAnim();
 requestAnimationFrame(loop);
+window.observation=()=>'輝面 '+Math.round(litFrac(venusPos(state.day))*100)+'%';
 </script>
-
-<div class="rotate-tip" id="manabiRotate">
-  <div class="rt-ic">📱</div>
-  <div class="rt-msg">横向きにすると<br>見やすくなります</div>
-  <div class="rt-sub">スマホを横に回してください</div>
-  <button class="rt-x" id="manabiRotateX">このまま縦で使う</button>
-</div>
-<script>
-(function(){
-  "use strict";
-  var doc=document;
-  /* 1) canvasのサイズを常に親要素に合わせ続ける
-        （スマホのアドレスバー出入り・画面回転で高さが変わっても崩れないように） */
-  var cv=doc.getElementById('cv');
-  if(cv && cv.parentElement && typeof resize==='function'){
-    var lw=-1, lh=-1;
-    var tick=function(){
-      var r=cv.parentElement.getBoundingClientRect();
-      var w=Math.round(r.width), h=Math.round(r.height);
-      if(w>0 && h>0 && (w!==lw || h!==lh)){ lw=w; lh=h; try{ resize(); }catch(e){} }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-  /* 2) 操作を始めたら左上のヒントをそっと消す（小さい画面で邪魔にならないように） */
-  var hint=doc.querySelector('.hint');
-  var stage=doc.querySelector('.stage');
-  if(hint && stage){
-    stage.addEventListener('pointerdown', function(){ hint.classList.add('is-hidden'); }, {once:true});
-  }
-  /* 3) 縦向き案内を閉じる */
-  var rx=doc.getElementById('manabiRotateX'), rt=doc.getElementById('manabiRotate');
-  if(rx && rt){ rx.addEventListener('click', function(){ rt.classList.add('is-hidden'); }); }
-})();
-</script>
-
-<style id="manabi-v2">
-/* ===== まなびラボ v2 ===== */
-/* トップへ戻る */
-.navback{display:inline-flex;align-items:center;gap:7px;flex:none;border:1px solid var(--panel-line);
-  background:rgba(255,255,255,.04);color:var(--text);text-decoration:none;font-size:12.5px;font-weight:600;
-  padding:7px 12px;border-radius:11px;transition:.15s;white-space:nowrap}
-.navback:hover{background:rgba(255,255,255,.10)}
-.navback .nb-arrow{font-family:var(--mono);color:var(--dim)}
-@media(max-width:620px){.navback .nb-label{display:none}.navback{padding:7px 10px}}
-
-/* データパネルは常に引き出し式（図を最大化） */
-main{grid-template-columns:1fr !important}
-aside{position:fixed !important;top:0;right:0;width:min(340px,88vw);height:100%;z-index:40;
-  transform:translateX(102%);transition:transform .26s cubic-bezier(.4,0,.2,1);
-  background:rgba(8,11,20,.97);backdrop-filter:blur(12px);border-left:1px solid var(--panel-line)}
-aside.open{transform:none !important;box-shadow:-20px 0 60px rgba(0,0,0,.6)}
-.panel-toggle{display:flex !important;position:absolute;top:12px;right:14px;z-index:20;align-items:center;gap:6px;
-  border:1px solid var(--panel-line);background:var(--panel,rgba(14,18,32,.85));color:var(--text);
-  font-family:var(--jp);font-size:12px;font-weight:600;padding:8px 13px;border-radius:11px;cursor:pointer;
-  backdrop-filter:blur(8px)}
-.panel-close{display:block !important;position:absolute;top:10px;right:12px;z-index:5;border:0;
-  background:rgba(255,255,255,.06);color:var(--text);width:32px;height:32px;border-radius:9px;
-  font-size:17px;cursor:pointer}
-
-/* 操作パネルの折りたたみ */
-.ctl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;
-  background:transparent;color:var(--dim);font-family:var(--jp);font-size:11.5px;font-weight:700;
-  letter-spacing:.12em;cursor:pointer;padding:1px 2px 2px}
-.ctl-head .ch-ico{transition:transform .2s;font-size:10px}
-.controls.min{width:auto !important;min-width:0 !important;max-width:none !important;padding:9px 13px !important}
-.controls.min > *:not(.ctl-head){display:none !important}
-.controls.min .ctl-head{padding:0;letter-spacing:.1em}
-.controls.min .ch-ico{transform:rotate(-90deg)}
-
-/* ズーム操作 */
-.zoomctl{position:absolute;right:14px;bottom:14px;z-index:18;display:flex;flex-direction:column;gap:7px}
-.zoomctl button{width:40px;height:40px;border-radius:12px;border:1px solid var(--panel-line);
-  background:var(--panel,rgba(14,18,32,.85));color:var(--text);font-size:17px;cursor:pointer;
-  backdrop-filter:blur(8px);transition:.15s;font-family:var(--mono);line-height:1}
-.zoomctl button:hover{background:rgba(255,255,255,.10)}
-#cv{touch-action:none}
-</style>
-
-<script id="manabi-v2-js">
-(function(){
-"use strict";
-var stage=document.querySelector('.stage'), cvEl=document.getElementById('cv');
-var asideEl=document.getElementById('aside'), ptog=document.getElementById('ptog');
-
-/* --- データパネル：外側タップ / Esc で閉じる --- */
-document.addEventListener('pointerdown',function(e){
-  if(!asideEl || !asideEl.classList.contains('open')) return;
-  if(asideEl.contains(e.target)) return;
-  if(ptog && ptog.contains(e.target)) return;
-  asideEl.classList.remove('open');
-},true);
-document.addEventListener('keydown',function(e){
-  if(e.key==='Escape' && asideEl) asideEl.classList.remove('open');
-});
-
-/* --- 操作パネル：折りたたみ --- */
-var ctl=document.querySelector('.controls');
-if(ctl){
-  var head=document.createElement('button');
-  head.type='button'; head.className='ctl-head';
-  head.innerHTML='<span>そうさ</span><span class="ch-ico">▼</span>';
-  ctl.insertBefore(head, ctl.firstChild);
-  head.addEventListener('click',function(){
-    ctl.classList.toggle('min');
-    try{ if(typeof resize==='function') resize(); }catch(err){}
-  });
-}
-
-/* --- 図のパン＆ズーム --- */
-if(stage && cvEl && typeof VIEW!=='undefined'){
-  var pts=new Map(), pan=null, pinch=null, lastUp=0;
-  function grabbed(){ try{ return (typeof dragging!=='undefined') && dragging; }catch(err){ return false; } }
-  function refresh(){ try{ if(typeof resize==='function') resize(); }catch(err){} }
-  function local(x,y){ var r=stage.getBoundingClientRect(); return {x:x-r.left, y:y-r.top}; }
-  function zoomAt(px,py,k){
-    var w=stage.clientWidth, h=stage.clientHeight;
-    var nz=Math.min(6, Math.max(1, VIEW.z*k)); k=nz/VIEW.z;
-    VIEW.x=k*VIEW.x+(k-1)*(w/2-px);
-    VIEW.y=k*VIEW.y+(k-1)*(h/2-py);
-    VIEW.z=nz; refresh();
-  }
-  function resetView(){ VIEW.z=1; VIEW.x=0; VIEW.y=0; refresh(); }
-
-  cvEl.addEventListener('wheel',function(e){
-    e.preventDefault();
-    var p=local(e.clientX,e.clientY);
-    zoomAt(p.x,p.y, Math.pow(1.0016, -e.deltaY));
-  },{passive:false});
-
-  cvEl.addEventListener('pointerdown',function(e){
-    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    try{ cvEl.setPointerCapture(e.pointerId); }catch(err){}
-    if(pts.size===2){
-      /* 2本目の指：ページ側のドラッグを解放してピンチへ */
-      try{ window.dispatchEvent(new PointerEvent('pointerup')); }
-      catch(err){ window.dispatchEvent(new Event('pointerup')); }
-      var a=Array.from(pts.values());
-      pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,
-             mx:(a[0].x+a[1].x)/2, my:(a[0].y+a[1].y)/2};
-      pan=null;
-    }else if(pts.size===1 && !grabbed()){
-      pan={x:e.clientX,y:e.clientY};
-    }
-  });
-
-  cvEl.addEventListener('pointermove',function(e){
-    if(!pts.has(e.pointerId)) return;
-    pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(pinch && pts.size>=2){
-      var a=Array.from(pts.values());
-      var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;
-      var mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2;
-      var p=local(mx,my);
-      zoomAt(p.x,p.y, d/pinch.d);
-      VIEW.x+=mx-pinch.mx; VIEW.y+=my-pinch.my; refresh();
-      pinch={d:d,mx:mx,my:my};
-      e.preventDefault();
-    }else if(pan && !grabbed()){
-      VIEW.x+=e.clientX-pan.x; VIEW.y+=e.clientY-pan.y;
-      pan={x:e.clientX,y:e.clientY}; refresh();
-      e.preventDefault();
-    }
-  });
-
-  function endPt(e){
-    if(!pts.has(e.pointerId) && e.pointerId!==undefined && pts.size===0) {}
-    pts.delete(e.pointerId);
-    if(pts.size<2) pinch=null;
-    if(pts.size===0){
-      pan=null;
-      if(e.type==='pointerup'){
-        var now=Date.now();
-        if(now-lastUp<330 && !grabbed()) resetView();   /* ダブルタップでリセット */
-        lastUp=now;
-      }
-    }else if(pts.size===1){
-      var a=Array.from(pts.values())[0];
-      pan = grabbed()? null : {x:a.x,y:a.y};
-    }
-  }
-  window.addEventListener('pointerup',endPt);
-  window.addEventListener('pointercancel',endPt);
-  cvEl.addEventListener('dblclick',function(){ if(!grabbed()) resetView(); });
-
-  var zc=document.getElementById('zoomCtl');
-  if(zc){
-    zc.addEventListener('pointerdown',function(e){ e.stopPropagation(); });
-    Array.prototype.forEach.call(zc.querySelectorAll('button'),function(b){
-      b.addEventListener('click',function(){
-        var w=stage.clientWidth/2, h=stage.clientHeight/2;
-        if(b.dataset.zz==='in') zoomAt(w,h,1.35);
-        else if(b.dataset.zz==='out') zoomAt(w,h,1/1.35);
-        else resetView();
-      });
-    });
-  }
-}
-})();
-</script>
+<script src="assets/zoom.js"></script>
 </body>
 </html>

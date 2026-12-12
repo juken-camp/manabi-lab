@@ -1,0 +1,20 @@
+segment('power','式',['y = ax + b','y = ax² + b']);
+slider('a','係数 a',-3,3,0.5,1);
+slider('b','定数 b',-6,6,1,-4);
+slider('x','点の位置 x',-5,5,0.5,1);
+start('<h3>グラフと式を行き来しよう</h3><p>直線ではxが1増えるとyはaだけ増える。bはy軸と交わる位置。</p><p>放物線ではxが正負反対でもyは同じ。bを変えるとグラフ全体が上下に動く。</p><p>金色の点はy＝0になる場所。2次方程式 ax²＋b＝0 の実数の解は、グラフとx軸が交わる点のx座標。縦軸の目盛りは自動調整。</p>',({power,a,b,x})=>{
+  const fn=u=>a*(power?u*u:u)+b;
+  const max=Math.max(6,Math.abs(fn(5)),Math.abs(fn(-5)),Math.abs(b));
+  const X=u=>300+u*47,Y=v=>192-v*136/max;
+  const z=a===0?0:-b/a,roots=a===0?[]:!power?[z]:z<0?[]:z===0?[0]:[-Math.sqrt(z),Math.sqrt(z)];
+  model={y:fn(x),roots};
+  let picture=txt(300,24,'y ＝ '+a+(power?'x²':'x')+(b<0?' − ':' ＋ ')+Math.abs(b),mint,22);
+  for(let i=-5;i<=5;i++)picture+=line(X(i),56,X(i),328,grey,1)+txt(X(i),347,i,dim,14);
+  for(let i=-2;i<=2;i++)picture+=line(65,Y(max*i/2),535,Y(max*i/2),grey,1)+txt(57,Y(max*i/2),max*i/2,dim,13,'end');
+  picture+=arrow(65,192,554,192,dim,2)+arrow(300,329,300,46,dim,2)+txt(574,192,'x')+txt(321,51,'y');
+  picture+=path('M'+times(201,i=>X(i/20-5)+' '+Y(fn(i/20-5))+' '),mint,4);
+  for(const root of roots)if(Math.abs(root)<=5)picture+=dot(X(root),192,7,gold);
+  picture+=line(X(x),192,X(x),Y(fn(x)),pink,2,dash)+dot(X(x),Y(fn(x)),7,pink)+txt(300,380,'( '+x+' , '+fn(x)+' )',pink,20);
+  const solutions=a===0&&b===0?'すべての実数':roots.length?roots.map(r=>round(r,3)).join(' , '):'なし';
+  return {picture,summary:'y = '+fn(x),rows:[['y＝0 の解（概数）',solutions],...[x-1,x,x+1].map(v=>['x = '+v,'y = '+fn(v)])],note:'ピンクの点が指定したxの位置。表示範囲は −5 ≦ x ≦ 5。'};
+});

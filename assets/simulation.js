@@ -1,0 +1,80 @@
+// Small SVG laboratory. All labels and fragments come from lesson files.
+const VIEW={z:1,x:0,y:0};
+const cv=document.querySelector('#cv'), controls=document.querySelector('.controls');
+function resize(){
+  const px=Math.min(cv.clientWidth/600,cv.clientHeight/400)||1;
+  const w=600/VIEW.z,h=400/VIEW.z;
+  cv.setAttribute('viewBox',[(600-w)/2-VIEW.x/px/VIEW.z,(400-h)/2-VIEW.y/px/VIEW.z,w,h].join(' '));
+}
+const mint='#6bf1d5', gold='#ffc66b', blue='#73baff', pink='#ff8899', white='#edf5ff', dim='#a4bbd9', grey='#314967';
+const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const txt=(x,y,t,c=white,size=18,anchor='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${size}" text-anchor="${anchor}" dominant-baseline="central">${t}</text>`;
+const dot=(x,y,r,c,stroke='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${stroke}" stroke-width="2"/>`;
+const box=(x,y,w,h,c,r=8,stroke='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${stroke}" stroke-width="2"/>`;
+const path=(d,c,w=2,fill='none',extra='')=>`<path d="${d}" fill="${fill}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const line=(x,y,u,v,c=grey,w=2,extra='')=>path(`M${x} ${y}L${u} ${v}`,c,w,'none',extra);
+function arrow(x,y,u,v,c,w=4){
+  const a=Math.atan2(v-y,u-x), dx=10*Math.cos(a),dy=10*Math.sin(a);
+  return line(x,y,u,v,c,w)+path(`M${u-dx-dy*.6} ${v-dy+dx*.6}L${u} ${v}L${u-dx+dy*.6} ${v-dy-dx*.6}`,c,w);
+}
+const dash='stroke-dasharray="5 6"';
+const clamp=(x,min,max)=>Math.max(min,Math.min(x,max));
+const round=(x,d=1)=>Number(x.toFixed(d));
+const params={}, fields=[], actions=[];
+let model={},renderLesson,interval=null,playButton;
+function slider(id,title,min,max,step,value,unit=''){
+  params[id]=value;
+  controls.insertAdjacentHTML('beforeend',`<div class="sl"><label>${title}</label><input type="range" min="${min}" max="${max}" step="${step}" id="${id}" value="${value}"><b></b></div>`);
+  const el=document.getElementById(id);
+  el.oninput=()=>{stop();params[id]=+el.value;refresh()};
+  fields.push(()=>{el.value=params[id];el.nextElementSibling.textContent=round(params[id],3)+unit});
+}
+function segment(id,title,options,n=0){
+  params[id]=n;
+  controls.insertAdjacentHTML('beforeend',`<div><div class="caption">${title}</div><div class="seg" id="${id}">${options.map(s=>'<button>'+s+'</button>').join('')}</div></div>`);
+  document.querySelectorAll('#'+id+' button').forEach((b,i)=>{
+    b.onclick=()=>{stop();params[id]=i;refresh()};
+    fields.push(()=>b.classList.toggle('on',params[id]===i));
+  });
+}
+function action(label,fn){
+  const el=document.createElement('button');
+  el.textContent=label;el.className='cbtn';
+  el.onclick=()=>{stop();fn();refresh()};
+  controls.append(el);actions.push(el);return el;
+}
+function stop(){
+  clearInterval(interval);interval=null;
+  if(playButton)playButton.textContent=playButton.dataset.label;
+}
+function play(label,step,delay){
+  playButton=action(label,()=>{});
+  playButton.dataset.label=label;
+  playButton.classList.add('warm');
+  playButton.onclick=()=>{
+    if(interval!==null)return stop();
+    playButton.textContent='Ⅱ 一時停止';
+    interval=setInterval(()=>{if(step()===false)stop();refresh()},delay);
+  };
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function refresh(){
+  const {picture,rows,note,summary}=renderLesson(params);
+  fields.forEach(f=>f());
+  cv.innerHTML=picture;
+  document.querySelector('.summary').textContent=summary;
+  document.querySelector('#readings').innerHTML=rows.map(([k,v])=>`<div class="meter"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')+'<p class="note">'+note+'</p>';
+}
+function start(explanation,render){
+  renderLesson=render;
+  document.querySelector('#explanation').innerHTML=explanation;
+  const initial={...params};
+  action('↺ はじめに戻す',()=>{Object.assign(params,initial);Object.assign(VIEW,{z:1,x:0,y:0});resize()});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('on',b===el));
+    document.querySelector('#readings').hidden=b.dataset.tab!=='data';
+    document.querySelector('#explanation').hidden=b.dataset.tab==='data';
+  });
+  document.querySelector('.stage').insertAdjacentHTML('beforeend','<span class="summary"></span>');
+  refresh();
+}

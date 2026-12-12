@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>関数グラフ｜まなびラボ</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<header><a class="home" href="./">← 一覧</a><h1>関数グラフ</h1></header>
+<main>
+  <div class="stage">
+    <svg id="cv" role="img" viewBox="0 0 600 400"></svg>
+    <div class="controls"></div>
+    <div class="zoomctl" id="zoomCtl">
+      <button data-zz="in" aria-label="拡大">＋</button>
+      <button data-zz="out" aria-label="縮小">−</button>
+      <button data-zz="reset" aria-label="表示を戻す">⟲</button>
+    </div>
+  </div>
+  <aside>
+    <div class="tabbar"><button class="on" data-tab="data">データ</button><button data-tab="ex">解説</button></div>
+    <div class="panelbody"><div id="readings"></div><div id="explanation" hidden></div></div>
+  </aside>
+</main>
+<script src="assets/catalog.js"></script>
+<script src="assets/simulation.js"></script>
+<script src="lessons/graph.js"></script>
+<script src="assets/zoom.js"></script>
+<script src="assets/lab.js"></script>
+</body>
+</html>

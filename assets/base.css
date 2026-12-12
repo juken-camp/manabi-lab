@@ -1,0 +1,13 @@
+:root{color-scheme:dark;--bg:#080f1e;--card:#101c30;--line:#26364f;--text:#f2f6ff;--dim:#adbed6;--cyan:#6bf1d5;--cyan-soft:#a0f6eb;--amber:#ffbd6d;--amber-soft:#ffcd8b;--good:#6bf1b1;--bad:#ff999d;--jp:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;--mono:ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.65 var(--jp)}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button,select,.home,.actions a{background:#172740;border:1px solid #304463;border-radius:11px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:42px}
+button:disabled{cursor:default}
+button:disabled:not(.ok,.ng){opacity:.64}
+button:hover:not(:disabled),a.home:hover,.actions a:hover{border-color:var(--cyan)}
+button.primary,.seg .on{color:#06272a;background:var(--cyan);border-color:transparent;font-weight:700}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+[hidden],.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
