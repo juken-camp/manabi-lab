@@ -32,6 +32,17 @@
       for(const [phi,season,alt] of [[0,1,66.6],[26,1,87.4],[36,0,54],[36,3,30.6]]){
         lat=phi;sea=season;tm=12;updateData();close(value('dNoon'),alt);close(altNow(),alt);
       }
+      lat=36;axial=true;
+      for(const dec of [0,23.4,-23.4]){
+        const {project,x,y,R}=camera();
+        const half=dayHalf(lat,dec);
+        for(const hour of [12-half,10,12,15,12+half]){
+          const [u,v]=project(sunVec(lat,dec,hour));
+          close(Math.hypot(u-x,v-y),R*Math.cos(dec*Math.PI/180));
+        }
+        close(sunVec(lat,dec,12+half).U,0);
+      }
+      close(dayHalf(36,0),6);axial=false;
       close(dayHalf(70,-23.4),0);close(dayHalf(70,23.4),12);if(fmtTm(11.999)!=='12:00')throw Error('time');break;
     case 'sound':
       close(monoF(),220);slider('ln',50);close(monoF(),440);slider('fq',800);close(fq,800);break;
@@ -64,10 +75,24 @@
       for(const i of [1,0]){click('[data-on="'+i+'"]');close(Number(state.on),i);if(!document.querySelector('#mV').textContent.includes('1.1'))throw Error('emf')}
       break;
     case 'moon':
+      for(let j=0;j<4;j++){
+        click('#phaseSteps button:nth-child('+(j+1)+')');close(ageFrac(),j/4);
+      }
       for(const a of [0,.25,.5,.75,1]){close(litFrac(a),1-Math.abs(2*a-1));close(elong(a),Math.min(a,1-a)*360)}
       break;
     case 'venus':
       close(litFrac(venusPos(0)),1);close(litFrac(venusPos(SYNODIC/2)),0);
+      close(litFrac(venusPos(phaseDays[1])),.5);
+      click('[data-phase="1"]');
+      const evening=venusPos(state.day);
+      click('#mirror');
+      const morning=venusPos(state.day);
+      close(distAU(evening),distAU(morning));close(litFrac(morning),.5);
+      if(litRight(evening)===litRight(morning))throw Error('lit side');
+      const poses=phaseDays.map(venusPos);
+      for(let j=1;j<poses.length;j++){
+        if(!(distAU(poses[j])<distAU(poses[j-1])&&litFrac(poses[j])<litFrac(poses[j-1])))throw Error('phase order');
+      }
       close(distAU(venusPos(SYNODIC/2)),.277);close(elongDeg(venusPos(SYNODIC*(.5-Math.acos(dV)/TAU))),46.31,.1);break;
     case 'solar':
       close(PLANETS.length,8);close(PLANETS[2].period,365.25);select(4);close(state.selected,4);select(-2);break;
@@ -89,13 +114,24 @@
       for(let i=0;i<10;i++){
         close(params.index,i);close(+model.rich,+(i>=3&&i<=7));actions[0].click();
       }
-      close(params.index,0);break;
+      close(params.index,0);
+      for(let i=9;i>=0;i--){
+        document.querySelector('[data-stop="'+i+'"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));close(params.index,i);
+        if(!document.querySelector('.summary').textContent.endsWith(stops[(i+1)%10][0]))throw Error('next organ');
+      }
+      break;
     case 'neutral':
       slider('acid',20);slider('base',10);close(model.h,2);close(model.oh,0);close(model.n,2);
       slider('base',20);close(model.h+model.oh,0);slider('base',40);close(model.oh,4);break;
     case 'weather':
       slider('temp',20);slider('water',17.3);close(model.humidity,100);close(model.dew,20);
-      slider('temp',10);close(model.liquid,7.9);slider('temp',30);close(model.humidity,1730/30.4);break;
+      slider('temp',10);close(model.liquid,7.9);slider('temp',30);close(model.humidity,1730/30.4);
+      for(const water of [5,11.2,23,30])for(const temp of [0,4.5,12,20,30,40]){
+        Object.assign(params,{water,temp});refresh();
+        close(model.liquid+model.humidity*model.sat/100,water);
+        close(saturation(model.dew),water);
+        if(model.humidity>100.00001||model.liquid<0)throw Error('humidity');
+      }break;
     case 'motion':
       slider('acc',2);slider('time',5);close(model.distance,30);close(model.speed,11);
       slider('acc',0);close(model.distance,5);break;
@@ -174,6 +210,15 @@
         slider('time',-.3);close(+model.rain,1);
         slider('time',1);close(+model.rain,0);slider('time',9);close(model.temp,kind?24:16);
         slider('speed',50);close(model.duration,kind?3.6:.72);
+        for(const speed of [20,35,50]){
+          const from=-(kind?180:12)/speed,to=(kind?0:24)/speed;
+          for(const time of [from-.01,from,0,to,to+.01]){
+            Object.assign(params,{speed,time});refresh();
+            close(+model.rain,+(time>=from&&time<=to));
+            close(model.duration,to-from);
+            if(!time){close(model.f,300);close(model.temp,20)}
+          }
+        }
       }break;
     case 'eclipse':
       for(const [type,disc,offset,phase] of [[0,0,0,'金環日食'],[0,1,0,'皆既日食'],[0,0,10,'部分日食'],[0,0,31,'日食なし'],[1,1,26.5,'皆既月食'],[1,1,27,'部分月食'],[1,1,57.5,'半影月食'],[1,1,89.5,'月食なし']]){
@@ -204,6 +249,27 @@
       for(const pace of [0,1])for(const [d,A] of [[0,0],[3,9],[7,21],[12,21],[13,21],[18,6],[20,0]]){
         Object.assign(params,{pace,elapsed:d/(pace+1)});refresh();
         close(model.area,A);close(model.end,20/(pace+1));
+      }
+      for(const pace of [0,1,2]){
+        // 4-3-5 right triangle. P covers half the hypotenuse after 6.5 cm.
+        Object.assign(params,{shape:1,width:4,height:3,pace,elapsed:6.5/(pace+1)});refresh();
+        close(model.end,9/(pace+1));close(model.dx,2);close(model.dy,1.5);close(model.area,3);
+        for(const shape of [0,1])for(const route of [0,1,2])for(const paceQ of [0,1,2]){
+          const p=pace+1,q=paceQ+1,L=shape&&route===2?5:3;
+          const end=Math.min(4/p,L/q),peak=route===1?end:Math.min(end,L/(2*q));
+          Object.assign(params,{shape,route,pair:1,paceQ});
+          for(const elapsed of [0,end/4,peak,end,end+1]){
+            params.elapsed=elapsed;refresh();
+            const t=Math.min(end,elapsed),y=3*(route===1?q*t/L:1-q*t/L);
+            close(model.end,end);close(model.peak,peak);close(model.qy,y);
+            close(model.area,Math.abs(model.dx*model.qy-model.dy*model.qx)/2);
+            close(model.area,p*t*y/2);
+            if(model.area>model.cap+1e-8)throw Error('peak');
+            const {P,Q}=experiment(params);
+            close(P.nearest(...P.at(t)),t);close(Q.nearest(...Q.at(t)),t);
+          }
+        }
+        params.pair=0;
       }break;
     case 'chance':
       for(const red of [0,3,10]){

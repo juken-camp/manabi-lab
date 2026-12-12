@@ -193,12 +193,16 @@ function drawImageArrow(x,base,tip,virtual){
 function tick(x,txt,col){
   ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.4;
   ctx.beginPath(); ctx.moveTo(x,axisY-6); ctx.lineTo(x,axisY+6); ctx.stroke();
-  ctx.fillStyle=col; ctx.font="600 11px 'JetBrains Mono',monospace"; ctx.textAlign='center'; ctx.textBaseline='top';
-  ctx.fillText(txt,x,axisY+9); ctx.restore();
+  ctx.fillStyle=col; ctx.font="600 17px monospace"; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const y=axisY+(x<lensX?22:-22);
+  ctx.lineWidth=4;ctx.strokeStyle='#080f1e';
+  ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y); ctx.restore();
 }
 function txt(s,x,y,size,col,align){
   ctx.save(); ctx.font="600 "+(size||'12px')+" 'Zen Kaku Gothic New',sans-serif";
-  ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillStyle=col||'#e8ecf6'; ctx.fillText(s,x,y); ctx.restore();
+  ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillStyle=col||'#e8ecf6';
+  ctx.lineWidth=5;ctx.strokeStyle='#080f1e';ctx.lineJoin='round';
+  ctx.strokeText(s,x,y);ctx.fillText(s,x,y); ctx.restore();
 }
 function drawLens(){
   const top=axisY-lensH, bot=axisY+lensH, bulge=20;
@@ -257,14 +261,6 @@ function draw(){
   /* 光軸 */
   lineTo(20,axisY, VW-20,axisY, 'rgba(120,150,210,0.3)', 1, [4,6]);
 
-  /* 焦点 F・2F */
-  if(state.focusMk){
-    tick(lensX-fpx,'F','rgba(95,211,224,.85)');
-    tick(lensX+fpx,'F','rgba(95,211,224,.85)');
-    tick(lensX-2*fpx,'2F','rgba(95,211,224,.5)');
-    tick(lensX+2*fpx,'2F','rgba(95,211,224,.5)');
-  }
-
   drawLens();
 
   /* ---- 光線（3本）：レンズに当たった光だけ屈折 ---- */
@@ -280,9 +276,12 @@ function draw(){
   const d1={x:Fr.x-A1.x,y:Fr.y-A1.y};
   const d2={x:C.x-P.x, y:C.y-P.y};
   const L=820;
-  const e1=ext(A1.x,A1.y,d1.x,d1.y,L);
-  const e2=ext(C.x, C.y, d2.x,d2.y,L);
-  const e3=ext(A3.x,A3.y,1,0,L);
+  const screenVisible=state.screen&&S.real&&S.imageX<VW-10&&S.imgH<118;
+  const focus={x:S.imageX,y:S.imageTip};
+  // Light intercepted by the screen does not propagate behind it.
+  const e1=screenVisible?focus:ext(A1.x,A1.y,d1.x,d1.y,L);
+  const e2=screenVisible?focus:ext(C.x,C.y,d2.x,d2.y,L);
+  const e3=screenVisible?focus:ext(A3.x,A3.y,1,0,L);
 
   // 入射ビーム（光源→レンズ面で止まる：空中で曲げない）
   beamSeg(P.x,P.y,A1.x,A1.y,RAY[0]); flowDots(P.x,P.y,A1.x,A1.y,RAY[0]);
@@ -304,29 +303,35 @@ function draw(){
 
   /* ---- スクリーン（実像のみ） ---- */
   if(state.screen){
-    if(S.real && S.imageX>lensX+8 && S.imageX<VW-6){
+    if(screenVisible){
       lineTo(S.imageX,axisY-lensH-6,S.imageX,axisY+lensH+6,'rgba(220,228,245,.5)',6);
-      txt('スクリーン',S.imageX,axisY+lensH+22,'10px','rgba(200,210,235,.7)');
+      txt('スクリーン',Math.min(575,S.imageX),axisY-lensH-22,'17px','#c7d6ef');
     }else if(S.virtual){
-      txt('虚像はスクリーンに映らない',lensX+150,axisY+lensH+18,'12px','rgba(255,206,122,.85)');
+      txt('虚像はスクリーンに映らない',lensX+150,axisY+lensH+18,'17px','rgba(255,206,122,.85)');
     }
   }
 
   /* ---- 像 ---- */
   if(S.noImg){
-    txt('光が平行 → 像はできない',lensX+150,axisY-lensH-6,'13px','#ffce7a');
+    txt('光が平行 → 像はできない',lensX+150,axisY-lensH-6,'18px','#ffce7a');
   }else if(S.imageX>10 && S.imageX<VW-10 && S.imgH<118){
     glowPoint(S.imageX,S.imageTip, S.virtual?'rgba(255,206,122,.7)':'#fff2d4', S.virtual?5:7, S.virtual?0.55:1);
     drawImageArrow(S.imageX,axisY,S.imageTip,S.virtual);
-    txt(S.virtual?'虚像（正立）':'実像（倒立）', Math.max(50,Math.min(585,S.imageX)), S.imageTip + (S.imageTip>axisY? 16:-16),'11px',S.virtual?'#ffce7a':'#ffd98a');
+    txt(S.virtual?'虚像（正立）':'実像（倒立）', Math.max(78,Math.min(564,S.imageX)), S.imageTip + (S.imageTip>axisY? 23:-23),'18px',S.virtual?'#ffce7a':'#ffd98a');
   }else{
-    txt('像は画面の外（とても'+(S.imgH>=118?'大きい':'遠い')+'）',lensX+150,axisY-lensH-6,'12px','#ffce7a');
+    txt('像は画面の外（とても'+(S.imgH>=118?'大きい':'遠い')+'）',lensX+150,axisY-lensH-6,'18px','#ffce7a');
   }
 
   /* ---- 光源（物体）：発光させて上に重ねる ---- */
   drawSource(S.objX, axisY, S.objTip);
-  txt('光源',S.objX,axisY+37,'11px','#ffce7a');
+  txt('光源',S.objX,axisY+56,'18px','#ffce7a');
 
+  if(state.focusMk){
+    for(const side of [-1,1]){
+      tick(lensX+side*fpx,'F','#94edff');
+      tick(lensX+side*2*fpx,'2F','#86d7ed');
+    }
+  }
   ctx.restore();
 }
 
@@ -439,7 +444,7 @@ function resize(){
   const st=cv.parentElement.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=st.width*DPR; cv.height=st.height*DPR;
-  const FIT={x:6,y:75,w:630,h:316};   // 中身のある範囲だけにフィット
+  const FIT={x:0,y:63,w:644,h:340};   // 中身のある範囲だけにフィット
   const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;

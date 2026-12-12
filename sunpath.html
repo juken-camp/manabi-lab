@@ -44,7 +44,11 @@
         <button data-m="2">秋分</button>
         <button data-m="3">冬至</button>
       </div>
-      <div class="sl"><label>緯度</label><input type="range" id="lat" min="0" max="90" step="1" value="26"><b id="latv">北緯26°</b></div>
+      <div class="seg cdm" id="projection">
+        <button data-m="dome" class="on">斜めから</button>
+        <button data-m="axis">地軸の方向から</button>
+      </div>
+      <div class="sl"><label>緯度</label><input type="range" id="lat" min="0" max="90" step="1" value="36"><b id="latv">北緯36°</b></div>
       <div class="sl cdm"><label>時刻</label><input type="range" id="tm" min="0" max="24" step="0.25" value="12"><b id="tmv">12:00</b></div>
       <div class="toggle cdm" id="tgRun"><span>時間を動かす ▶</span><span class="sw"></span></div>
     </div>
@@ -72,7 +76,7 @@ const SEAS=[
  {n:'秋分',dec:0,    c:'#9ff0fb'},
  {n:'冬至',dec:-23.4,c:'#b58cff'},
 ];
-let mode='dome', sea=1, lat=26, tm=12, run=false, T=0;
+let mode='dome', sea=1, lat=36, tm=12, run=false, T=0;
 
 /* --- 天文計算 --- */
 function sunVec(phiD,decD,hour){           // → {E,N,U}（単位ベクトル）
@@ -99,101 +103,84 @@ const dirName=a=>DIR16[Math.round(a/22.5)%16];
 function getFIT(){return {x:16,y:6,w:630,h:438};}
 
 /* --- 透明半球（正射影） --- */
-const PSI=20*D2R, EPS=26*D2R, DR=168, DCX=300, DCY=252;
-function proj(E,N,U){
-  const e2=E*Math.cos(PSI)-N*Math.sin(PSI);
-  const n2=E*Math.sin(PSI)+N*Math.cos(PSI);
-  return {x:DCX+e2*DR, y:DCY-(U*Math.cos(EPS)+n2*Math.sin(EPS))*DR, back:n2<0};
+let axial=false;
+// Looking from the south, or along the celestial pole. In the second view
+// the daily circle lies parallel to the screen and the equinox traces a semicircle.
+function camera(){
+  const angle=axial?lat*D2R:16*D2R;
+  const sign=axial?-1:1;
+  const R=Math.min(178,330/(1+Math.sin(angle)));
+  const x=246,y=225+R*(1-Math.sin(angle))/2;
+  const project=({E,N,U})=>[x+sign*R*E,y-R*(U*Math.cos(angle)+sign*N*Math.sin(angle))];
+  return {x,y,R,angle,sign,project};
 }
 function drawDome(){
-  // 地面（楕円）
+  const {x,y,R,angle,sign,project}=camera();
+  const base=R*Math.sin(angle),sd=SEAS[sea],half=dayHalf(lat,sd.dec);
+  const pole=lat===90&&sd.dec===0;
   ctx.save();
-  const grd=ctx.createRadialGradient(DCX,DCY,10,DCX,DCY,DR*1.15);
-  grd.addColorStop(0,'rgba(40,60,46,.55)');grd.addColorStop(1,'rgba(14,22,18,.15)');
-  ctx.fillStyle=grd;
-  ctx.beginPath();ctx.ellipse(DCX,DCY,DR,DR*Math.sin(EPS),0,0,TAU);ctx.fill();
-  ctx.strokeStyle='rgba(140,200,160,.4)';ctx.lineWidth=1.4;ctx.stroke();
-  // 半球のりんかく
-  ctx.strokeStyle='rgba(159,220,251,.35)';ctx.lineWidth=1.6;
-  ctx.beginPath();ctx.arc(DCX,DCY,DR,Math.PI,TAU);ctx.stroke();
-  ctx.setLineDash([3,5]);ctx.strokeStyle='rgba(159,220,251,.15)';
-  ctx.beginPath();ctx.ellipse(DCX,DCY,DR,DR*Math.sin(EPS),0,0,TAU);ctx.stroke();
-  ctx.setLineDash([]);
-  // 方位
-  const card=[['北',0,1],['東',1,0],['南',0,-1],['西',-1,0]];
-  card.forEach(([n,E,N])=>{
-    const p=proj(E*1.13,N*1.13,0);
-    txt(n,p.x,p.y,{size:12,w:700,color:n==='南'?'#ffce7a':'#c8d0e4'});
-  });
-  // 南北線・東西線
-  ctx.strokeStyle='rgba(200,214,240,.18)';ctx.lineWidth=1;
-  [[0,1,0,-1],[1,0,-1,0]].forEach(([e1,n1,e2,n2])=>{
-    const a=proj(e1,n1,0),b=proj(e2,n2,0);
-    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-  });
-  // 観測者
-  ctx.fillStyle='#e8ecf6';
-  ctx.beginPath();ctx.arc(DCX,DCY-7,3.4,0,TAU);ctx.fill();
-  ctx.strokeStyle='#e8ecf6';ctx.lineWidth=2;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(DCX,DCY-4);ctx.lineTo(DCX,DCY+4);ctx.stroke();
-  // 3本の太陽の道（春秋分は1本にまとめる）
-  const paths=[[1,'夏至'],[0,'春分・秋分'],[3,'冬至']];
-  paths.forEach(([si,label])=>{
-    const sd=SEAS[si], on=(si===sea)||(si===0&&(sea===0||sea===2));
-    const half=dayHalf(lat,sd.dec);
-    // 地平線の上：実線 / 下：ごく薄い点線
-    for(const seg of ['up','down']){
-      ctx.beginPath();
-      let started=false;
-      for(let h=0;h<=24;h+=0.1){
-        const v=sunVec(lat,sd.dec,h);
-        const above=v.U>=0;
-        if((seg==='up')!==above){started=false;continue;}
-        const p=proj(v.E,v.N,v.U);
-        started?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);started=true;
-      }
-      if(seg==='up'){
-        ctx.strokeStyle=sd.c;ctx.globalAlpha=on?1:0.3;ctx.lineWidth=on?2.6:1.5;
-        if(on){ctx.shadowColor=sd.c;ctx.shadowBlur=8;}
-      }else{
-        ctx.strokeStyle=sd.c;ctx.globalAlpha=on?0.16:0.06;ctx.lineWidth=1;ctx.setLineDash([2,5]);
-      }
-      ctx.stroke();ctx.shadowBlur=0;ctx.setLineDash([]);ctx.globalAlpha=1;
-    }
-    // ラベル（南中点の上）
-    const vc=sunVec(lat,sd.dec,12), pc=proj(vc.E,vc.N,Math.max(vc.U,0.02));
-    if(on||vc.U>0)txt(label,pc.x,pc.y-14,{size:9.5,w:on?700:400,color:sd.c,align:'center'});
-    // 1時間ごとの点（選択中のみ）
-    if(on&&half>0){
+  ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(x,y,R,Math.PI,TAU);
+  ctx.ellipse(x,y,R,base,0,0,Math.PI);
+  const sky=ctx.createLinearGradient(0,y-R,0,y);
+  sky.addColorStop(0,'#193956');sky.addColorStop(1,'#0d1a2a');
+  ctx.fillStyle=sky;ctx.fill();ctx.strokeStyle='#6b8dad';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x,y,R,base,0,0,TAU);
+  ctx.fillStyle='#183736';ctx.fill();ctx.strokeStyle='#79a799';ctx.stroke();
+  ctx.setLineDash([5,5]);ctx.strokeStyle='#7eafac7a';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(x-R,y);ctx.lineTo(x+R,y);ctx.moveTo(x,y-base);ctx.lineTo(x,y+base);ctx.stroke();ctx.setLineDash([]);
+  const point=(season,h)=>project(sunVec(lat,SEAS[season].dec,h));
+  for(const s of [1,0,3].filter(i=>SEAS[i].dec!==sd.dec).concat(sea)){
+    const active=s===sea,dec=SEAS[s].dec;
+    if(!active&&axial)continue;
+    const dh=lat===90&&dec===0?12:dayHalf(lat,dec);
+    if(!dh)continue;
+    ctx.beginPath();
+    for(let j=0;j<=180;j++)ctx.lineTo(...point(s,12-dh+2*dh*j/180));
+    ctx.strokeStyle=SEAS[s].c;ctx.globalAlpha=active?1:.56;
+    ctx.lineWidth=active?4:2.5;ctx.stroke();ctx.globalAlpha=1;
+    if(active){
       ctx.fillStyle='#fff';
-      for(let h=Math.ceil(12-half);h<=Math.floor(12+half);h++){
-        const v=sunVec(lat,sd.dec,h); if(v.U<0)continue;
-        const p=proj(v.E,v.N,v.U);
-        ctx.globalAlpha=0.85;ctx.beginPath();ctx.arc(p.x,p.y,1.7,0,TAU);ctx.fill();
+      const from=Math.ceil(12-dh),to=Math.min(23,Math.floor(12+dh));
+      for(let h=from;h<=to;h++){
+        ctx.beginPath();ctx.arc(...point(s,h),3.4,0,TAU);ctx.fill();
       }
-      ctx.globalAlpha=1;
     }
-  });
-  // いまの太陽
-  const v=sunVec(lat,SEAS[sea].dec,tm), p=proj(v.E,v.N,v.U);
-  const up=v.U>1e-9;
-  if(up){
-    ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(245,166,35,.45)';ctx.lineWidth=1.2;
-    ctx.beginPath();ctx.moveTo(DCX,DCY);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);
   }
-  const sg=ctx.createRadialGradient(p.x,p.y,1,p.x,p.y,up?13:8);
-  sg.addColorStop(0,'#fff');sg.addColorStop(0.35,'#ffd76e');sg.addColorStop(1,'rgba(245,166,35,0)');
-  ctx.globalAlpha=up?1:0.3;
-  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(p.x,p.y,up?13:8,0,TAU);ctx.fill();
-  ctx.globalAlpha=1;
-  // 読み上げ
-  const alt=mode==="mech"?90-Math.abs(lat-SEAS[sea].dec):altNow(), noon=90-Math.abs(lat-SEAS[sea].dec);
-  txt(SEAS[sea].n+'・北緯'+lat+'°',548,40,{size:12.5,w:700,color:SEAS[sea].c});
-  txt('太陽高度',548,68,{size:9.5,color:'#8893ad'});
-  txt((up?alt.toFixed(1):'—')+'°',548,90,{size:20,w:600,color:up?'#e8ecf6':'#5d6a88',mono:true});
-  txt('方位 '+(up?(alt>89.999?"天頂":dirName(azNow())):'地平線の下'),548,112,{size:10,color:'#8893ad'});
-  txt('正午の高度 '+(noon>0?noon.toFixed(1)+'°':'昇らない'),548,140,{size:11,w:700,color:'#ffce7a'});
-  txt('点の間隔は一定 → 太陽の動く速さは一定（自転は等速）',330,436,{size:10.5,color:'#8893ad'});
+  const alt=altNow(),up=alt>=-1e-8;
+  if(up){
+    const [X,Y]=point(sea,tm);
+    ctx.setLineDash([5,5]);ctx.strokeStyle='#fad086b3';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ffe195';ctx.shadowBlur=19;ctx.shadowColor='#ffa73a';
+    ctx.beginPath();ctx.arc(X,Y,11,0,TAU);ctx.fill();ctx.shadowBlur=0;
+  }
+  ctx.fillStyle='#f0fff9';
+  ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill();
+  for(const s of [-1,1])txt(s*sign>0?'東':'西',x+s*(R+26),y,{size:19,w:700});
+  if(!axial){
+    txt('南',x,y+base+21,{size:18,color:'#ffce7a',w:700});
+    txt('北',x-29,y-base+20,{size:17,color:'#cee7e3',w:700});
+  }
+  txt('北緯'+lat+'°　'+fmtTm(tm),242,29,{size:22,w:700});
+  txt(sd.n,551,62,{size:25,w:700,color:sd.c});
+  txt('昼の長さ',551,112,{size:18,color:'#afc2dc'});
+  txt(pole?'地平線上':(2*half).toFixed(1)+' 時間',551,144,{size:22,w:700});
+  txt('正午の高度',551,196,{size:18,color:'#afc2dc'});
+  const noon=90-Math.abs(lat-sd.dec);
+  txt(noon>=0?noon.toFixed(1)+'°':'昇らない',551,228,{size:23,w:700,color:'#ffce7a'});
+  if(axial){
+    txt('昼の弧',551,295,{size:18,color:'#afc2dc'});
+    txt(pole?'地平線上':(half*30).toFixed(0)+'°',551,327,{size:22,w:700,color:sd.c});
+  }else{
+    [1,0,3].forEach((s,i)=>{
+      const col=SEAS[s].c,Y=284+36*i;
+      ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(481,Y);ctx.lineTo(507,Y);ctx.stroke();
+      txt(['夏至','春分・秋分','冬至'][i],522,Y,{size:18,color:col,align:'left',w:700});
+    });
+  }
+  txt(axial?'春分・秋分の昼の道すじは半円（北極を除く）':'白い点は1時間ごと。季節で弧の長さも変わるよ。',329,422,{size:18,color:'#b7cde3'});
+  ctx.restore();
 }
 
 /* --- しくみ（地球の側面図） --- */
@@ -203,11 +190,14 @@ function drawMech(){
   const ax={x:Math.sin(tau),y:-Math.cos(tau)};       // 北極方向
   const eq={x:Math.cos(tau),y:Math.sin(tau)};        // 赤道の昼側方向
   // 太陽光線
-  for(let i=-3;i<=3;i++){
+  const alt=90-Math.abs(lat-SEAS[sea].dec);
+  const pySun=cy-R*Math.sin(lat*D2R-tau);
+  for(let i=-3;i<=2;i++){
     const yy=cy+i*42;
-    arrow(632,yy,cx+R+26,yy,{color:'rgba(245,166,35,.6)',w:2,head:8,flat:true});
+    if(alt>=0&&Math.abs(yy-pySun)<19)continue;
+    arrow(616,yy,440,yy,{color:'rgba(245,166,35,.55)',w:2,head:8,flat:true});
   }
-  txt('太陽の光',600,cy-3*42-16,{size:11,w:700,color:'#ffce7a'});
+  txt('太陽の光',526,52,{size:19,w:700,color:'#ffce7a'});
   // 地球（昼夜）
   const eg=ctx.createLinearGradient(cx-R,0,cx+R,0);
   eg.addColorStop(0,'#0a1226');eg.addColorStop(0.5,'#16305c');eg.addColorStop(1,'#2c6db5');
@@ -218,17 +208,17 @@ function drawMech(){
   ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
   ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(200,214,240,.5)';ctx.lineWidth=1.2;
   ctx.beginPath();ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();ctx.setLineDash([]);
-  txt('昼',cx+R*0.62,cy+R*0.8,{size:11,w:700,color:'#ffce7a'});
-  txt('夜',cx-R*0.62,cy+R*0.8,{size:11,w:700,color:'#5d6a88'});
+  txt('昼',cx+R*0.48,cy+R*0.56,{size:18,w:700,color:'#ffce7a'});
+  txt('夜',cx-R*0.48,cy+R*0.56,{size:18,w:700,color:'#aebedb'});
   // 自転軸
   ctx.strokeStyle='#ff9a8a';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(cx-ax.x*(R+24),cy-ax.y*(R+24));ctx.lineTo(cx+ax.x*(R+24),cy+ax.y*(R+24));ctx.stroke();
-  txt('北極',cx+ax.x*(R+38),cy+ax.y*(R+38),{size:10.5,w:700,color:'#ff9a8a'});
-  txt('南極',cx-ax.x*(R+38),cy-ax.y*(R+38),{size:10.5,color:'#ff9a8a'});
+  txt('北極',cx+ax.x*(R+47),cy+ax.y*(R+47),{size:17,w:700,color:'#ff9a8a'});
+  txt('南極',cx-ax.x*(R+38),cy-ax.y*(R+38),{size:17,color:'#ff9a8a'});
   // 赤道
   ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(159,240,251,.65)';ctx.lineWidth=1.6;
   ctx.beginPath();ctx.moveTo(cx-eq.x*R,cy-eq.y*R);ctx.lineTo(cx+eq.x*R,cy+eq.y*R);ctx.stroke();ctx.setLineDash([]);
-  txt('赤道',cx-eq.x*(R+18),cy-eq.y*(R+18),{size:10,color:'#9ff0fb'});
+  txt('赤道',cx-eq.x*(R+31),cy-eq.y*(R+31),{size:17,color:'#9ff0fb'});
   // 観測者（正午・太陽側の子午線上）
   const phi=lat*D2R;
   const px=cx+R*(Math.cos(phi)*eq.x+Math.sin(phi)*ax.x);
@@ -238,30 +228,26 @@ function drawMech(){
   const hx=-ry, hy=rx;
   ctx.strokeStyle='#5fe09a';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(px-hx*64,py-hy*64);ctx.lineTo(px+hx*64,py+hy*64);ctx.stroke();
-  txt('地平線',px-hx*78,py-hy*78,{size:9.5,w:700,color:'#5fe09a'});
+  ctx.beginPath();ctx.moveTo(52,59);ctx.lineTo(80,59);ctx.stroke();
+  txt('地平線',90,59,{size:17,w:700,color:'#5fe09a',align:'left'});
   // 観測者ドット＋太陽光
-  arrow(px+150,py,px+10,py,{color:'#f5a623',w:2.6,head:9});
+  if(alt>=0)arrow(616,py,px+10,py,{color:'#f5a623',w:2.6,head:9});
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,py,5,0,TAU);ctx.fill();
   ctx.strokeStyle='#f5a623';ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,8.5,0,TAU);ctx.stroke();
   // 南中高度の弧（地平線→太陽方向）
-  const alt=90-Math.abs(lat-SEAS[sea].dec);
   if(alt>0&&alt<90){
     let dhx=hx,dhy=hy; if(dhx<0){dhx=-dhx;dhy=-dhy;}   // 太陽側をむく地平線方向
     const ang=Math.atan2(dhy,dhx);
     ctx.strokeStyle='#ffce7a';ctx.lineWidth=1.6;
     ctx.beginPath();ctx.arc(px,py,28,0,ang,ang<0);ctx.stroke();
-    txt(alt.toFixed(1)+'°',px+50,py+30,{size:12,w:700,color:'#ffce7a',mono:true});
-    txt('正午の高度',px+50,py+46,{size:9.5,color:'#ffce7a'});
-  }else{
-    txt(alt>=90?'頭の真上！':'太陽が昇らない（極夜）',px+72,py+26,{size:11,w:700,color:alt>=90?'#ffce7a':'#8aa0d0'});
   }
+  txt('正午の高度',534,349,{size:18,color:'#b8cbdf'});
+  txt(alt<0?'極夜':alt===0?'地平線上':alt.toFixed(1)+'°',534,382,{size:23,w:700,color:'#ffce7a'});
   // 緯度の弧
   ctx.strokeStyle='rgba(159,240,251,.6)';ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.arc(cx,cy,40,Math.atan2(eq.y,eq.x),Math.atan2(ry,rx),true);ctx.stroke();
-  txt('緯度'+lat+'°',cx+62,cy-26,{size:9.5,color:'#9ff0fb'});
-  // 説明
-  txt(SEAS[sea].n+'：正午の高度 ＝ 90° − | 緯度 − 赤緯 |',300,414,{size:11.5,w:700,color:'#e8ecf6'});
-  txt('軸が23.4°かたむいたまま公転するから、季節で太陽の高さが変わる',300,434,{size:10,color:'#8893ad'});
+  ctx.beginPath();ctx.arc(cx,cy,40,tau,tau-phi,true);ctx.stroke();
+  txt('北緯'+lat+'°',100,98,{size:19,color:'#9ff0fb'});
+  txt(SEAS[sea].n+'　正午の高度 ＝ 90° − | 緯度 − 赤緯 |',332,422,{size:18,w:700,color:'#e8ecf6'});
 }
 function drawSim(dt){
   T+=dt;
@@ -291,11 +277,11 @@ function dataHTML(){
 }
 function updateData(){
   if(!document.getElementById('dAlt')){document.getElementById('panelbody').innerHTML=dataHTML();return;}
-  const alt=mode==="mech"?90-Math.abs(lat-SEAS[sea].dec):altNow(), up=alt>1e-8, noon=90-Math.abs(lat-SEAS[sea].dec), half=dayHalf(lat,SEAS[sea].dec);
+  const alt=mode==="mech"?90-Math.abs(lat-SEAS[sea].dec):altNow(), up=alt>=-1e-8, noon=90-Math.abs(lat-SEAS[sea].dec), half=dayHalf(lat,SEAS[sea].dec);
   setT('dSea',SEAS[sea].n);setT('dDec',(SEAS[sea].dec>0?'+':'')+SEAS[sea].dec.toFixed(1));
   setT('dAlt',up?alt.toFixed(1):'—');
-  setT('dAz',up&&mode==='mech'?(lat>SEAS[sea].dec?'南':lat===SEAS[sea].dec?'天頂':'北'):up?(alt>89.999?"天頂":dirName(azNow())):'地平線の下');
-  setT('dNoon',noon>0?noon.toFixed(1):'—');
+  setT('dAz',lat===90?'北極':up&&mode==='mech'?(lat>SEAS[sea].dec?'南':lat===SEAS[sea].dec?'天頂':'北'):up?(alt>89.999?"天頂":dirName(azNow())):'地平線の下');
+  setT('dNoon',noon>=0?noon.toFixed(1):'—');
   const horizon=lat===90&&SEAS[sea].dec===0;
   setT('dDay',horizon?'—':(half*2).toFixed(1));
   setT('dRise',horizon?'終日地平線上':half<=0?'極夜':half>=12?'白夜':fmtTm(12-half)+' / '+fmtTm(12+half));
@@ -303,7 +289,7 @@ function updateData(){
 function exHTML(){
   return `<div class="ex">
   <h3>日周運動＝地球の自転</h3>
-  <p>太陽が東からのぼり西にしずむのは、地球が西→東へ<b>自転</b>しているから。1日で360°、つまり<b>1時間に15°</b>動いて見えます。透明半球の記録で<b>点の間隔がどこも等しい</b>のはそのためです。</p>
+  <p>太陽が東からのぼり西にしずむのは、地球が西→東へ<b>自転</b>しているから。1日で360°、つまり<b>1時間に地軸のまわりを15°</b>動いて見えます。同じ日の透明半球の表面で測ると、1時間ごとの点の間隔は等しくなります。斜めから見ると間隔が違って見えます。</p><p>「地軸の方向から」は北極星の側から見た図。1日の円のうち地平線より上の部分だけを表示します。春分・秋分に12時間なら、15° × 12 ＝ 180°で半円。</p>
   <div class="pt">太陽の位置の記録は、ペン先のかげが半球の<b>中心</b>にくるように打つ。</div>
   <h3>日本で季節により道すじが変わる＝公転＋地軸のかたむき</h3>
   <div class="pt"><b>夏至</b>：日の出・日の入りが最も<b>北寄り</b>。南中高度は最大、昼が最長。</div>
@@ -333,6 +319,7 @@ bindSeg('modeSeg',v=>{
   document.querySelectorAll('.cdm').forEach(el=>el.classList.toggle('hide',mode!=='dome'));
   if(activeTab!=='quiz')renderPanel();
 });
+bindSeg('projection',v=>axial=v==='axis');
 bindSeg('seaSeg',v=>sea=+v);
 bindSlider('lat',v=>'北緯'+v.toFixed(0)+'°',v=>lat=v);
 bindSlider('tm',v=>fmtTm(v),v=>{
@@ -343,7 +330,10 @@ bindToggle('tgRun',v=>run=v);
 
 /* ===== 起動 ===== */
 resize();renderPanel();requestAnimationFrame(loop);
-window.observation=()=>(mode==='dome'?altNow():90-Math.abs(lat-SEAS[sea].dec))>1e-8?'高度 '+(mode==='dome'?altNow():90-Math.abs(lat-SEAS[sea].dec)).toFixed(1)+'°':'地平線以下';
+window.observation=()=>{
+  const alt=mode==='dome'?altNow():90-Math.abs(lat-SEAS[sea].dec);
+  return Math.abs(alt)<1e-8?'地平線上':alt>0?'高度 '+alt.toFixed(1)+'°':'地平線の下';
+};
 </script>
 </body>
 </html>

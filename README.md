@@ -31,11 +31,14 @@
 |[相似と比](similar.html)|底辺に平行な線を動かす|辺の比と面積の比の違い。頂点を動かしても同じ比が成り立つ。|
 |[円周角の定理](circle.html)|Pを動かしてから弧ABを変える|点の座標から円周角を求めて中心角と比較。中心角20°〜340°を1°ずつ変更できる。弦を固定したままPを反対側に移し、円周角の和が180°になることも確認できる。|
 |[三平方の定理](pythagoras.html)|直角をはさむ辺の長さを変える|3枚の正方形と面積の合計。長さと面積を区別する。|
-|[動点とグラフ](moving.html)|長方形の辺に沿ってPを動かす|時刻と面積の変化。一定になる区間や速さを変えた場合を比較。|
+|[動点とグラフ](moving.html)|長方形と直角三角形で、1点と2点の動きを比較する|Pだけのときは左辺が底辺。2点ではAPを底辺として、Qの出発点、経路、各点の速さを変える。どちらかが目的地に着いた時点で終了。|
 |[確率と試行回数](chance.html)|玉の割合を変え、戻しながら何度も引く|独立な疑似乱数による最大1万回の試行。確率と相対度数の違いを観察。|
 
 ### 既存教材の見直し
 
+- [血液の循環](blood.html) は血管名と心臓の各部を選ぶと、次に通る場所が分かる。青と赤は酸素の多少を表す。[湿度と露点](weather.html) は、気体のままの水と液体の水の量を分けて示す。
+- [前線](front.html) は家を固定し、雨域と気温のグラフに同じ時刻を示す。時速30 kmの例では寒冷前線の雨が1時間12分、温暖前線が6時間続く。
+- [太陽](sunpath.html) で「地軸の方向から」を選ぶと、地軸に垂直な日周運動の円を正面から観察できる。北緯36°で春分・秋分は半円、夏至は半円より長く、冬至は短い。[金星](venus.html) は夕方と明け方で、同じ大きさのときの光る側を比較できる。
 - [関数グラフ](graph.html) の二次関数は中学範囲の y = ax²。頂点を原点に固定し、a を変えても目盛りは変わらない。0.5、1、2を直接選べ、破線の y = x² と比べられる。a = 0 では水平な直線を示す。一次関数に戻ると切片を再調整できる。
 - 台車の距離の物差しと時間・距離グラフ、各モードの数直線の目盛りも固定。光、状態変化、湿度、台車、関数、数直線では図の点からも条件を変更できる。
 - 中和のイオン配置、遺伝の試行結果のリセット、力の比較条件、確認問題の前提、大画面切り替え時のキャンバスの寸法を見直した。
@@ -106,6 +109,7 @@ python -m playwright install chromium
 export CHROMIUM="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
 python tests/browser.py
 python tests/gestures.py
+python tests/diagrams.py
 python tests/visuals.py
 python -m playwright install webkit
 WEBKIT=1 WIDTHS=390 python tests/browser.py
@@ -114,6 +118,7 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 ```
 
 - 1366×768、390×844、768×1024 で各教材の操作部、既存のクイズ、モデル検証を実行。844×390、320×568、1920×1080 も含む6画面で一覧・表示のはみ出し・ホイール操作・確認問題・再挑戦・記録を確認する。実機の代わりにビューポートとタッチ入力を使う自動テスト。
+- `tests/diagrams.py` は血液・湿度・金星・太陽のカードの形状や間隔と、各SVG教材の初期値と12通りの操作後の文字の重なり・はみ出しを検査する。
 - `tests/visuals.py` は9種類の画面サイズで、一覧の折り返し、電気回路5種類のスイッチの位置、再表示後の描画を検査する。月の暗部と星の重なり、三平方の定理の正方形も確認する。
 - `tests/science.js` はページ上の計算を直接呼ぶ。例として、エネルギーは3種の運動、4通りの高さ、摩擦の有無で各1,600ステップを検証する。これは代表条件での回帰検査であり、全入力値の検証や教科監修を保証するものではない。
 - `WIDTHS` はカンマ区切り。既定の Chromium は `/usr/bin/chromium`。管理環境でブラウザとOSの証明書ストアが異なる場合のみ `SYSTEM_TLS_FETCH=1` を指定すると、同じ本番URLからOSの証明書検証を通して応答を取得し、ブラウザ内で実行する。
@@ -122,4 +127,4 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 
 GitHub の `main` が Vercel の本番に連動する。公開前に `git diff --cached --check` と差分、テスト結果、リモート先端を確認する。公開後は [本番](https://manabi-lab.vercel.app/) の割り当て先、コミット、HTTP応答、ブラウザでの操作を確認する。
 
-一覧と回路図の改訂前の配信先は `dpl_FsxMegUayNM6QuGwEBToxKxp6zSz`（[94fbda0](https://github.com/juken-camp/manabi-lab/tree/94fbda0bf5cf060096e6f81e912b26016331a4c4)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
+動点・前線と各図の改訂前の配信先は `dpl_3Cp5CZXVxwkqH7SytrZU3Z78dKZA`（[f06956d](https://github.com/juken-camp/manabi-lab/tree/f06956decb377402452905dbb44fa6224d9ea92d)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。

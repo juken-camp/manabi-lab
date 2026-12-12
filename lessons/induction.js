@@ -46,7 +46,7 @@ start('<h3>磁界の変化に反応する</h3><p>磁石の外で磁力線はN極
   picture+=path('M335 173V292H458M411 173V255H550V292',dim,4);
   for(let j=0;j<=4*(turns+1);j++)picture+=`<ellipse cx="${335+j*76/(4*(turns+1))}" cy="173" rx="16" ry="61" fill="none" stroke="${gold}" stroke-width="4"/>`;
   picture+=arrow(pole?444:x+4,173,pole?x+4:444,173,blue,2+Math.abs(model.flux)*6);
-  picture+=txt(374,78,'コイル',dim,18)+txt(374,96,(turns+1)*50+' 回',gold,16);
+  picture+=txt(374,83,'コイル　'+(turns+1)*50+' 回',gold,19);
   picture+=box(420,263,162,108,'#152941',15,grey)+path('M443 321 A65 65 0 0 1 559 321',white,3);
   const needle=signal*1.08;
   picture+=line(501,350,501+Math.sin(needle)*61,350-Math.cos(needle)*61,mint,5)+dot(501,350,7,mint);

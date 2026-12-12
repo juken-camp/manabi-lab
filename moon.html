@@ -41,8 +41,11 @@
       </div>
       <div class="sl">
         <label>月齢</label>
-        <input type="range" id="age" min="0" max="29.53" step="0.01" value="0">
+        <input type="range" id="age" min="0" max="29.53" step="0.01" value="4">
         <b id="ageVal">0.0</b>
+      </div>
+      <div class="seg" id="phaseSteps">
+        <button>新月</button><button>上弦</button><button>満月</button><button>下弦</button>
       </div>
       <div class="toggle on" id="rayTog"><span>太陽の光</span><span class="sw"></span></div>
       <div class="toggle on" id="ghostTog"><span>軌道上の月</span><span class="sw"></span></div>
@@ -104,7 +107,7 @@ const VW=640, VH=460;
 let scale=1, ox=0, oy=0, DPR=1;
 
 const state = {
-  age: 0,          // 0..29.53
+  age: 4,          // 0..29.53
   anim: false,
   rays: true,
   ghosts: true,
@@ -113,8 +116,8 @@ const state = {
 /* ---------- geometry of the top-down scene (virtual coords) ---------- */
 const earth = {x: 232, y: 232};    // 地球の位置
 const orbitR = 130;                // 月の公転半径
-const sunX  = -46;                 // 太陽は左外
-const groundPanel = {x: 522, y: 232, r: 90}; // 右の「地上から見た月」
+const sunX  = -18;                 // 太陽は左外
+const groundPanel = {x: 553, y: 232, r: 92}; // 右の「地上から見た月」
 
 function ageFrac(){ return state.age / SYN; }            // 0..1
 function litFrac(a){ return (1 - Math.cos(TAU*a)) / 2; } // 輝面比 0..1
@@ -229,7 +232,7 @@ function draw(){
   /* --- 太陽の光（左から平行光・やわらかいビーム） --- */
   if(state.rays){
     ctx.save();
-    const x1=2, x2=earth.x+orbitR+30;
+    const x1=30, x2=earth.x+orbitR+30;
     ctx.lineWidth=1.3;
     const lg=ctx.createLinearGradient(x1,0,x2,0);
     lg.addColorStop(0,'rgba(255,196,96,0.32)'); lg.addColorStop(1,'rgba(255,196,96,0.05)');
@@ -255,23 +258,22 @@ function draw(){
   for(let i=0;i<7;i++){ const aa=tSun*0.35+i*TAU/7;
     ctx.beginPath(); ctx.arc(sunX+Math.cos(aa)*24, earth.y+Math.sin(aa)*24, 7,0,TAU); ctx.fill(); }
   ctx.restore();
-  label('太陽', sunX+30, earth.y-52, 'var', '#ffce7a');
+  label('太陽', sunX, earth.y-60, '20px', '#ffce7a');
 
   /* --- 公転軌道 --- */
-  ctx.strokeStyle='rgba(120,150,210,0.22)'; ctx.lineWidth=1; ctx.setLineDash([3,5]);
+  ctx.strokeStyle='rgba(120,150,210,0.62)'; ctx.lineWidth=1; ctx.setLineDash([3,5]);
   ctx.beginPath(); ctx.arc(earth.x,earth.y,orbitR,0,TAU); ctx.stroke(); ctx.setLineDash([]);
 
   /* --- 軌道上8位置のゴースト＋ラベル --- */
   if(state.ghosts){
-    const labels=['新月','三日月','上弦','満ちる','満月','欠ける','下弦','有明'];
+    const labels=['新月','','上弦','','満月','','下弦',''];
     for(let i=0;i<8;i++){
-      const ga=i/8, gp=moonPos(ga);
-      // 小さな月（光る面=太陽向き＝左半分）
-      drawMiniTopMoon(ctx, gp.x, gp.y, 10);
-      // ラベル
-      const lx = earth.x + (orbitR+28)*Math.cos(moonAngle(ga));
-      const ly = earth.y - (orbitR+28)*Math.sin(moonAngle(ga));
-      label(labels[i], lx, ly, '10px', 'rgba(160,172,200,.7)', true);
+      const ga=i/8,gp=moonPos(ga);
+      if(Math.hypot(gp.x-mp.x,gp.y-mp.y)>36)drawMiniTopMoon(ctx,gp.x,gp.y,10);
+      if(!labels[i])continue;
+      const lx=earth.x+(orbitR+47)*Math.cos(moonAngle(ga));
+      const ly=earth.y-(orbitR+42)*Math.sin(moonAngle(ga));
+      label(labels[i],lx,ly,'18px','#c5d6eb');
     }
   }
 
@@ -281,16 +283,14 @@ function draw(){
 
   /* --- 地球 --- */
   drawTopBody(ctx, earth.x, earth.y, 20, '#3a6ea5', '#0c1830');
-  // 観測者（地球の夜側 = 太陽の反対＝右側）
-  ctx.fillStyle='#5fd3e0'; ctx.beginPath(); ctx.arc(earth.x+18, earth.y-2, 2.6,0,TAU); ctx.fill();
-  label('地球', earth.x, earth.y+34, 'var', '#bcd0ff');
+  label('地球',earth.x,earth.y+41,'19px','#bcd0ff');
 
   /* --- 現在の月（大きめ・光る面=太陽向き） --- */
   drawTopBody(ctx, mp.x, mp.y, 13, null, null, true);
   // 強調リング
   ctx.strokeStyle='rgba(245,166,35,.9)'; ctx.lineWidth=2;
   ctx.beginPath(); ctx.arc(mp.x,mp.y,18,0,TAU); ctx.stroke();
-  label('月', mp.x, mp.y-26, 'var', '#ffce7a');
+  if(!state.ghosts)label('月',mp.x,mp.y-35,'19px','#ffce7a');
 
   /* ============ 右：地上から見た月 ============ */
   const g=groundPanel;
@@ -298,15 +298,11 @@ function draw(){
   roundRect(ctx, g.x-g.r-14, g.y-g.r-30, (g.r+14)*2, (g.r+30)*2+8, 16);
   ctx.fillStyle='rgba(6,9,18,0.55)'; ctx.fill();
   ctx.strokeStyle='rgba(120,150,210,.18)'; ctx.lineWidth=1; ctx.stroke();
-  label('地上から見た月', g.x, g.y-g.r-12, '12px', '#bcd0ff');
-  // 星
-  ctx.fillStyle='rgba(255,255,255,.35)';
-  const stars=[[-.6,-.7],[.5,-.55],[.75,.2],[-.7,.4],[.1,-.85],[-.35,.7]];
-  for(const s of stars){ ctx.beginPath(); ctx.arc(g.x+s[0]*g.r, g.y+s[1]*g.r,1.1,0,TAU); ctx.fill(); }
+  label('地上から見た月', g.x, g.y-g.r-10, '20px', '#bcd0ff');
   // 月（位相）
   drawPhase(ctx, g.x, g.y, g.r*0.74, a, {tex:true});
   // 月齢の数値
-  label('月齢 '+state.age.toFixed(1), g.x, g.y+g.r+6, '11px', '#8893ad');
+  label('月齢 '+state.age.toFixed(1), g.x, g.y+g.r+5, '19px', '#bdcee6');
 
   ctx.restore();
 }
@@ -466,6 +462,9 @@ cv.addEventListener('click',ev=>{
 /* ============================================================
    コントロール配線
    ============================================================ */
+document.querySelectorAll('#phaseSteps button').forEach((button,i)=>button.onclick=()=>{
+  pauseOrbit();state.age=i*SYN/4;syncAge();updatePanel();
+});
 el('age').addEventListener('input',e=>{
   state.age=parseFloat(e.target.value);
   state.anim=false; syncAnimSeg(); updatePanel();
@@ -510,7 +509,7 @@ function resize(){
   const st=cv.parentElement.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=st.width*DPR; cv.height=st.height*DPR;
-  const FIT={x:-138,y:62,w:770,h:344};   // 太陽(左外)も含めて、左パネルの右にすべて収める
+  const FIT={x:-77,y:22,w:754,h:420};   // 太陽(左外)も含めて、左パネルの右にすべて収める
   const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;

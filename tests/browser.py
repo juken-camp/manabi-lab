@@ -125,7 +125,7 @@ def run(browser,w,h):
     })'''),'illustration outside viewBox')
     for grade in ('1','2','3'):
         t.select_option('#grade',grade)
-        for name,grades in [('number','13'),('pressure','23'),('chance','12'),('circle','3'),('equation','2')]:
+        for name,grades in [('number','13'),('pressure','23'),('chance','12'),('moving','23'),('circle','3'),('equation','2')]:
             require(bool(t.locator('#grid [href="'+name+'.html"]').count())==(grade in grades),name+' grade '+grade)
     t.select_option('#grade','')
     press('#history')

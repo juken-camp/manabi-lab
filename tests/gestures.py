@@ -80,6 +80,33 @@ with sync_playwright() as p:
         assert page.evaluate(expr)!=before,lesson+' grip'
         assert page.evaluate('scrollY')==0,lesson+' scrolled during drag'
         print(lesson,'handle pass',flush=True)
+    load('blood')
+    for i in (2,3,6,7,8,9,0):
+        page.tap(f'[data-stop="{i}"]')
+        assert page.evaluate('params.index')==i
+    print('blood waypoint taps pass',flush=True)
+
+    load('moving')
+    page.tap('#shape button:nth-child(2)')
+    page.tap('#pair button:nth-child(2)')
+    assert page.evaluate('params.pair && params.shape && model.area===4')
+    handle=page.locator('[data-grip="Q"]').bounding_box()
+    swipe(handle['x']+handle['width']/2,handle['y']+handle['height']/2,0,-30)
+    assert page.evaluate('params.elapsed<4 && model.qy>2 && !dragging')
+    page.tap('#route button:nth-child(3)')
+    page.tap('.quick-actions button:last-child')
+    assert page.evaluate('Math.abs(model.area-model.cap)<1e-6')
+    print('two-point drag and diagonal peak pass',flush=True)
+
+    load('front')
+    for kind in (1,0):
+        page.tap('#kind button:nth-child('+str(1+kind)+')')
+        for i in (1,2,3):
+            page.tap('.quick-actions button:nth-child('+str(i)+')')
+            assert page.evaluate('model.rain')==(i==2)
+            assert page.evaluate('Math.sign(model.f-300)')==i-2
+    print('front time presets pass',flush=True)
+
     load('circuit')
     for _ in range(2):
         page.touchscreen.tap(170,240)

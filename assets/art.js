@@ -89,7 +89,7 @@ function illustration(id,c){
       dot(62,78,4,m)+dot(185,108,4,m)+dot(218,57,4,m),
     // Six identical particles in each state, separated rather than stacked.
     particle:()=>rep(6,i=>ball(55+i%2*19,56+Math.floor(i/2)*19,8,c))+
-      arrow(91,75,111,75,w)+rep(6,i=>ball(...[[129,85],[144,94],[160,86],[129,67],[145,74],[146,56]][i],8,c))+
+      arrow(91,75,111,75,w)+rep(6,i=>ball(...[[126,84],[143,94],[160,84],[127,63],[144,74],[146,54]][i],8,c))+
       arrow(177,75,197,75,w)+rep(6,i=>ball(...[[209,31],[237,45],[215,65],[241,80],[207,100],[235,115]][i],8,c)),
     photo:()=>glow(88,40,34)+dot(88,40,13,a)+
       line('M133 117Q123 41 214 27Q216 114 133 117Z',m,3,'#187e63')+
@@ -102,11 +102,14 @@ function illustration(id,c){
       line('M113 112L124 98L136 112L152 92L170 112Z','#eadbff',2,'#ac80ee'),
     neutral:()=>beaker(b)+line('M135 24Q119 44 135 47Q151 44 135 24Z',a,2,a)+
       dot(124,83,13,r)+dot(157,95,13,b)+line('M118 83H130M124 77V89M151 95H163','#0a2134',3),
-    blood:()=>line('M140 120C126 110 66 74 97 43Q118 25 140 51Q162 25 183 43C214 74 154 110 140 120Z',r,2.5,'#cc4c65')+
-      arrow(80,101,76,57,b)+arrow(202,49,206,93,r)+line('M101 76H125L135 59L146 91L155 76H178',w,3.5),
-    weather:()=>line('M141 18C129 39 102 64 102 85A39 39 0 0 0 180 85C180 62 152 40 141 18Z',b,3,'#287db7')+
-      line('M117 86Q119 105 136 108','#b0eeff',5)+line('M198 38V90',w,15)+dot(198,94,15,w)+
-      line('M198 60V95',r,7)+dot(198,94,10,r),
+    blood:()=>line('M140 121H96Q67 121 67 93V52Q67 24 96 24H140',b,4)+
+      line('M140 24H184Q213 24 213 52V93Q213 121 184 121H140',r,4)+
+      line('M56 78L67 63L78 78',b,5)+line('M202 66L213 81L224 66',r,5)+
+      line('M140 104C123 91 87 67 111 47Q124 36 140 55Q156 36 169 47C193 67 157 91 140 104Z',r,3,'#cb415f')+
+      line('M116 62Q118 52 126 54','#ffd3c6',4),
+    weather:()=>line('M106 18C94 39 67 64 67 85A39 39 0 0 0 145 85C145 62 117 40 106 18Z',b,3,'#287db7')+
+      line('M82 86Q84 105 101 108','#b0eeff',5)+line('M192 36V94',w,18)+dot(192,100,18,w)+
+      line('M192 61V98',r,8)+dot(192,100,12,r)+line('M210 39h10M210 55h6M210 71h10',w,2.5),
     lens:()=>line('M39 72H241',w+'77',2,'none',dash)+
       line('M140 17Q181 72 140 127Q99 72 140 17Z',b,3,'#75badd55')+
       line('M47 38H140L228 106M47 106H140L228 38M47 72H228',a,3)+dot(184,72,5,w)+dot(96,72,4,b),
@@ -119,22 +122,45 @@ function illustration(id,c){
     pressure:()=>line('M53 73H227V123H53Z',b,1,'#194b79')+line('M53 73H227',b,3)+
       line('M104 47H176V99H104Z',a,3,'#986538')+line('M104 73H176V99H104Z',b,1,b+'55')+
       dot(140,73,4,w)+arrow(140,73,140,24,m,4)+arrow(140,73,140,122,r,4),
-    sunpath:()=>ring(140,105,90,14,b)+line('M50 105Q140 -45 230 105',c,3)+
-      glow(185,48.75,32)+dot(185,48.75,14,a)+line('M59 105Q140 28 221 105',w+'77',2,'none',dash),
+    sunpath:()=>{
+      // Same orthographic projection as the dome, at 36° N, looking from the south.
+      const rad=Math.PI/180,lat=36*rad,tilt=12*rad,R=89;
+      const arc=dec=>{
+        const half=Math.acos(-Math.tan(lat)*Math.tan(dec));
+        return Array.from({length:61},(_,i)=>{
+          const H=half*(i/30-1);
+          const v=Math.sin(dec)*Math.sin(lat+tilt)+Math.cos(dec)*Math.cos(H)*Math.cos(lat+tilt);
+          return [140-R*Math.cos(dec)*Math.sin(H),105-R*v];
+        });
+      };
+      const summer=arc(23.4*rad),winter=arc(-23.4*rad);
+      const curve=points=>'M'+points.map(p=>p.map(n=>n.toFixed(2)).join(' ')).join('L');
+      const [x,y]=summer[20];
+      return ring(140,105,R,R*Math.sin(tilt),b)+line('M51 105A89 89 0 0 1 229 105',w+'88',2,'none',dash)+
+        line(curve(summer),a,3.5)+line(curve(winter),b,2.8)+glow(x,y,29)+dot(x,y,12,a);
+    },
     energy:()=>line('M55 26V36A85 85 0 0 0 225 36V26',c,4)+
       line('M70 36A70 70 0 0 0 210 36',w+'55',2,'none',dash)+
-      ball(70,36,13,a)+ball(140,106,13,b)+arrow(166,96,193,77,m),
+      ball(70,36,13,a)+ball(140,106,13,b)+arrow(165,103,197,80,m),
     strata:()=>rep(5,i=>line(`M58 ${49+i*18}l104 -23`,[a,'#bd825f',w,'#bf8668','#f7af6a'][i],16))+
       rep(5,i=>line(`M190 ${38+i*18}h30`,[a,'#bd825f',w,'#bf8668','#f7af6a'][i],16)),
     light:()=>{
       const t=Math.atan2(72,48),dx=46*Math.tan(Math.asin(Math.sin(t)/1.33));
       return line('M45 74H235V120H45Z',b+'44',1,b+'22')+line('M45 74H235',b,3)+
-        line('M140 16V130',w+'99',2,'none',dash)+line('M68 26L140 74L212 26',a,3.5)+
-        line(`M140 74l${dx} 46`,m,3.5)+dot(140,74,5,w);
+        line('M140 16V130',w+'99',2,'none',dash)+arrow(68,26,140,74,a,3.5)+arrow(140,74,212,26,a,3.5)+
+        arrow(140,74,140+dx,120,m,3.5)+dot(140,74,5,w);
     },
-    venus:()=>phase(75,73,20,-14,a)+phase(138,73,31,0,a)+phase(216,73,44,24,a),
+    venus:()=>{
+      // Apparent radius is inversely proportional to distance. The middle
+      // disk is at greatest elongation, where the phase angle is 90°.
+      const orbit=.723,scale=26*Math.sqrt(1-orbit*orbit);
+      return [[51,14],[121,26],[218,46]].map(([x,R])=>{
+        const d=scale/R,cosAlpha=(d*d+orbit*orbit-1)/(2*d*orbit);
+        return phase(x,73,R,Math.abs(cosAlpha)<1e-8?0:-R*cosAlpha,a);
+      }).join('');
+    },
     force:()=>line('M72 32H207V114',w+'88',2.5,'none',dash)+
-      arrow(72,114,72,32,b,4)+arrow(72,114,207,114,c,4)+arrow(72,114,207,32,a,4)+dot(72,114,5,w),
+      arrow(72,114,72,32,b,4)+arrow(72,114,207,114,m,4)+arrow(72,114,207,32,a,4)+dot(72,114,5,w),
     solar:()=>stars+ring(140,72,99,42,c+'99')+ring(140,72,63,25,w+'99')+
       glow(140,72,46)+ball(140,72,21,a)+ball(89.6,87,10,b)+ball(219.2,46.8,13,'#ecaa71'),
     motion:()=>line('M42 110H238',w+'aa',3)+line('M108 61H209V87H108Z',c,3,'#285486')+
@@ -153,12 +179,12 @@ function illustration(id,c){
     electrolysis:()=>beaker(b)+line('M118 64V24H133M147 24H162V64',w,3)+cell(140,24)+
       line('M118 46V99M162 46V99','#8d9db6',9)+line('M162 67V98','#ec9760',12)+
       rep(4,i=>ring(129+i%2*9,94-i*12,4,4,'#dcf383')),
-    mitosis:()=>rep(2,i=>ring(96+88*i,72,41,45,c)+
-      rep(4,j=>line(`M${81+88*i+j%2*30} ${47+32*Math.floor(j/2)}l0 ${j<2?19:16}`,j%2?r:b,7))),
-    front:()=>line('M48 119H232',w+'77',2)+line('M48 56Q94 62 139 119H48Z',b,3,b+'33')+
-      arrow(66,102,105,102,b)+arrow(195,108,171,76,r)+
-      rep(5,i=>line(`M${126+i*12} 75l-6 14`,b,3))+
-      line('M111 64C82 64 85 32 110 36C119 4 161 14 162 36C192 25 207 64 181 64Z',w,2,'#b9d4e7'),
+    mitosis:()=>rep(2,i=>ring(90+100*i,72,41,45,c)+
+      rep(4,j=>line(`M${75+100*i+j%2*30} ${47+32*Math.floor(j/2)}l0 ${j<2?19:16}`,j%2?r:b,7))),
+    front:()=>line('M43 121H237',w+'99',2)+line('M43 57Q86 63 119 121H43Z',b,3,b+'44')+
+      arrow(57,105,91,105,b)+arrow(218,107,186,72,r,4)+
+      rep(4,i=>line(`M${123+i*13} 86l-6 20`,b,3.5))+
+      line('M107 71C79 71 78 39 105 39C111 13 149 8 158 36C176 30 202 70 166 71Z',w,2,'#a9c2db'),
     eclipse:()=>glow(140,73,72)+dot(140,73,46,a)+dot(159,68,45,'#0a1428')+ring(159,68,45,45,'#fed68d55'),
     similar:()=>line('M50 119L130 23L230 119Z',c,3,c+'22')+
       line('M90 71H180L130 23Z',a,3,a+'44')+dot(90,71,4,w)+dot(180,71,4,w),
@@ -170,8 +196,10 @@ function illustration(id,c){
     // Sides 30, 40, 50. The hypotenuse (40,30) has perpendicular (30,-40).
     pythagoras:()=>line('M125 82V52H95V82ZM125 82V122H165V82Z',b,3,b+'44')+
       line('M125 52L165 82L195 42L155 12Z',c,3,c+'44')+line('M125 73H134V82',w,2),
-    moving:()=>line('M39 35H123V109H39Z',w,3)+line('M39 35L123 72L39 109Z',c,3,c+'33')+
-      dot(123,72,6,a)+line('M147 35V109H247',w+'88',2)+line('M147 109L181 46H211L245 109',a,3.5)+dot(196,46,5,w),
+    // P and Q move at equal speeds along equal legs. Area peaks at halfway.
+    moving:()=>line('M39 114V30L123 114Z',w,3)+line('M39 72V114H81Z',m,3,m+'55')+
+      dot(39,72,7,b)+dot(81,114,7,a)+line('M147 26V114H247',w+'88',2)+
+      line('M147 114Q196 -34 245 114',m,3.5)+dot(196,40,6,a),
     chance:()=>rep(10,i=>ball(70+i%5*35,53+Math.floor(i/5)*38,14,i<3?r:b)),
     graph:()=>line('M49 106H231M140 14V128',w+'88',2.5)+
       line('M72 23Q140 189 208 23',c,4)+dot(140,106,5,a),
