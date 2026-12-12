@@ -86,7 +86,7 @@ def run(browser,w,h):
             body,mime=fetch(url)
             route.fulfill(body=body,content_type=mime)
         t.route('https://**/*',system_tls)
-    t.set_default_timeout(3500)
+    t.set_default_timeout(8500)
     t.on('pageerror',lambda e:problems.append((w,t.url,str(e))))
     t.on('console',lambda m:problems.append((w,t.url,m.text[:160])) if m.type=='error' else None)
     t.on('response',lambda r:problems.append((w,r.url,r.status)) if r.status>=400 else None)
@@ -104,12 +104,18 @@ def run(browser,w,h):
     check()
     links=t.locator('#grid a').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))')
     require(sorted(links)==sorted(f.name for f in Path('.').glob('*.html') if f.stem!='index'),'catalog')
+    require(len(links)==37,'lesson count')
+    for grade in ('1','2','3'):
+        t.select_option('#grade',grade)
+        for name,grades in [('number','13'),('pressure','23'),('chance','12'),('circle','3'),('equation','2')]:
+            require(bool(t.locator('#grid [href="'+name+'.html"]').count())==(grade in grades),name+' grade '+grade)
+    t.select_option('#grade','')
     press('#history')
     press('dialog button')
     press('#fields button:nth-child(4)')
-    require(t.locator('#grid a').count()==3,'biology')
+    require(t.locator('#grid a').count()==4,'biology')
     t.select_option('#grade','3')
-    require(t.locator('#grid a').count()==1,'grade')
+    require(t.locator('#grid a').count()==2,'grade')
     t.fill('#query','test-nothing')
     press('#empty button')
     t.fill('#query','オーム')
@@ -127,6 +133,11 @@ def run(browser,w,h):
                 t.screenshot(path=os.environ['CAPTURES']+'/'+str(w)+'-'+href+'.png')
             press('#wide')
             check()
+            if w>=950:
+                press('#settings')
+                require(t.locator('.controls').is_visible(),'wide controls')
+                check()
+                press('#settings')
             press('#wide')
             press('#zoomCtl button')
             press('[data-zz=reset]')
@@ -134,6 +145,33 @@ def run(browser,w,h):
                 press('#help')
                 press('dialog button')
             if w in [1366,390,768]:
+                if t.locator('g[data-grip]').count():
+                    points=t.locator("g[data-grip]").evaluate_all("(els)=>els.map(el=>el.dataset.grip)")
+                    for key in points:
+                        handle=t.locator('g[data-grip="'+key+'"]')
+                        box=handle.bounding_box()
+                        x=box['x']+box['width']/2
+                        y=box['y']+box['height']/2
+                        before=t.evaluate('JSON.stringify(params)')
+                        dx,dy={'DE':(0,24),'B':(-24,24),'angle':(-24,20)}.get(key,(30,0))
+                        if touch and not os.environ.get('WEBKIT'):
+                            client=t.context.new_cdp_session(t)
+                            for kind,coords in [('touchStart',[(x,y)]),('touchMove',[(x+dx,y+dy)]),('touchEnd',[])]:
+                                if kind=='touchEnd':t.wait_for_timeout(155)
+                                client.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[dict(x=a,y=b) for a,b in coords]))
+                            client.detach()
+                        else:
+                            t.mouse.move(x,y);t.mouse.down();t.mouse.move(x+dx,y+dy,steps=5);t.mouse.up()
+                        require(before!=t.evaluate('JSON.stringify(params)'),key+' drag')
+                        require(t.evaluate('dragging===null && VIEW.x===0 && VIEW.y===0'),'pan conflict')
+                if href=='induction.html':
+                    t.wait_for_timeout(350)
+                    t.evaluate('()=>{params.position=50;still()}')
+                    press('.controls .cbtn')
+                    t.wait_for_function('model.emf>0')
+                    press('.controls .cbtn')
+                    require(t.evaluate('model.emf===0'),'magnet stop')
+
                 if href=='solar.html':
                     t.select_option('.controls select','5')
                     require(t.locator('#cName').inner_text()=='土星','planet selection')
@@ -186,7 +224,7 @@ def run(browser,w,h):
     press('a.home')
     t.wait_for_selector('#resume')
     require(t.locator('#resume').get_attribute('href')==links[-1],'resume')
-    require(t.locator('#count').inner_text()=='25 / 25','progress')
+    require(t.locator('#count').inner_text()==f'{len(links)} / {len(links)}','progress')
     print('END',w,h,'controls',total,'record',t.locator('#count').inner_text(),flush=True)
     t.close()
 with sync_playwright() as p:

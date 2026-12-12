@@ -1,0 +1,30 @@
+slider('elapsed','経過時間',0,20,.1,4,' 秒');
+slider('width','横 AB',4,10,1,7,' cm');
+slider('height','縦 AD',3,7,1,6,' cm');
+segment('pace','速さ',['1 cm/秒','2 cm/秒']);
+play('▶ Pを進める',()=>{params.elapsed=params.elapsed>=model.end?0:round(params.elapsed+.1);return params.elapsed<model.end},100);
+action('面積が一定の区間へ',()=>params.elapsed=round((params.width+params.height/2)/(1+params.pace)));
+start('<h3>Pは A → B → C → D と進む</h3><p>底辺をADにすると、高さはPからADまでの横の距離。面積は底辺 × 高さ ÷ 2で求められる。</p><p>BC上では高さが変わらない。速さを2倍にすると、グラフの横幅は半分になる。</p>',({elapsed,width:w,height:h,pace})=>{
+  const v=pace+1,end=(2*w+h)/v,t=params.elapsed=Math.min(end,elapsed),d=round(t*v);
+  document.getElementById('elapsed').max=end;
+  const dx=Math.min(d,w,2*w+h-d),dy=clamp(d-w,0,h),area=dx*h/2,cap=w*h/2;
+  const s=23,x=36,y=205+h*s/2,X=x+dx*s,Y=y-dy*s,right=x+w*s,top=y-h*s;
+  const gx=t=>342+t*8,gy=a=>313-a*6;
+  model={dx,dy,area,end};
+  let picture=box(x,top,w*s,h*s,'#142d47',0,blue)+polygon([[x,y],[X,Y],[x,top]],mint,'44');
+  picture+=line(x,top,x,y,mint,5)+line(x,Y,X,Y,gold,3,dash);
+  for(const [u,l,name] of [[x,y+21,'A'],[right,y+21,'B'],[right,top-21,'C'],[x,top-21,'D']])picture+=txt(u,l,name,white,17);
+  picture+=txt(151,35,'△APD  '+round(area,2)+' cm²',mint,23)+txt(151,357,'高さ '+round(dx)+' cm',gold,20);
+  picture+=grip(X,Y,'P',(u,l)=>{
+    const dist=[Math.abs(l-y),Math.abs(u-right),Math.abs(l-top)];
+    const side=dist.indexOf(Math.min(...dist));
+    params.elapsed=round([clamp((u-x)/s,0,w),w+clamp((y-l)/s,0,h),2*w+h-clamp((u-x)/s,0,w)][side]/v);
+  });
+  picture+=txt(437,35,'面積（cm²）',dim)+arrow(342,313,342,65,dim,2)+arrow(342,313,576,313,dim,2);
+  for(let i=0;i<=35;i+=5)picture+=line(342,gy(i),558,gy(i),grey,1)+txt(331,gy(i),i,dim,14,'end');
+  for(let i=5;i<=25;i+=5)picture+=txt(gx(i),331,i,dim,15);
+  const curve=`M342 313L${gx(w/v)} ${gy(cap)}H${gx((w+h)/v)}L${gx(end)} 313`;
+  picture+=path(curve,mint,4)+line(gx(t),313,gx(t),gy(area),gold,2,dash)+dot(gx(t),gy(area),8,gold);
+  picture+=txt(450,363,t+' 秒後',gold,21)+txt(570,333,'秒',dim,15);
+  return {picture,summary:round(area,2)+' cm²',rows:[['Pの位置',d===0?'A':d===w?'B':d===w+h?'C':t===end?'D':d<w?'AB上':d<w+h?'BC上':'CD上'],['面積が一定',w/v+'〜'+(w+h)/v+' 秒'],['最大面積',cap+' cm²'],['ゴール',end+' 秒後']],note:'黄色の点は同じ時刻を表すよ。図の点を動かして、グラフのどこに対応するか見よう。'};
+});

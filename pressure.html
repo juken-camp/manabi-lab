@@ -109,7 +109,7 @@ function drawSolid(){
     const x=cx-(pn-1)*24/2+i*24;
     arrow(x,spy+dent*0.8+3,x,spy+dent*0.8+3+clamp(P/6000,0.1,1)*24,{color:'#ff8d7a',w:2,head:6,flat:true});
   }
-  txt('面積 S = '+(S*10000)+' cm²',cx,spy+sph+34,{size:11,color:'#9ff0fb'});
+  txt('面積 S = '+(Math.round(S*10000))+' cm²',cx,spy+sph+34,{size:11,color:'#9ff0fb'});
   txt('圧力 P ＝ F ÷ S ＝ '+P.toFixed(0)+' Pa',cx,108,{size:17,w:700,color:'#e8ecf6'});
   txt('同じ力でも、面積が小さいほど圧力は大きい（へこみで確認）',cx,136,{size:10.5,color:'#8893ad'});
 }
@@ -255,7 +255,7 @@ function dataHTML(){
 function updateData(){
   if(mode==='solid'){
     if(!document.getElementById('dF')){document.getElementById('panelbody').innerHTML=dataHTML();return;}
-    setT('dF',F);setT('dS',S*10000);setT('dP',(F/S).toFixed(0));
+    setT('dF',F);setT('dS',Math.round(S*10000));setT('dP',(F/S).toFixed(0));
   }else if(mode==='water'){
     if(!document.getElementById('dD')){document.getElementById('panelbody').innerHTML=dataHTML();return;}
     setT('dD',depth);setT('dWP',(RHOW*G*depth/100).toFixed(0));

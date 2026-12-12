@@ -7,13 +7,14 @@ start('<h3>消えるのはどのイオン？</h3><p>H⁺ ＋ OH⁻ → H₂O</p>
   const color=h?gold:oh?blue:mint,type=h?'酸性':oh?'アルカリ性':'中性';
   model={h,oh,n};
   let picture=txt(300,34,type+'　'+(h?'H⁺ が余る':oh?'OH⁻ が余る':'過不足なし'),color,24);
-  const y=285-(acid+base)*2.7;
+  // Make room for all excess ions, including the most dilute acid with extra base.
+  const y=303-(acid+base)*3;
   picture+=box(52,y,300,330-y,color+'26',8)+line(54,y,350,y,color,3)+path('M42 60L52 77V310Q52 330 72 330H332Q352 330 352 310V77L362 60',dim,4);
   let j=0;
   for(const [symbol,count,c] of [['H⁺',h,gold],['OH⁻',oh,blue],['Na⁺',base/5,pink],['Cl⁻',acid/5,mint]]){
     for(let k=0;k<count;k++,j++){
-      const x=97+(j%4)*70,py=302-Math.floor(j/4)*49;
-      picture+=dot(x,py,22,'#0d192a',c)+txt(x,py,symbol,c,16);
+      const x=87+(j%5)*57,py=309-Math.floor(j/5)*39;
+      picture+=dot(x,py,18,'#0d192a',c)+txt(x,py,symbol,c,15);
     }
   }
   picture+=txt(472,96,'できた水',dim)+txt(472,132,'H₂O × '+n,white,24);

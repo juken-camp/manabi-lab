@@ -16,14 +16,14 @@ start('<h3>平らな区間を見つけよう</h3><p>氷がとけるときも水�
   let picture=txt(300,33,phase+'　'+round(temp)+' ℃',mint,25)+box(24,76,226,238,'#102440',16,grey);
   picture+=times(36,j=>{
     const solid=j>=36-ice, vapor=j>=36-gas;
-    const x=solid?52+j%6*34:vapor?49+j%6*35:67+j%6*28+Math.sin(j*17)*6;
+    const x=solid?52+j%6*34:vapor?49+j%6*35:67+j%6*28+Math.sin(j*17)*3;
     const y=solid?293-Math.floor(j/6)*28-4:vapor?96+Math.floor((35-j)/6)*34:293-Math.floor(j/6)*28+Math.cos(j*53)*2;
     const d=solid?1:vapor?9:3, speed=solid?.9:vapor?.54:1.4-temp*.006;
     return `<g style="--dx:${j%2?d:-d}px;--dy:${d}px;animation:drift ${speed}s -${j*.31}s ease-in-out infinite alternate">`+dot(x,y,8,solid?white:vapor?gold:blue)+dot(x-2,y-3,2.5,'#ffffff99')+'</g>';
   });
   for(const y of [-20,0,100,120])picture+=line(294,Y(y),574,Y(y),grey,1)+txt(286,Y(y),y,dim,14,'end');
   picture+=txt(300,68,'℃',dim,15)+line(294,76,294,330)+line(294,330,574,330);
-  picture+=path('M'+knots.map(([x,y])=>X(x)+' '+Y(y)).join('L'),mint,4)+line(X(q),Y(temp),X(q),330,gold,2,dash)+dot(X(q),Y(temp),7,gold);
+  picture+=path('M'+knots.map(([x,y])=>X(x)+' '+Y(y)).join('L'),mint,4)+line(X(q),Y(temp),X(q),330,gold,2,dash)+grip(X(q),Y(temp),'heat',x=>params.heat=clamp(Math.round((x-294)/.09),0,3093));
   picture+=txt(431,355,'加えた熱量 →',dim)+txt(137,355,'粒子 36 個',dim);
   return {picture,summary:round(temp)+' ℃',rows:[['状態',phase],['温度',round(temp)+' ℃'],['熱量',q+' kJ']],note:phase.includes('＋')?'温度は一定。変化するのは2つの状態の割合だよ。':'グラフの傾きがあるところでは、加熱すると温度が上がる。'};
 });

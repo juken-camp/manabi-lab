@@ -454,7 +454,6 @@ function resize(){
   const st=cv.parentElement.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=st.width*DPR; cv.height=st.height*DPR;
-  cv.style.width=st.width+'px'; cv.style.height=st.height+'px';
   const FIT={x:86,y:50,w:540,h:372};   // 太陽系(地球ラベルまで)＋望遠鏡像が収まる範囲
   const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);

@@ -507,7 +507,6 @@ function resize(){
   const st=cv.parentElement.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=st.width*DPR; cv.height=st.height*DPR;
-  cv.style.width=st.width+'px'; cv.style.height=st.height+'px';
   const FIT={x:-138,y:62,w:770,h:344};   // 太陽(左外)も含めて、左パネルの右にすべて収める
   const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);

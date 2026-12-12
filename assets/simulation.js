@@ -1,3 +1,5 @@
+let dragging=null;
+const handles=new Map();
 // Small SVG laboratory. All labels and fragments come from lesson files.
 const VIEW={z:1,x:0,y:0};
 const cv=document.querySelector('#cv'), controls=document.querySelector('.controls');
@@ -77,4 +79,40 @@ function start(explanation,render){
   });
   document.querySelector('.stage').insertAdjacentHTML('beforeend','<span class="summary"></span>');
   refresh();
+}
+
+// The same value can be changed by a slider, keyboard or a point on the diagram.
+
+
+function grip(x,y,key,onMove,color=gold,onRelease){
+  handles.set(key,{onMove,onRelease});
+  return `<g data-grip="${key}" style="cursor:grab">${dot(x,y,30,'transparent')}${dot(x,y,16,color+'32',color)}${dot(x,y,8,color)}</g>`;
+}
+cv.addEventListener('pointerdown',e=>{
+  const key=e.target.closest('[data-grip]')?.dataset.grip;
+  if(!key||dragging)return;
+  stop();
+  dragging={id:e.pointerId,...handles.get(key)};
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(dragging?.id!==e.pointerId)return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(cv.getScreenCTM().inverse());
+  dragging.onMove(p.x,p.y);refresh();
+});
+function release(e){
+  if(!dragging||e.isTrusted&&dragging.id!==e.pointerId)return;
+  const finish=dragging.onRelease;
+  dragging=null;
+  if(finish){finish();refresh()}
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,release);
+function stat(x,y,w,label,value,color=mint){
+  return box(x,y,w,76,'#10243d',14,grey)+txt(x+w/2,y+22,label,dim,17)+txt(x+w/2,y+51,value,color,23);
+}
+function polygon(points,c,opacity='22'){
+  return path('M'+points.map(p=>p.join(' ')).join('L')+'Z',c,3,c+opacity);
+}
+function orb(x,y,r,c){
+  return dot(x,y,r,c)+dot(x-r*.29,y-r*.34,r*.32,'#ffffff50');
 }

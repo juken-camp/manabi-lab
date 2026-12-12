@@ -133,3 +133,18 @@ svg .beam{filter:drop-shadow(0 0 5px currentColor)}
  #help:before{content:"?";font-size:15px}
  .tools:has(.reading){padding-inline:5px}
 }
+#settings{display:none}
+@media(min-width:950px){
+  .wide #settings{display:block}
+  .wide.adjust main{grid-template-columns:clamp(264px,21vw,370px) minmax(0,1fr);grid-template-rows:100%}
+  .wide.adjust .controls{display:flex;grid-area:1/1;overflow:auto}
+  .wide.adjust .visual{grid-area:1/2}
+  .wide.adjust .ctl-head{display:none}
+}
+@media(max-width:595px){
+  header h1{text-wrap:balance}
+  header button,.home{flex-shrink:0}
+  .summary{font-size:13px}
+}
+svg [data-grip]:active{cursor:grabbing}
+.sl input:focus-visible{outline-offset:1px}

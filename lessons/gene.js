@@ -2,7 +2,9 @@ const genes=['AA','Aa','aa'];
 segment('first','親① の遺伝子',['AA','Aa','aa'],1);
 segment('second','親② の遺伝子',['AA','Aa','aa'],1);
 let sample=null;
+params.clearSample=true;
 action('子を100個、予想と比べる',()=>{
+  params.clearSample=false;
   sample={key:params.first*3+params.second,round:0};
   for(let i=0;i<100;i++)sample.round+=Number(Math.random()<model.prob);
 });
@@ -21,7 +23,7 @@ start('<h3>1つずつ受け継ぐ</h3><p>エンドウの種子の形に注目。
     }
   }
   model={prob:count/4};
-  if(sample?.key!==first*3+second)sample=null;
+  if(sample?.key!==first*3+second||params.clearSample)sample=null;
   picture+=txt(300,362,sample?'今回の100個　丸 '+sample.round+' 個 ・ しわ '+(100-sample.round)+' 個':'確率　丸 '+count*25+' % ・ しわ '+(4-count)*25+' %',mint,22);
   return {picture,summary:'丸 '+count*25+' %',rows:[['親の組み合わせ',genes[first]+' × '+genes[second]],['丸の確率',count*25+' %'],['しわの確率',(4-count)*25+' %']],note:'100個の結果は毎回変わることがある。くり返し試して確率と比べよう。'};
 });

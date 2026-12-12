@@ -105,10 +105,18 @@ function handle(p,col,active){
 function fLabel(f,name,col,off){
   const p=v2p(f),L=mag(f);
   const ux=L>0.01?f.x/L:1, uy=L>0.01?f.y/L:0;
-  txt(`${name} ${L.toFixed(2)}N`,p.x+ux*40+(off?off.x:0),p.y-uy*40+(off?off.y:0),{size:11.5,w:700,color:col,mono:true});
+  txt(`${name} ${L.toFixed(2)}N`,p.x+ux*40+(off?off.x:0),p.y-uy*40+(off?off.y:0),{size:14,w:700,color:col,mono:true});
 }
 function drawComp(){
   drawGrid();
+  const m1=mag(F1),m2=mag(F2);
+  if(m1*m2>0&&Math.abs(F1.x*F2.y-F1.y*F2.x)<1e-6&&F1.y===0&&F2.y===0){
+    const same=F1.x*F2.x>0;
+    const label=same?'同じ向きなら足す':'反対向きなら差をとる';
+    const result=same?m1+m2:Math.abs(m1-m2);
+    txt(label,OX,90,{size:17,w:700,color:'#e8ecf6'});
+    txt(Math.max(m1,m2).toFixed(1)+(same?' ＋ ':' − ')+Math.min(m1,m2).toFixed(1)+' ＝ '+result.toFixed(1)+' N',OX,122,{size:20,w:700,color:'#ffce7a'});
+  }
   const R={x:F1.x+F2.x, y:F1.y+F2.y};
   const p1=v2p(F1),p2=v2p(F2),pr=v2p(R);
   if(showPara){
@@ -130,7 +138,7 @@ function drawComp(){
   ctx.fillStyle=og;ctx.beginPath();ctx.arc(OX,OY,4.6,0,TAU);ctx.fill();
   fLabel(F1,'F₁','#9ff0fb',{x:0,y:-13});
   fLabel(F2,'F₂','#d6b2ff',{x:0,y:13});
-  if(mag(R)>0.05)fLabel(R,'合力','#ffce7a',{x:0,y:-14});
+  if(mag(R)>0.05)fLabel(R,'合力','#ffce7a',{x:0,y:-27});
   else txt('合力 0（つり合い）',OX,OY-26,{size:12,w:700,color:'#5fe09a'});
 }
 
@@ -280,9 +288,9 @@ const QBANK=[
  {q:'同じ点にはたらく3Nと4Nの力が同じ向きのとき、合力は？',o:['1N','5N','7N'],a:2,e:'同じ向きなら足し算。3＋4＝7Nです。'},
  {q:'同じ点にはたらく3Nと4Nの力が反対向きのとき、合力は？',o:['1N','5N','7N'],a:0,e:'反対向きなら引き算。4−3＝1N（大きい方の向き）です。'},
  {q:'3Nと4Nの力が直角のとき、合力の大きさは？',o:['5N','7N','3.5N'],a:0,e:'平行四辺形（長方形）の対角線。√(3²＋4²)＝5Nです。'},
- {q:'2つの力の間の角度を大きくしていくと、合力は？',o:['大きくなる','小さくなる','変わらない'],a:1,e:'平行四辺形がつぶれていき、対角線（合力）は小さくなります。'},
+ {q:'大きさが一定の2力の間の角を0°から180°に近づけると、合力の大きさは？',o:['大きくなる','小さくなる','変わらない'],a:1,e:'平行四辺形がつぶれていき、対角線（合力）は小さくなります。'},
  {q:'静止した物体に、同一直線上で大きさが等しく反対向きの2力だけがはたらくと？',o:['動き出す','つり合って静止し続ける','回転する'],a:1,e:'合力が0なので、静止している物体は静止し続けます（2力のつり合い）。'},
- {q:'斜面の角度を大きくすると、坂にそう分力は？',o:['大きくなる','小さくなる','変わらない'],a:0,e:'角度が大きいほど坂にそう分力が大きくなり、すべりやすくなります。'},
+ {q:'同じ物体で斜面を急にすると、坂にそう重力の分力は？',o:['大きくなる','小さくなる','変わらない'],a:0,e:'角度が大きいほど坂にそう分力が大きくなり、すべりやすくなります。'},
  {q:'斜面上の物体の重力の「坂に垂直な分力」とつり合う力は？',o:['摩擦力','垂直抗力','浮力'],a:1,e:'斜面が物体を垂直に押し返す垂直抗力とつり合います。'},
  {q:'力の合成・分解の作図に使う図形は？',o:['平行四辺形','円','二等辺三角形'],a:0,e:'2力を2辺とする平行四辺形をかき、対角線が合力です。分解はその逆の手順。'},
 ];
@@ -292,8 +300,8 @@ function setPreset(p,uiOnly){
   if(!uiOnly){
     if(p==='free'){F1={x:3,y:1.5};F2={x:1,y:-2.5};}
     else if(p==='right'){F1={x:3,y:0};F2={x:0,y:4};}
-    else if(p==='same'){F1={x:1,y:0.5};F2={x:3,y:1.5};}
-    else if(p==='opp'){F1={x:3,y:1.5};F2={x:-2,y:-1};}
+    else if(p==='same'){F1={x:3,y:0};F2={x:4,y:0};}
+    else if(p==='opp'){F1={x:3,y:0};F2={x:-4,y:0};}
   }
   document.querySelectorAll('#presetSeg button').forEach(x=>x.classList.toggle('on',x.dataset.m===p));
 }

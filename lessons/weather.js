@@ -19,6 +19,6 @@ start('<h3>空気1 m³の中を見よう</h3><p>湿度（%）＝水蒸気量 ÷ 
   for(let m=0;m<=50;m+=10)picture+=txt(219,Y(m),m,dim,15)+line(238,Y(m),558,Y(m),grey,1);
   picture+=path('M'+table.map((v,i)=>X(i*5)+' '+Y(v)).join('L'),blue,4);
   picture+=line(238,Y(water),558,Y(water),gold,2,dash)+line(X(temp),Y(sat),X(temp),320,mint,2,dash);
-  picture+=dot(X(temp),Y(sat),7,blue)+dot(X(temp),Y(vap),5,gold)+txt(383,75,'飽和水蒸気量（g/m³）',blue,16)+txt(394,375,'気温（℃）',dim,16);
+  picture+=dot(X(temp),Y(sat),7,blue)+grip(X(temp),Y(vap),'temperature',x=>params.temp=clamp(Math.round((x-238)/8),0,40))+txt(383,75,'飽和水蒸気量（g/m³）',blue,16)+txt(394,375,'気温（℃）',dim,16);
   return {picture,summary:'湿度 '+round(humidity)+'%',rows:[['気温',temp+' ℃'],['飽和水蒸気量',round(sat,2)+' g/m³'],['水蒸気',round(vap,2)+' g'],['水滴',round(liquid,2)+' g'],['湿度',round(humidity)+' %'],['結露が始まる温度',round(dew)+' ℃']],note:'黄色の線は水の総量。青い線を上回る分が水滴になる。'};
 });

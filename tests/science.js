@@ -98,12 +98,102 @@
       slider('area',5);close(model.value,Math.sqrt(5));click('#kind button');close(model.value,-.75);break;
     case 'graph':
       close(model.y,-3);close(model.roots[0],4);click('#power button:last-child');
-      close(model.roots[0],-2);close(model.roots[1],2);slider('a',0);close(model.roots.length,0);break;
+      if(document.getElementById('b').offsetWidth)throw Error('quadratic intercept');
+      slider('x',2);
+      for(const a of [-3,-2,-.5,0,.25,.5,1,2,3]){
+        slider('a',a);close(model.limit,12);close(model.intercept,0);close(model.y,4*a);
+        const marker=document.querySelector('g[data-grip=point] circle');
+        close(+marker.getAttribute('cy'),191-4*a*10.5);
+        slider('x',-2);close(model.y,4*a);slider('x',0);close(model.y,0);slider('x',2);
+      }
+      slider('x',5);close(model.y,75);close(model.limit,12);
+      click('#scale button:last-child');close(model.limit,80);close(model.y,75);
+      click('#power button');close(model.intercept,-4);break;
     case 'balance':
       for(let i=0;i<4;i++){
         actions[0].click();actions[1].click();actions[2].click();close(model.left,1);close(model.right,model.x);actions[3].click();
       }
       break;
+    case 'induction': {
+      close(model.emf,0);
+      const move=(a,b,pole,turns)=>{
+        previous=a;stamp=performance.now()-135;
+        Object.assign(params,{pole,turns,position:b});refresh();return model.emf;
+      };
+      const v=move(75,80,0,0);
+      if(v<=0)throw Error('approach');
+      close(move(80,75,0,0),-v);
+      close(move(75,80,1,0),-v);
+      close(move(75,80,0,2),3*v);
+      close(move(80,80,0,2),0);
+      break;
+    }
+    case 'equation':
+      for(const [reaction,[first,second,product]] of [[2,1,2],[1,3,2],[2,1,2]].entries()){
+        Object.assign(params,{reaction,first,second,product});refresh();
+        close(+model.minimal,1);close(+model.balanced,1);
+        params.second++;refresh();close(+model.balanced,0);
+      }
+      Object.assign(params,{reaction:0,first:4,second:2,product:4});refresh();
+      close(+model.minimal,0);close(+model.balanced,1);break;
+    case 'mass':
+      for(const metal of [0,1])for(const amount of [0,1.25,3,8,12])for(const oxygen of [.5,2,8]){
+        Object.assign(params,{metal,amount,oxygen});refresh();
+        const {used,ox,left,extra,product}=model;
+        close(used,(metal?1.5:4)*ox);close(left*extra,0);
+        close(product+left+extra,amount+oxygen);
+        close(used+left,amount);close(ox+extra,oxygen);
+      }break;
+    case 'electrolysis':
+      for(const polarity of [0,1])for(let units=2;units<=6;units++)for(let step=0;step<=units;step++){
+        Object.assign(params,{polarity,units,step});refresh();
+        close(model.cu+model.deposit,units);close(model.cl+model.gas*2,2*units);
+        close(2*model.cu-model.cl,0);close(model.electrons,2*step);
+      }break;
+    case 'mitosis':
+      for(const pairs of [0,1,2])for(let phase=0;phase<5;phase++){
+        Object.assign(params,{pairs,phase,cycles:3});refresh();
+        close(model.n,2+2*pairs);close(model.dna,(phase?2:1)*model.n);
+        close(model.perSide,phase>=3?model.n:0);close(model.cells,16);
+      }break;
+    case 'front':
+      for(const kind of [0,1]){
+        Object.assign(params,{kind,time:-9,speed:30,difference:8});refresh();
+        close(model.temp,kind?16:24);close(model.duration,kind?6:1.2);
+        slider('time',-.3);close(+model.rain,1);
+        slider('time',1);close(+model.rain,0);slider('time',9);close(model.temp,kind?24:16);
+        slider('speed',50);close(model.duration,kind?3.6:.72);
+      }break;
+    case 'eclipse':
+      for(const [type,disc,offset,phase] of [[0,0,0,'金環日食'],[0,1,0,'皆既日食'],[0,0,10,'部分日食'],[0,0,31,'日食なし'],[1,1,26.5,'皆既月食'],[1,1,27,'部分月食'],[1,1,57.5,'半影月食'],[1,1,89.5,'月食なし']]){
+        Object.assign(params,{type,disc,offset,travel:0});refresh();
+        if(model.phase!==phase)throw Error(model.phase+' != '+phase);
+      }break;
+    case 'circle':
+      for(const arc of [40,60,102,120,180])for(const point of [-65,-30,0,45,65]){
+        Object.assign(params,{arc,point});refresh();close(model.inscribed,arc/2);
+      }break;
+    case 'similar':
+      for(const ratio of [2,5,7.5,9])for(const height of [4,8]){
+        Object.assign(params,{ratio,height});refresh();
+        close(model.area,5*height);close(model.small,ratio*height*ratio/20);
+      }break;
+    case 'pythagoras':
+      for(let a=2;a<=9;a++)for(let b=2;b<=9;b++){
+        Object.assign(params,{a,b});refresh();close(model.c,Math.hypot(a,b));
+      }break;
+    case 'moving':
+      for(const pace of [0,1])for(const [d,A] of [[0,0],[3,9],[7,21],[12,21],[13,21],[18,6],[20,0]]){
+        Object.assign(params,{pace,elapsed:d/(pace+1)});refresh();
+        close(model.area,A);close(model.end,20/(pace+1));
+      }break;
+    case 'chance':
+      for(const red of [0,3,10]){
+        slider('red',red);close(model.n,0);
+        draw(1000);refresh();close(model.p,red/10);close(model.n,1000);close(model.f,model.hits/1000);
+        if(red!==3)close(model.f,model.p);
+        draw(9500);refresh();close(model.n,10000);
+      }break;
     default:throw Error('missing test '+id);
   }
 }

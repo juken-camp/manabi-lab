@@ -12,6 +12,7 @@
     return saved;
   }};
   header.insertAdjacentHTML('beforeend','<button id="wide" aria-pressed="false">大画面</button><button id="check" class="primary">確認問題</button>');
+  if(LabStore.read(id)==='review')$('#check').textContent='再挑戦';
   if(LabStore.read(id)==='done')$('#check').textContent='✓ 確認済み';
   main.prepend(controls);
   const visual=$('#cv');
@@ -58,7 +59,17 @@
     $('#facts').append($('#chip'));
   }
   const wide=$('#wide');
+  wide.insertAdjacentHTML('afterend','<button id="settings" aria-expanded="false">条件を変える</button>');
+  const settings=$('#settings');
+  function expose(on){
+    document.body.classList.toggle('adjust',on);
+    settings.setAttribute('aria-expanded',on);
+    settings.textContent=on?'条件を隠す':'条件を変える';
+    if(on)controls.classList.remove('min');
+  }
+  settings.onclick=()=>expose(!document.body.classList.contains('adjust'));
   function setWide(on){
+    expose(false);
     document.body.classList.toggle('wide',on);
     wide.textContent=on?'戻す':'大画面';
     wide.setAttribute('aria-pressed',on);

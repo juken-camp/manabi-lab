@@ -414,7 +414,6 @@ function resize(){
   const st=cv.parentElement.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=st.width*DPR; cv.height=st.height*DPR;
-  cv.style.width=st.width+'px'; cv.style.height=st.height+'px';
   const FIT={x:6,y:75,w:630,h:316};   // 中身のある範囲だけにフィット
   const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
