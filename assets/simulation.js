@@ -85,6 +85,11 @@ function grip(x,y,key,onMove,color=gold,onRelease){
   handles.set(key,{onMove,onRelease});
   return `<g data-grip="${key}" style="cursor:grab">${dot(x,y,30,'transparent')}${dot(x,y,16,color+'32',color)}${dot(x,y,8,color)}</g>`;
 }
+// Some mobile engines start a page gesture even with touch-action:none on
+// an SVG child. Reserve a single finger only when it started on a handle.
+cv.addEventListener('touchstart',e=>{
+  if(e.touches.length===1&&e.cancelable&&e.target.closest('[data-grip]'))e.preventDefault();
+},{passive:false});
 cv.addEventListener('pointerdown',e=>{
   const key=e.target.closest('[data-grip]')?.dataset.grip;
   if(!key||dragging||!e.isPrimary||e.button!==0)return;

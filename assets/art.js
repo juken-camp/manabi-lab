@@ -122,28 +122,34 @@ function illustration(id,c){
     pressure:()=>line('M53 73H227V123H53Z',b,1,'#194b79')+line('M53 73H227',b,3)+
       line('M104 47H176V99H104Z',a,3,'#986538')+line('M104 73H176V99H104Z',b,1,b+'55')+
       dot(140,73,4,w)+arrow(140,73,140,24,m,4)+arrow(140,73,140,122,r,4),
+    // Equinox seen along the Earth's axis at 36° N. The horizon is an
+    // ellipse and the Sun follows the upper semicircle, east to west.
     sunpath:()=>{
-      // Same orthographic projection as the dome, at 36° N, looking from the south.
-      const rad=Math.PI/180,lat=36*rad,tilt=12*rad,R=89;
-      const arc=dec=>{
-        const half=Math.acos(-Math.tan(lat)*Math.tan(dec));
-        return Array.from({length:61},(_,i)=>{
-          const H=half*(i/30-1);
-          const v=Math.sin(dec)*Math.sin(lat+tilt)+Math.cos(dec)*Math.cos(H)*Math.cos(lat+tilt);
-          return [140-R*Math.cos(dec)*Math.sin(H),105-R*v];
-        });
-      };
-      const summer=arc(23.4*rad),winter=arc(-23.4*rad);
-      const curve=points=>'M'+points.map(p=>p.map(n=>n.toFixed(2)).join(' ')).join('L');
-      const [x,y]=summer[20];
-      return ring(140,105,R,R*Math.sin(tilt),b)+line('M51 105A89 89 0 0 1 229 105',w+'88',2,'none',dash)+
-        line(curve(summer),a,3.5)+line(curve(winter),b,2.8)+glow(x,y,29)+dot(x,y,12,a);
+      const R=72,y=87,h=R*Math.sin(36*Math.PI/180);
+      const x=140-R/2,v=y-R*Math.cos(Math.PI/6);
+      return line('M68 87A72 72 0 0 1 212 87',a,3.6)+
+        line(`M68 87A72 ${h} 0 0 1 212 87`,b+'99',2,'none',dash)+
+        line(`M68 87A72 ${h} 0 0 0 212 87`,b,2.8)+
+        line('M68 87H212',b+'88',2,'none',dash)+line(`M140 87L${x} ${v}`,a+'aa',2,'none',dash)+
+        dot(140,y,4,w)+glow(x,v,24)+dot(x,v,12,a);
     },
     energy:()=>line('M55 26V36A85 85 0 0 0 225 36V26',c,4)+
       line('M70 36A70 70 0 0 0 210 36',w+'55',2,'none',dash)+
-      ball(70,36,13,a)+ball(140,106,13,b)+arrow(165,103,197,80,m),
-    strata:()=>rep(5,i=>line(`M58 ${49+i*18}l104 -23`,[a,'#bd825f',w,'#bf8668','#f7af6a'][i],16))+
-      rep(5,i=>line(`M190 ${38+i*18}h30`,[a,'#bd825f',w,'#bf8668','#f7af6a'][i],16)),
+      ball(70,36,13,a)+ball(140,106,13,b)+arrow(163,88,198,63,m),
+    // Two borehole logs, same elevation scale. The mint bed is a key layer.
+    strata:()=>{
+      const log=(x,top,ash)=>{
+        const bounds=[top,ash-15,ash,ash+9,ash+24,126];
+        return rep(5,i=>{
+          const y=bounds[i],height=bounds[i+1]-y;
+          const fill=i===2?m:i%2?'#6f829d':'#b78356';
+          const pattern=i===2?'':i%2?rep(2,j=>line(`M${x+3} ${y+5+j*5}h40`,'#344561',1.6)):
+            rep(Math.floor(height/7),j=>rep(4,k=>dot(x+6+k*10+j%2*4,y+4+j*7,1.4,'#ffe5b3')));
+          return line(`M${x} ${y}h46v${height}h-46Z`,fill,1,fill)+pattern;
+        })+line(`M${x} ${top}h46V126h-46Z`,w,2);
+      };
+      return log(56,32,66)+log(178,19,81)+line('M102 66L178 81',m,3,'none',dash);
+    },
     light:()=>{
       const t=Math.atan2(72,48),dx=46*Math.tan(Math.asin(Math.sin(t)/1.33));
       return line('M45 74H235V120H45Z',b+'44',1,b+'22')+line('M45 74H235',b,3)+
@@ -207,7 +213,7 @@ function illustration(id,c){
       line('M86 49L55 92H117ZM194 49L163 92H225Z',w,2)+dot(140,49,7,a)+
       line('M55 92Q86 126 117 92ZM163 92Q194 126 225 92Z',b,2,b+'55'),
     number:()=>line('M43 104H237',w,2.5)+rep(9,i=>line('M'+(52+22*i)+' 97v14',c,3))+
-      line('M96 38H162V104H96Z',b,3,b+'33')+dot(162,104,7,a)
+      line('M140 38H206V104H140Z',b,3,b+'33')+line('M140 104H206',m,4)+dot(74,104,5,r)+dot(206,104,7,a)
   };
   const defs=`<radialGradient id="shine-${id}" cx=".3" cy=".22" r=".82"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#05152a" stop-opacity=".45"/></radialGradient>
     <radialGradient id="glow-${id}"><stop stop-color="#ffd566" stop-opacity=".8"/><stop offset="1" stop-color="#f7931c" stop-opacity="0"/></radialGradient>`;

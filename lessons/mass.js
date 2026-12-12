@@ -10,9 +10,11 @@ start('<h3>反応できる相手を探そう</h3><p>銅と酸素は約4対1、�
   let picture=txt(157,32,name+' : 酸素 ＝ '+(metal?'3 : 2':'4 : 1'),white,21)+txt(450,32,'酸化物（g）',mint,20);
   for(const [y,caption,total,part,col] of [[82,'金属',a,used,gold],[174,'酸素',o,ox,blue]]){
     picture+=txt(29,y,caption,col,19,'start')+txt(274,y,round(part,2)+' / '+total+' g',white,18,'end');
-    picture+=box(29,y+19,246,30,grey,6)+box(29,y+19,total*20.5,30,col+'44',4)+box(29,y+19,part*20.5,30,col,4);
+    // Show just the mass present. Both rows use the same length per gram.
+    picture+=line(29,y+50,275,y+50,grey,1);
+    if(total>0)picture+=box(29,y+19,total*20.5,30,col+'44',3)+box(29,y+19,part*20.5,30,col,3);
   }
-  picture+=txt(153,256,'濃い部分だけ反応',dim,17)+stat(29,281,245,'できた酸化物',round(product,2)+' g');
+  picture+=txt(153,256,'反応した量 / 初めの量',dim,17)+stat(29,281,245,'できた酸化物',round(product,2)+' g');
   for(let j=0;j<=20;j+=5)picture+=line(338,Y(j),560,Y(j),grey,1)+txt(326,Y(j),j,dim,15,'end');
   for(let j=0;j<=12;j+=3)picture+=txt(X(j),345,j,dim,15);
   const limit=Math.min(12,ratio*o);

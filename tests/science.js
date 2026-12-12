@@ -33,6 +33,26 @@
         lat=phi;sea=season;tm=12;updateData();close(value('dNoon'),alt);close(altNow(),alt);
       }
       lat=36;axial=true;
+      for(const projection of [true,false]){
+        axial=projection;
+        for(const phi of [0,26,36,60,70,90]){
+          lat=phi;
+          const {project,x,y,R,angle}=camera();
+          for(const dec of [0,23.4,-23.4]){
+            const half=dayHalf(phi,dec);
+            if(half===0||half===12||phi===90)continue;
+            for(const h of [12-half,12+half]){
+              const v=sunVec(phi,dec,h);
+              close(v.U,0);close(v.E**2+v.N**2,1);
+              const [u,w]=project(v);
+              if(angle)close(((u-x)/R)**2+((w-y)/(R*Math.sin(angle)))**2,1);
+              else close(w,y);
+            }
+          }
+        }
+      }
+      lat=36;axial=true;
+      if(!(dayHalf(lat,23.4)>6&&dayHalf(lat,-23.4)<6))throw Error('seasons');
       for(const dec of [0,23.4,-23.4]){
         const {project,x,y,R}=camera();
         const half=dayHalf(lat,dec);
@@ -149,9 +169,41 @@
       if(model.out!==null)throw Error('total reflection');slider('angle',0);close(model.out,0);break;
     case 'strata':
       slider('site',100);slider('slope',-10);close(model.ash,12);close(model.depth,33);
-      slider('slope',10);close(model.ash,32);close(model.depth,13);break;
+      slider('slope',10);close(model.ash,32);close(model.depth,13);
+      for(const site of [10,30,60,100])for(const slope of [-10,-5,0,5,10])for(const level of [0,1,2]){
+        Object.assign(params,{level,site,slope});refresh();
+        close(model.ash+model.depth,40+site/20);
+        close(model.yB-model.yA,5.2*(level===1?model.depth-18:22-model.ash));
+        if(level===1&&cv.querySelector('path[stroke-dasharray]'))throw Error('false slope in depth view');
+        if(level===2)close(model.xB-model.xA,site*4.32);
+      }break;
     case 'number':
-      slider('area',5);close(model.value,Math.sqrt(5));click('#kind button');close(model.value,-.75);break;
+      for(let area=0;area<=16;area++){
+        slider('area',area);
+        close(model.value,Math.sqrt(area));close((model.x-model.origin)/model.unit,Math.sqrt(area));
+      }
+      click('#kind button');close(model.value,.75);
+      for(const rangeMode of [0,1,2]){
+        click('#rangeMode button:nth-child('+(rangeMode+1)+')');
+        for(let d=1;d<=8;d++){
+          slider('denominator',d);
+          const input=document.getElementById('numerator');
+          close(+input.max,[1,2,8][rangeMode]*d);
+          for(const n of rangeMode?[+input.min,-1,0,1,+input.max]:Array.from({length:d+1},(_,j)=>j)){
+            slider('numerator',n);
+            close(model.value,n/d);
+            const pos=+cv.querySelector('[data-grip="value"] circle').getAttribute('cx');
+            close(pos,model.origin+model.unit*n/d);
+            if(n===+input.max)close(pos,540);
+            if(n===+input.min)close(pos,60);
+            const portion=cv.querySelector('#portion rect');
+            if(n){
+              close(+portion.getAttribute('width'),Math.abs(n/d)*model.unit);
+              close(+portion.getAttribute('x'),Math.min(pos,model.origin));
+            }else if(portion)throw Error('zero bar');
+          }
+        }
+      }break;
     case 'graph':
       close(model.y,-3);close(model.roots[0],4);click('#power button:last-child');
       if(document.getElementById('b').offsetWidth)throw Error('quadratic intercept');

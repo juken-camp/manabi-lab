@@ -2,7 +2,7 @@
   const $=s=>document.querySelector(s);
   const id=location.pathname.split('/').pop().replace(/\.html$/,'');
   const lesson=Lessons.find(l=>l.id===id);
-  const {title,field,task,question,choices,answer,why}=lesson;
+  const {title,field,task}=lesson;
   const next=Lessons.find((l,i)=>i>Lessons.indexOf(lesson)&&l.field===field)||Lessons.find(l=>l.field===field);
   const stage=$('.stage'), controls=$('.controls'), main=$('main'), header=$('header');
   const back=header.querySelector('.home');
@@ -23,7 +23,7 @@
   const pane=document.createElement('section');
   pane.className='visual';
   main.insertBefore(pane,stage);
-  pane.innerHTML='<div class="task"><b>やってみよう</b>'+task+'</div>';
+  pane.innerHTML='<div class="task"><b>やってみよう</b>'+(window.lessonTask||task)+'</div>';
   pane.append(stage);
   const tools=document.createElement('div');
   tools.className='tools';
@@ -103,6 +103,7 @@
     dialog.showModal();
   }
   function check(){
+    const {question,choices,answer,why}=window.lessonCheck||lesson;
     openDialog('確認問題','<p>'+question+'</p>'+choices.map((c,i)=>'<button class="choice" data-i="'+i+'">'+c+'</button>').join('')+'<div role="status" id="feedback"></div>');
     dialog.querySelectorAll('.choice').forEach(btn=>btn.onclick=()=>{
       const ok=Number(btn.dataset.i)===answer;

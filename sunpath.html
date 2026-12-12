@@ -30,7 +30,7 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint"><b>季節</b>と<b>緯度</b>で太陽の通り道が変わる<br>正午の高度は緯度と季節で決まる</div>
+    <div class="hint">太陽を指で動かすと時刻が変わるよ。<br>「地軸の方向から」は北極星の側から見た図。「南側から比較」では左右の方位が入れ替わる。</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
     <div class="controls">
@@ -39,17 +39,17 @@
         <button data-m="mech">しくみ</button>
       </div>
       <div class="seg" id="seaSeg">
-        <button data-m="0">春分</button>
-        <button data-m="1" class="on">夏至</button>
+        <button data-m="0" class="on">春分</button>
+        <button data-m="1">夏至</button>
         <button data-m="2">秋分</button>
         <button data-m="3">冬至</button>
       </div>
       <div class="seg cdm" id="projection">
-        <button data-m="dome" class="on">斜めから</button>
-        <button data-m="axis">地軸の方向から</button>
+        <button data-m="axis" class="on">地軸の方向から</button>
+        <button data-m="dome">南側から比較</button>
       </div>
       <div class="sl"><label>緯度</label><input type="range" id="lat" min="0" max="90" step="1" value="36"><b id="latv">北緯36°</b></div>
-      <div class="sl cdm"><label>時刻</label><input type="range" id="tm" min="0" max="24" step="0.25" value="12"><b id="tmv">12:00</b></div>
+      <div class="sl cdm"><label>時刻</label><input type="range" id="tm" min="0" max="24" step="0.25" value="10"><b id="tmv">10:00</b></div>
       <div class="toggle cdm" id="tgRun"><span>時間を動かす ▶</span><span class="sw"></span></div>
     </div>
   </div>
@@ -66,6 +66,7 @@
 </main>
 
 <script src="assets/engine.js"></script>
+<script src="assets/drag.js"></script>
 <script>
 /* ================== ここから単元固有 ================== */
 /* ===== 太陽の動き ===== */
@@ -76,7 +77,7 @@ const SEAS=[
  {n:'秋分',dec:0,    c:'#9ff0fb'},
  {n:'冬至',dec:-23.4,c:'#b58cff'},
 ];
-let mode='dome', sea=1, lat=36, tm=12, run=false, T=0;
+let mode='dome', sea=0, lat=36, tm=10, run=false, T=0;
 
 /* --- 天文計算 --- */
 function sunVec(phiD,decD,hour){           // → {E,N,U}（単位ベクトル）
@@ -103,7 +104,26 @@ const dirName=a=>DIR16[Math.round(a/22.5)%16];
 function getFIT(){return {x:16,y:6,w:630,h:438};}
 
 /* --- 透明半球（正射影） --- */
-let axial=false;
+let axial=true;
+function pauseSun(){
+  run=false;
+  document.getElementById('tgRun').classList.remove('on');
+}
+const placeSun=dragHandle(cv,e=>{
+  const {project}=camera(),p=ptrV(e);
+  let best=Infinity;
+  // Choose a point on the visible track, even when it curves past due east/west.
+  for(let i=0;i<=96;i++){
+    const v=sunVec(lat,SEAS[sea].dec,i/4);
+    if(v.U < -1e-8)continue;
+    const [x,y]=project(v);
+    const dist=Math.hypot(x-p.x,y-p.y);
+    if(dist<best){best=dist;tm=i/4}
+  }
+  const slider=document.getElementById('tm');
+  slider.value=tm;trackP(slider);
+  document.getElementById('tmv').textContent=fmtTm(tm);
+},pauseSun);
 // Looking from the south, or along the celestial pole. In the second view
 // the daily circle lies parallel to the screen and the equinox traces a semicircle.
 function camera(){
@@ -126,7 +146,9 @@ function drawDome(){
   sky.addColorStop(0,'#193956');sky.addColorStop(1,'#0d1a2a');
   ctx.fillStyle=sky;ctx.fill();ctx.strokeStyle='#6b8dad';ctx.lineWidth=2;ctx.stroke();
   ctx.beginPath();ctx.ellipse(x,y,R,base,0,0,TAU);
-  ctx.fillStyle='#183736';ctx.fill();ctx.strokeStyle='#79a799';ctx.stroke();
+  ctx.fillStyle='#18373677';ctx.fill();
+  ctx.strokeStyle='#79a799';ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x,y,R,base,0,0,Math.PI);ctx.strokeStyle='#9ecfc5';ctx.lineWidth=2.5;ctx.stroke();
   ctx.setLineDash([5,5]);ctx.strokeStyle='#7eafac7a';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.moveTo(x-R,y);ctx.lineTo(x+R,y);ctx.moveTo(x,y-base);ctx.lineTo(x,y+base);ctx.stroke();ctx.setLineDash([]);
   const point=(season,h)=>project(sunVec(lat,SEAS[season].dec,h));
@@ -137,7 +159,7 @@ function drawDome(){
     if(!dh)continue;
     ctx.beginPath();
     for(let j=0;j<=180;j++)ctx.lineTo(...point(s,12-dh+2*dh*j/180));
-    ctx.strokeStyle=SEAS[s].c;ctx.globalAlpha=active?1:.56;
+    ctx.strokeStyle=axial?'#ffce7a':SEAS[s].c;ctx.globalAlpha=active?1:.56;
     ctx.lineWidth=active?4:2.5;ctx.stroke();ctx.globalAlpha=1;
     if(active){
       ctx.fillStyle='#fff';
@@ -150,15 +172,16 @@ function drawDome(){
   const alt=altNow(),up=alt>=-1e-8;
   if(up){
     const [X,Y]=point(sea,tm);
+    placeSun(VST.ox+X*VST.s,VST.oy+Y*VST.s);
     ctx.setLineDash([5,5]);ctx.strokeStyle='#fad086b3';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#ffe195';ctx.shadowBlur=19;ctx.shadowColor='#ffa73a';
-    ctx.beginPath();ctx.arc(X,Y,11,0,TAU);ctx.fill();ctx.shadowBlur=0;
-  }
+    ctx.beginPath();ctx.arc(X,Y,12,0,TAU);ctx.fill();ctx.shadowBlur=0;
+  }else placeSun(null);
   ctx.fillStyle='#f0fff9';
   ctx.beginPath();ctx.arc(x,y,4,0,TAU);ctx.fill();
-  for(const s of [-1,1])txt(s*sign>0?'東':'西',x+s*(R+26),y,{size:19,w:700});
-  if(!axial){
+  if(lat!==90)for(const s of [-1,1])txt(s*sign>0?'東':'西',x+s*(R+26),y,{size:19,w:700});
+  if(!axial&&lat!==90){
     txt('南',x,y+base+21,{size:18,color:'#ffce7a',w:700});
     txt('北',x-29,y-base+20,{size:17,color:'#cee7e3',w:700});
   }
@@ -179,7 +202,11 @@ function drawDome(){
       txt(['夏至','春分・秋分','冬至'][i],522,Y,{size:18,color:col,align:'left',w:700});
     });
   }
-  txt(axial?'春分・秋分の昼の道すじは半円（北極を除く）':'白い点は1時間ごと。季節で弧の長さも変わるよ。',329,422,{size:18,color:'#b7cde3'});
+  const caption=pole?'春分・秋分の北極では太陽は地平線上を一周する':
+    half===0?'極夜　太陽は一日中、地平線の下':
+    !up?'夜　太陽は地平線の下。時刻を変えてみよう。':
+    axial?'北極星の側から観察　白い点は1時間ごと':'南側から観察　手前が南、奥が北';
+  txt(caption,329,422,{size:18,color:'#b7cde3'});
   ctx.restore();
 }
 
@@ -256,7 +283,7 @@ function drawSim(dt){
     const el=document.getElementById('tm');el.value=tm;trackP(el);
     document.getElementById('tmv').textContent=fmtTm(tm);
   }
-  if(mode==='dome')drawDome();else drawMech();
+  if(mode==='dome')drawDome();else{placeSun(null);drawMech()}
 }
 function fmtTm(v){
   const minutes=Math.round(v*60), h=Math.floor(minutes/60),m=minutes%60;
@@ -280,7 +307,7 @@ function updateData(){
   const alt=mode==="mech"?90-Math.abs(lat-SEAS[sea].dec):altNow(), up=alt>=-1e-8, noon=90-Math.abs(lat-SEAS[sea].dec), half=dayHalf(lat,SEAS[sea].dec);
   setT('dSea',SEAS[sea].n);setT('dDec',(SEAS[sea].dec>0?'+':'')+SEAS[sea].dec.toFixed(1));
   setT('dAlt',up?alt.toFixed(1):'—');
-  setT('dAz',lat===90?'北極':up&&mode==='mech'?(lat>SEAS[sea].dec?'南':lat===SEAS[sea].dec?'天頂':'北'):up?(alt>89.999?"天頂":dirName(azNow())):'地平線の下');
+  setT('dAz',lat===90?(up?'南（全方向）':'地平線の下'):up&&mode==='mech'?(lat>SEAS[sea].dec?'南':lat===SEAS[sea].dec?'天頂':'北'):up?(alt>89.999?"天頂":dirName(azNow())):'地平線の下');
   setT('dNoon',noon>=0?noon.toFixed(1):'—');
   const horizon=lat===90&&SEAS[sea].dec===0;
   setT('dDay',horizon?'—':(half*2).toFixed(1));
@@ -315,7 +342,7 @@ const QBANK=[
 
 /* ===== コントロール ===== */
 bindSeg('modeSeg',v=>{
-  mode=v;
+  mode=v;pauseSun();
   document.querySelectorAll('.cdm').forEach(el=>el.classList.toggle('hide',mode!=='dome'));
   if(activeTab!=='quiz')renderPanel();
 });

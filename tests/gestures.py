@@ -57,8 +57,7 @@ with sync_playwright() as p:
     assert marker.bounding_box()==first,'camera moved on selection'
     page.mouse.move(145,240)
     page.mouse.wheel(0,150)
-    page.wait_for_timeout(250)
-    assert page.evaluate('scrollY')>0
+    page.wait_for_function('scrollY>0')
     page.evaluate('scrollTo(0,0)')
     page.wait_for_timeout(200)
     assert marker.bounding_box()==first,'camera moved on wheel'
@@ -80,6 +79,47 @@ with sync_playwright() as p:
         assert page.evaluate(expr)!=before,lesson+' grip'
         assert page.evaluate('scrollY')==0,lesson+' scrolled during drag'
         print(lesson,'handle pass',flush=True)
+    # A single touchMove can change the model even if the browser then
+    # cancels the drag. Check the full gesture, including pointerup.
+    for lesson in ('circle','front','graph','induction','light','mass','motion','moving',
+                   'number','particle','similar','weather'):
+        box=load(lesson)
+        page.evaluate("""()=>{
+          window.lastPointer='';
+          for(const name of ['pointerup','pointercancel']){
+            cv.addEventListener(name,()=>window.lastPointer=name);
+          }
+        }""")
+        for grip in page.locator('g[data-grip]').all():
+            pos=grip.bounding_box()
+            key=grip.get_attribute('data-grip')
+            page.evaluate("window.lastPointer=''")
+            dx,dy={'DE':(0,-58),'B':(-48,40),'angle':(-46,38)}.get(key,(63,0))
+            swipe(pos['x']+pos['width']/2,pos['y']+pos['height']/2,dx,dy)
+            assert page.evaluate("lastPointer==='pointerup' && !dragging && scrollY===0"),(lesson,key)
+        print(lesson,'full drag pass',flush=True)
+
+    load('number')
+    page.tap('#kind button')
+    page.evaluate("""()=>{
+      for(const id of ['denominator','numerator']){
+        const input=document.getElementById(id);input.value=8;input.dispatchEvent(new Event('input'));
+      }
+    }""")
+    assert page.evaluate('model.value===1 && model.x===540 && !document.querySelector(".task").textContent.includes("正方形")')
+    handle=page.locator('[data-grip="value"]').bounding_box()
+    swipe(handle['x']+handle['width']/2,handle['y']+handle['height']/2,-150,0)
+    assert page.evaluate('params.numerator===4 && model.value===.5')
+    page.tap('#check')
+    assert '8等分' in page.inner_text('dialog')
+    print('fraction alignment, drag and quiz pass',flush=True)
+    load('sunpath')
+    handle=page.locator('.drag-zone').bounding_box()
+    swipe(handle['x']+21,handle['y']+21,100,0)
+    assert page.evaluate('tm>12 && altNow()>0')
+    assert page.evaluate('scrollY')==0
+    print('daylight drag pass',flush=True)
+
     load('blood')
     for i in (2,3,6,7,8,9,0):
         page.tap(f'[data-stop="{i}"]')
