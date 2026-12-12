@@ -83,9 +83,18 @@
     case 'venus':
       close(litFrac(venusPos(0)),1);close(litFrac(venusPos(SYNODIC/2)),0);
       close(litFrac(venusPos(phaseDays[1])),.5);
-      click('[data-phase="1"]');
+      const checkIllumination=right=>{
+        draw();
+        const pixel=(x,y)=>ctx.getImageData(Math.floor((ox+x*scale)*DPR),Math.floor((oy+y*scale)*DPR),1,1).data[0];
+        // Compare the lit half of the main disk and the middle comparison disk.
+        for(const [y,offset] of [[GP.y,15],[383,7]]){
+          const delta=pixel(GP.x+offset,y)-pixel(GP.x-offset,y);
+          if((right?delta:-delta)<100)throw Error('Venus illumination at '+y);
+        }
+      };
+      click('[data-phase="1"]');checkIllumination(true);
       const evening=venusPos(state.day);
-      click('#mirror');
+      click('#mirror');checkIllumination(false);
       const morning=venusPos(state.day);
       close(distAU(evening),distAU(morning));close(litFrac(morning),.5);
       if(litRight(evening)===litRight(morning))throw Error('lit side');

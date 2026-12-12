@@ -314,9 +314,10 @@ function draw(){
   }
   if(state.ghosts){
     label('遠い　　→　　近い',GP.x,326,'17px','#aec6e5');
+    const right=litRight(vp);
     phaseDays.forEach((day,i)=>{
       const p=venusPos(day);
-      drawPhaseK(ctx,GP.x+(i-1)*87,383,36*(1-dV)/distAU(p),litFrac(p),true,
+      drawPhaseK(ctx,GP.x+(i-1)*87,383,36*(1-dV)/distAU(p),litFrac(p),right,
         {lit:'#ffe5ab',dark:'#233148'});
     });
   }
