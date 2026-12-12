@@ -4,7 +4,8 @@ body{background:linear-gradient(150deg,#101d32 0,transparent 32rem),#080f1d}
 header{background:#0a1323eb;border-bottom:1px solid #233149}
 header .wrap,.brand,#history,.heading,.filters,#fields,.search,.launch,.label{display:flex;align-items:center}
 header .wrap{height:77px;gap:22px}
-.brand{font-size:23px;letter-spacing:.045em;font-weight:800;gap:9px;margin-right:auto}
+.brand{font-size:23px;letter-spacing:.045em;font-weight:800;line-height:1.2;gap:12px;margin-right:auto}
+.brand small{display:block;margin:3px 0 0 1px;color:#a0b1c8;font:500 clamp(10px,1vw,12px)/1.2 Arial,sans-serif;letter-spacing:.085em}
 #resume,#history{font-size:14px}
 #history{gap:13px;background:#101d31;border-radius:24px}
 #history b{color:var(--cyan);font:600 14px var(--mono)}
@@ -68,8 +69,8 @@ progress{width:100%;accent-color:var(--cyan)}
 }
 @media(max-width:700px){
  header .wrap{height:62px;gap:10px}
- .brand{font-size:18px;gap:4px;letter-spacing:0}
- .brand img{width:33px}
+ .brand{font-size:18px;gap:8px;letter-spacing:0}
+ .brand img{width:39px;height:39px}
  #history,#resume,#history b{font-size:12px}
  #history{padding:5px 11px;gap:7px;min-height:37px}
  .hero{margin-top:16px;border-radius:19px}
@@ -120,3 +121,6 @@ progress{width:100%;accent-color:var(--cyan)}
   .filters button,.filters select{min-height:42px;line-height:1.25}
 }
 @media(max-width:355px){.filters{gap:5px}.filters select{padding-right:10px;background-position:right 6px center,right 2px center}}
+
+@media(max-width:430px){header .wrap{gap:7px}#history{padding-inline:8px}}
+@media(max-width:365px){.brand{font-size:16px;gap:6px}.brand img{width:36px;height:36px}#history{gap:3px;padding-inline:6px}#resume{font-size:11px}}
