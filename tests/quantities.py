@@ -16,7 +16,8 @@ with sync_playwright() as p:
     t.set_default_timeout(10000)
     for key,query in [('heat','電力量'),('ratio','もとにする量'),('journey','旅人算')]:
         t.set_viewport_size(dict(width=390,height=844))
-        assert t.goto(base).status==200
+        # On a repeat visit WebKit may expose the server's cache revalidation.
+        assert t.goto(base).status in (200,304)
         t.fill('#query',query)
         t.tap('a[href="'+key+'.html"]')
         t.wait_for_selector('#cv text')
