@@ -58,10 +58,23 @@ with sync_playwright() as p:
         if(+path.dataset.current!==expected||Math.sign(model.signal)!==expected)throw Error('direction');
         const a=path.getPointAtLength(0),b=path.getPointAtLength(path.getTotalLength());
         if(Math.hypot(a.x-b.x,a.y-b.y)>.01)throw Error('open circuit');
+        const field=cv.querySelector('#fieldLines').outerHTML;
         still();
+        if(cv.querySelector('#fieldLines').outerHTML!==field)throw Error('field lost on stop');
         if(model.signal!==0||cv.querySelector('#flow'))throw Error('stationary current');
       }
     }""")
+    t.evaluate('''()=>{
+      for(const pole of [0,1]){
+        let last=0;
+        for(let position=0;position<=100;position++){
+          Object.assign(params,{pole,position});still();
+          const width=+cv.querySelector('rect[y="314"][fill="'+blue+'"]').getAttribute('width');
+          if(width<=last||width>168||model.signal!==0)throw Error('field strength '+position);
+          last=width;
+        }
+      }
+    }''')
     t.tap('.controls>.cbtn')
     t.tap('.quick-actions button:first-child')
     t.wait_for_selector('[data-current="1"]')
