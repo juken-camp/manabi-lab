@@ -1,0 +1,82 @@
+.relation-nav{display:flex;gap:4px;padding:4px;background:#060c18;border:1px solid var(--line);border-radius:14px;width:min(50%,540px)}
+.relation-nav button{min-width:0;flex:1;padding:5px 2px;background:none;border-color:transparent;color:var(--dim);font-size:.94em}
+.relation-nav button[aria-pressed=true]{background:#193947;color:var(--cyan);border-color:#30756d}
+body.basic-view{height:auto;min-height:100dvh}
+.basic-view #settings{display:none}
+#relations{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;width:min(97%,1240px);margin:auto;padding:18px 0;align-items:center;font-variant-numeric:tabular-nums}
+.rel-graph,.rel-solve{border:1px solid var(--line);border-radius:20px;min-width:0;overflow:hidden;background:var(--card)}
+.rel-graph{background:radial-gradient(ellipse at center,#0e2037,transparent 80%),radial-gradient(#25385390 1px,transparent 1px) #070e1c;background-size:auto,20px 20px}
+.rel-example,.rel-hint{text-align:center;padding:.7em .25em;background:#112239;font-weight:600}
+.rel-example{font-size:clamp(16px,1.65vw,26px);border-bottom:1px solid var(--line)}
+.rel-example span:nth-child(2){margin:0 .35em;color:#93a6c1}
+.rel-hint{border-top:1px solid var(--line);color:#d3e4f9;font-size:clamp(14px,1.18vw,20px);padding-inline:.6em;text-wrap:pretty}
+.rel-graph svg{display:block;width:100%;margin:6% 0}
+.rel-solve{padding:16px 20px}
+.rel-head{margin-bottom:12px;color:#d3e4f9;font-weight:600;text-align:center}
+.rel-pair{display:grid;grid-template-columns:48% 1fr;gap:4%;align-items:center}
+.rel-wheel{display:grid;grid-template:1fr 1fr/1fr 1fr;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;gap:3px;background:#08131f;border:2px solid #425970}
+.rel-wheel button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.36;border:0;border-radius:0;background:#172841;color:var(--tone);padding:0 0 21%;font-size:clamp(13px,1vw,18px);white-space:nowrap}
+.rel-wheel button:first-child{grid-column:1/-1;padding:5% 0 0}
+.rel-wheel button:nth-child(2){padding-left:17%}
+.rel-wheel button:last-child{padding-right:17%}
+.rel-wheel button[aria-pressed=true]{background:var(--tone);color:#0a1a2e}
+.rel-wheel strong{font-size:1.48em}
+.rel-wheel button:focus-visible{outline-offset:-5px;outline-color:white}
+.rel-equation{font-size:clamp(14px,1.2vw,22px);line-height:1.65}
+.rel-equation strong{display:block;line-height:1.4;font-size:1.4em}
+.rel-equation strong:first-of-type{margin-top:.32em}
+.rel-equation div:last-child{margin-top:.32em;color:#bfd4ee}
+.rel-inputs{margin-top:18px;border-top:1px solid var(--line);padding-top:5px}
+.rel-inputs .sl{font-size:1.05em}
+.rel-bottom{display:flex;align-items:center;justify-content:space-between;font-size:.9em;color:var(--dim)}
+.rel-bottom button{padding-inline:9px;color:var(--text)}
+.rel-solve p{color:#b5c8df;margin-top:12px;font-size:.92em}
+@media(min-width:1150px){
+ .wide #relations{max-width:1570px;font-size:clamp(17px,1.4vw,25px)}
+ .wide .rel-example{font-size:2vw}
+ .wide .rel-equation,.wide .rel-wheel button{font-size:1.4vw}
+}
+@media(max-width:949px){
+ header:has(.relation-nav){flex-wrap:wrap;padding:7px 10px;gap:6px}
+ .relation-nav{width:100%;order:5}
+ .relation-nav button{font-size:clamp(12px,3.6vw,15px);line-height:1.25;min-height:40px}
+ #relations{width:min(96%,630px);grid-template-columns:1fr;gap:10px;padding:10px 0}
+ .rel-graph svg{margin:1.5% 0}
+ .rel-solve{padding:12px}
+ .rel-wheel{max-width:210px;justify-self:center}
+ .rel-wheel button{font-size:clamp(12px,3.4vw,16px)}
+ .rel-equation{font-size:clamp(12px,3.8vw,19px)}
+ .rel-head{font-size:14px;margin-bottom:8px}
+ .rel-example{font-size:clamp(14px,4vw,22px);padding:8px 1px}
+ .rel-hint{font-size:clamp(12px,3.4vw,16px);padding:7px 6px}
+ .rel-inputs{margin-top:12px}
+ .rel-inputs input{margin:0}
+}
+@media(max-width:949px) and (min-width:596px) and (orientation:landscape){
+ body:not(.wide) .visual{height:calc(100dvh - 128px)}
+ #relations{grid-template-columns:1fr 1fr;width:98%;align-items:start}
+ .rel-graph{position:sticky;top:6px}
+ .rel-example,.rel-equation,.rel-wheel button{font-size:clamp(12px,1.78vw,16px)}
+ .rel-hint{font-size:14px}
+}
+@media(max-width:595px),(max-width:720px) and (orientation:portrait){
+ .rel-graph{position:sticky;top:0;z-index:2}
+}
+@media(max-height:500px) and (max-width:595px){.rel-graph{position:static}}
+.rel-range{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.rel-range button{padding:0;width:42px;flex:none;font-size:20px;background:#14253b}
+.rel-range input{min-width:0}
+.rel-range button:disabled{opacity:.32}
+.rel-inputs .sl{row-gap:2px;padding:5px 0}
+.rel-inputs .sl label,.rel-inputs .sl b{padding-inline:4px}
+.rel-bottom{margin-top:7px}
+.basic-view.wide .relation-nav{display:none}
+@media(min-width:721px) and (max-width:949px) and (orientation:portrait){
+ .basic-view.wide #relations{width:98%}
+ .basic-view.wide .rel-graph{position:sticky;top:0;z-index:2}
+}
+@media(min-width:950px) and (max-width:1149px){
+ .basic-view.wide #relations{width:99%;gap:8px;grid-template-columns:1.55fr 1fr}
+ .basic-view.wide .rel-example{font-size:20px}
+ .basic-view.wide .rel-solve{padding:12px}
+}

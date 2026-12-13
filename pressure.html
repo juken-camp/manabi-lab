@@ -21,6 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/relations.css">
 <script defer src="assets/catalog.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
@@ -314,5 +315,6 @@ document.getElementById('btnDrop').onclick=()=>{ob={y:dens===1?0.15:-0.1,v:0};};
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>mode==='buoy'?'浮力 '+buoyCalc().Fb.toFixed(1)+' N':(mode==='solid'?F/S:RHOW*G*depth/100).toFixed(0)+' Pa';
 </script>
+<script defer src="assets/relations.js"></script>
 </body>
 </html>

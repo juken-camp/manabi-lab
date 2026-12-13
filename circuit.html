@@ -21,6 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/relations.css">
 <script defer src="assets/catalog.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
@@ -427,5 +428,6 @@ controls.addEventListener('click',()=>updateReadings(build()));
 for(const slider of [voltEl,r1El,r2El])slider.addEventListener('input',()=>updateReadings(build()));
 renderPanel();updateReadings(build());requestAnimationFrame(loop);
 </script>
+<script defer src="assets/relations.js"></script>
 </body>
 </html>

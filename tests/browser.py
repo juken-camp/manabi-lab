@@ -130,6 +130,7 @@ def run(browser,w,h):
     for href in links:
         try:
             goto(href)
+            if t.locator('[data-topic=lab]').count():press('[data-topic=lab]')
             t.wait_for_selector('.visual')
             t.wait_for_timeout(100)
             check()
@@ -211,6 +212,7 @@ def run(browser,w,h):
                 total+=t.evaluate(exercise)
                 check()
                 goto(href)
+                if t.locator('[data-topic=lab]').count():press('[data-topic=lab]')
                 t.evaluate(models,href[:-5])
             require(not t.locator('#check,[data-tab=quiz]').count(),'quiz')
         except Exception as e:

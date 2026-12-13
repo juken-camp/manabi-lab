@@ -9,9 +9,9 @@
   ];
   // The library asks one short question. The experiment keeps its full instructions.
   const prompts={
-    heat:['電力を半分にして','時間を倍にすると？'],
-    ratio:['どちらをもとに','100％を決める？'],
-    journey:['追いついた瞬間、','グラフはどうなる？'],
+    heat:['電流2 A、電圧3 V。','電力は何 W？'],
+    ratio:['80円の50％は','いくら？'],
+    journey:['1分で60 m。','3分で何 m 進む？'],
     circuit:['直列と並列、','どちらが明るい？'],
     particle:['熱を加えても','温度が一定なのは？'],
     photo:['光を弱めると','気体の出入りは？'],
