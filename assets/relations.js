@@ -110,6 +110,7 @@
         <div class="rel-inputs"></div>
         <div class="rel-bottom"><span>計算しやすい数で練習</span><button>↺ はじめに戻す</button></div>
         ${note?`<p>${note}</p>`:''}
+        <a class="try-again" href="?">最初の体験に戻る</a>
       </div>`;
     const buttons=[...q('.rel-wheel').children];
     buttons.forEach((b,i)=>b.onclick=()=>{state.target=i;build()});

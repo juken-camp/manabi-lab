@@ -1,0 +1,15 @@
+export const mint='#6ef1d6',gold='#ffca76',blue='#80bfff',pink='#ff8b99',ink='#091527',white='#f2f6ff',dim='#aabed8',edge='#405a7b',violet='#c4a5ff';
+export const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+export const txt=(x,y,s,c=white,size=24)=>`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="${c}" font-size="${size}">${s}</text>`;
+export const box=(x,y,w,h,c,r=8,s='none')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${s}" stroke-width="2"/>`;
+export const dot=(x,y,r,c,s='none',w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${s}" stroke-width="${w}"/>`;
+export const path=(d,c,w=4,fill='none',dash='none')=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="${fill}" stroke-dasharray="${dash}"/>`;
+export const line=(x,y,u,v,c=edge,w=3,d)=>path('M'+x+' '+y+'L'+u+' '+v,c,w,'none',d);
+export const curve=(n,f,c,w=4,d)=>path('M'+rep(n+1,i=>f(i/n).join(',')+' '),c,w,'none',d);
+export const group=(x,y,v,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})">${v}</g>`;
+export const shine=(x,y,r,c)=>dot(x,y,r*2.6,c+'0d')+dot(x,y,r*1.65,c+'22')+dot(x,y,r,c);
+export const star=(x,y,r,c=gold)=>group(x,y,`<g transform="scale(${r/20})">${path('M0 -23 Q2 -3 20 0 Q2 3 0 23 Q-2 3 -20 0 Q-2 -3 0 -23',c,2,c)}</g>`);
+export const rad=Math.PI/180;
+export const fmt=n=>+n.toFixed(2);
+export const slider=(q,control,min,max,start,unit,more,draw,presets)=>({q,control,min,max,start,unit,more,draw,presets});
+export const pick=(q,choices,more,draw,start=0)=>({q,choices,more,draw,start});

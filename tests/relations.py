@@ -48,7 +48,7 @@ with sync_playwright() as p:
     errors=[]
     t.on('pageerror',lambda e:errors.append(str(e)))
     for name,keys in pages.items():
-        assert t.goto(base+name+'.html').status in (200,304)
+        assert t.goto(base+name+'.html?view=lab').status in (200,304)
         t.wait_for_selector('.relation-nav')
         t.evaluate('document.fonts.ready')
         for key in keys:

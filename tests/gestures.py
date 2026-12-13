@@ -11,7 +11,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     client=page.context.new_cdp_session(page)
     def load(name):
-        page.goto('http://127.0.0.1:4173/'+name+'.html')
+        page.goto('http://127.0.0.1:4173/'+name+'.html?view=lab')
         page.wait_for_selector('#jump')
         page.wait_for_timeout(200)
         return page.locator('#cv').bounding_box()

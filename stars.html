@@ -22,9 +22,11 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <link rel="stylesheet" href="assets/stars.css">
+<link rel="stylesheet" href="assets/first/view.css">
 </head>
 <body class="stars">
 <header><a class="home" href="./">← 一覧</a><h1>星の見え方</h1></header>
+<template id="experiment">
 <main>
   <div class="stage">
     <div class="task"><b id="dateLabel"></b><span id="timeLabel"></span></div>
@@ -64,7 +66,7 @@
         <h3>この図の約束</h3>
         <p>北緯36°で、天の赤道上に等間隔に置いた仮の星を使うよ。自転の図の円は観測者を中心とした方向の目盛り。地球の大きさや星までの距離は縮尺通りではないよ。</p>
         <p>地軸の傾きと公転速度の変化を省き、太陽の南中を12時とする。6時・18時は日の出・日の入りの目安。昼や薄明でも位置を示すために星を描くよ。地平線上は出入りの境目。実際の星では出る方角や南中高度、見える時間が違うよ。</p>
-        <a class="cyan" href="sky.html">実際の日時で星空を調べる ↗</a>
+        <a class="cyan" href="sky.html?view=lab">実際の日時で星空を調べる ↗</a>
       </div>
     </div>
   </aside>
@@ -72,5 +74,7 @@
 <script src="assets/catalog.js"></script>
 <script src="assets/directions.js"></script>
 <script src="assets/lab.js"></script>
+</template>
+<script src="assets/start.js"></script>
 </body>
 </html>

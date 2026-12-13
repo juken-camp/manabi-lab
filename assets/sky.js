@@ -363,7 +363,7 @@ const sky=(()=>{
     if(id)change({id});
   });
   // The common lesson shell moves the canvas into its final container.
-  document.addEventListener('DOMContentLoaded',()=>{
+  document.addEventListener('labready',()=>{
     resize();initial(state.ms);
     new ResizeObserver(resize).observe(cv);
   });

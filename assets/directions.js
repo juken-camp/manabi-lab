@@ -8,6 +8,14 @@ const directions=(()=>{
   const mint='#71f3d9',gold='#ffce75',white='#eaf4ff',blue='#93caff',dim='#98acc8';
   const defaults={hour:0,month:0,star:0,year:false};
   const state={...defaults};
+  const query=new URLSearchParams(location.search);
+  for(const [key,limit] of [['hour',6],['month',3]]){
+    const n=Number(query.get(key));
+    if(!query.has(key)||!Number.isInteger(n)||Math.abs(n)>limit)continue;
+    if(key==='month')Object.assign(state,{month:n,year:true});
+    else state.hour=wrap(n,24);
+    break;
+  }
   const clock=h=>wrap(h,24)+'時';
   const times=[18,0,6,12];
   const part=h=>({18:'夕方',0:'真夜中',6:'明け方',12:'正午'}[h]||
@@ -73,10 +81,10 @@ const directions=(()=>{
     }
     if(m.above&&state.star!==s&&state.star!==m.east&&state.star!==m.west)
       v+=path('M'+[x,y]+'L'+p(state.star,133),gold,2,'none','5 6');
-    v+=globe(0,0,37)+text(0,0,'地球',white,20)+arc(s-4.1,s-2,48,blue);
+    v+=globe(0,0,37)+text(0,0,'地球',white,20);
     for(const [a,name] of [[m.east,'東'],[m.west,'西'],[s,'南']]){
       const c=a===s?mint:blue;
-      v+=arrow([x,y],p(a,128),c,a===s?4:3);
+      v+=a===s?arrow([x,y],p(a,128),mint,4):path('M'+[x,y]+'L'+p(a,128),blue,2,'none','4 6');
       const [u,t]=p(a,65);
       v+=circle(u,t,18,'#0c2036',c,1.5)+text(u,t,name,c,23);
     }
@@ -93,7 +101,7 @@ const directions=(()=>{
       const [x,y]=point(j,89);
       v+=`<g data-position="${j}">`+circle(x,y,23,'transparent')+circle(x,y,6,j===0?gold:'#6586af')+'</g>';
     }
-    v+='<g pointer-events="none">'+arc(a+.28,a+1.83,89,blue)+'</g>';
+
     v+=arrow([0,0],point(a,151),mint,4);
     if(state.hour!==0){
       const shift=state.hour>12?state.hour-24:state.hour;
@@ -168,7 +176,7 @@ const directions=(()=>{
       <h3>${clock(hour)} の方角</h3>
       ${data.map(([k,v])=>`<div class="meter"><span class="k">${k}</span><b>${v}</b></div>`).join('')}
       <div class="note">A〜Lは、天の赤道上に30°ずつ離して置いた仮の星。地軸の傾きを省いた図だよ。昼や明るい時間も、星がある位置を示しているよ。</div>
-      <a class="cyan" href="sky.html">実際の星空を調べる ↗</a>`;
+      <a class="cyan" href="sky.html?view=lab">実際の星空を調べる ↗</a>`;
   }
   let timer=null;
   function stop(){
@@ -185,7 +193,7 @@ const directions=(()=>{
   $('target').onfocus=stop;
   $('hour').oninput=e=>change({hour:+e.target.value});
   $('month').oninput=e=>change({month:+e.target.value});
-  [...$('mode').children].forEach((b,i)=>b.onclick=()=>change({year:!!i}));
+  [...$('mode').children].forEach((b,i)=>b.onclick=()=>change({year:!!i,...(i&&!state.year?{hour:0}:{})}));
   [...$('times').children].forEach((b,i)=>b.onclick=()=>change({hour:times[i]}));
   $('before').onclick=()=>change({hour:state.hour-2});
   $('after').onclick=()=>change({hour:state.hour+2});

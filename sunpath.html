@@ -21,11 +21,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
-<script defer src="assets/catalog.js"></script>
-<script defer src="assets/lab.js"></script>
+<link rel="stylesheet" href="assets/first/view.css">
 </head>
 <body>
 <header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>太陽の動き</h1></header>
+<template id="experiment">
 
 <main>
   <div class="stage">
@@ -348,5 +348,9 @@ window.observation=()=>{
   return Math.abs(alt)<1e-8?'地平線上':alt>0?'高度 '+alt.toFixed(1)+'°':'地平線の下';
 };
 </script>
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/lab.js"></script>
+</template>
+<script src="assets/start.js"></script>
 </body>
 </html>

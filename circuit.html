@@ -22,11 +22,11 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <link rel="stylesheet" href="assets/relations.css">
-<script defer src="assets/catalog.js"></script>
-<script defer src="assets/lab.js"></script>
+<link rel="stylesheet" href="assets/first/view.css">
 </head>
 <body class="circuit">
 <header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>電気回路</h1></header>
+<template id="experiment">
 
 <main>
   <div class="stage">
@@ -428,6 +428,10 @@ controls.addEventListener('click',()=>updateReadings(build()));
 for(const slider of [voltEl,r1El,r2El])slider.addEventListener('input',()=>updateReadings(build()));
 renderPanel();updateReadings(build());requestAnimationFrame(loop);
 </script>
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/lab.js"></script>
 <script defer src="assets/relations.js"></script>
+</template>
+<script src="assets/start.js"></script>
 </body>
 </html>

@@ -22,11 +22,11 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <link rel="stylesheet" href="assets/relations.css">
-<script defer src="assets/catalog.js"></script>
-<script defer src="assets/lab.js"></script>
+<link rel="stylesheet" href="assets/first/view.css">
 </head>
 <body>
 <header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>圧力と浮力</h1></header>
+<template id="experiment">
 
 <main>
   <div class="stage">
@@ -315,6 +315,10 @@ document.getElementById('btnDrop').onclick=()=>{ob={y:dens===1?0.15:-0.1,v:0};};
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>mode==='buoy'?'浮力 '+buoyCalc().Fb.toFixed(1)+' N':(mode==='solid'?F/S:RHOW*G*depth/100).toFixed(0)+' Pa';
 </script>
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/lab.js"></script>
 <script defer src="assets/relations.js"></script>
+</template>
+<script src="assets/start.js"></script>
 </body>
 </html>

@@ -21,11 +21,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
-<script defer src="assets/catalog.js"></script>
-<script defer src="assets/lab.js"></script>
+<link rel="stylesheet" href="assets/first/view.css">
 </head>
 <body>
 <header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>力学的エネルギー</h1></header>
+<template id="experiment">
 
 <main>
   <div class="stage">
@@ -378,5 +378,9 @@ resetSim();
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>{const en=energies();return '高さ '+en.h.toFixed(1)+' m ・ 速さ '+en.v.toFixed(1)+' m/s'};
 </script>
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/lab.js"></script>
+</template>
+<script src="assets/start.js"></script>
 </body>
 </html>

@@ -21,12 +21,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
-<script defer src="assets/catalog.js"></script>
-<script defer src="assets/lab.js"></script>
+<link rel="stylesheet" href="assets/first/view.css">
 </head>
 <body>
 
 <header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>太陽系 3D</h1></header>
+<template id="experiment">
 
 <main>
   <div class="stage">
@@ -378,5 +378,9 @@ function flatOrbits(){
 }
 window.observation=()=>state.selected===-2?'経過 '+Math.floor(state.simDays)+' 日':state.selected===-1?'太陽':PLANETS[state.selected].jp+'　公転 '+PLANETS[state.selected].period.toLocaleString('ja-JP')+' 日';
 </script>
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/lab.js"></script>
+</template>
+<script src="assets/start.js"></script>
 </body>
 </html>
