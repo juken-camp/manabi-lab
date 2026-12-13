@@ -83,6 +83,16 @@ function illustration(id,c){
     line(`M${x} ${y-R}a${R} ${R} 0 0 1 0 ${2*R}a${Math.abs(rx)} ${R} 0 0 ${rx<0?1:0} 0 ${-2*R}Z`,col,1.5,col);
   const cell=(x,y)=>line(`M${x-7} ${y-14}v28`,w,3)+line(`M${x+7} ${y-8}v16`,w,5);
   const cards={
+    heat:()=>rep(2,i=>{
+      const x=55+i*98,col=i?a:m;
+      return line(`M${x-6} 35h6v70q0 10 10 10h52q10 0 10 -10V35h6`,w,3)+
+        line(`M${x+4} 62h64v43q0 6 -6 6h-52q-6 0 -6 -6Z`,b,1,b+'55')+
+        line(`M${x+17} 23v69h5l6 -9 8 18 8 -18 6 9h5V23`,col,4);
+    }),
+    ratio:()=>line('M47 47h144v21H47Z',m,2,m+'77')+line('M47 88h180v21H47Z',a,2,a+'77')+
+      line('M191 29V122',w,2,'none',dash)+dot(191,29,5,w),
+    journey:()=>line('M49 28V117H237',w,2.5)+line('M49 117L222 31',m,4)+
+      line('M49 31L222 117',a,4)+line('M135.5 74V117',w,2,'none',dash)+dot(135.5,74,7,w),
     circuit:()=>line('M120 42H62V108H133M147 108H218V42H160',b,3.6)+
       cell(140,108)+glow(140,42,40)+dot(140,42,20,'#ffce70')+ring(140,42,20,20,'#fffae3')+
       line('M126 28L154 56M154 28L126 56','#975321',3.4)+

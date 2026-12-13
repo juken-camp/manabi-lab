@@ -263,3 +263,33 @@ svg [data-grip]:active{cursor:grabbing}
   .strata #calculations{margin-top:0}
   .strata .summary{font-size:13px}
 }
+
+.quantities .summary{line-height:1.45}
+.quantities .controls{gap:8px}
+.quantities .sl{column-gap:6px}
+.quantities .sl b{font-size:.93em}
+.quantities .cbtn{padding-inline:6px}
+.quantities .sl input{margin:0}
+.quantities .task{padding:10px 12px}
+.quantities .summary,.quantities svg text{font-variant-numeric:tabular-nums}
+@media(max-width:720px) and (orientation:portrait),(max-width:595px){
+  .quantities .task{padding:7px 10px;line-height:1.55}
+  .quantities .controls{gap:5px}
+  .quantities .visual{height:clamp(300px,calc(67vw + 120px),55svh)}
+}
+#journeyRule{text-align:center;font-size:clamp(13px,1.08vw,19px);padding:6px 2px}
+#travelled{display:flex;justify-content:space-evenly;font-variant-numeric:tabular-nums;font-weight:600;color:var(--cyan)}
+#travelled span{width:50%}
+#travelled span+span{border-left:1px solid #3e546b;color:var(--amber)}
+@media(max-width:720px){
+  #journeyRule{font-size:clamp(11px,3.17vw,15px)}
+  #journeyRule>div:first-child{font-size:1.1em}
+}
+@media(max-width:480px){
+  #journeyRule{font-size:13px;line-height:1.45}
+  #journeyRule>div:first-child{font-size:1em}
+  #travelled{display:block}
+  #travelled span{display:block;width:100%}
+  #travelled span+span{border:0}
+  .journey .visual{height:clamp(318px,calc(67vw + 138px),57svh)}
+}

@@ -2,7 +2,7 @@
 
 [教材一覧を開く](https://manabi-lab.vercel.app/)　｜　[太陽系](https://manabi-lab.vercel.app/solar.html)　｜　[状態変化と粒子](https://manabi-lab.vercel.app/particle.html)　｜　[遺伝](https://manabi-lab.vercel.app/gene.html)
 
-中学生が条件を一つ変え、変化を予想して確かめるための理科31教材と数学8教材。授業では「大画面」で図を見せ、個人学習では条件を変えながら図とデータを比べられる。
+中学生が条件を一つ変え、変化を予想して確かめるための理科32教材と数学10教材。授業では「大画面」で図を見せ、個人学習では条件を変えながら図とデータを比べられる。
 
 ## タッチ操作
 
@@ -10,6 +10,12 @@
 - スマートフォンの縦画面では図の下の「データ」「操作へ」で移動する。回路の丸いスイッチ、月や金星、力の矢印、図形の点などは図の中から直接操作できる。
 - 太陽系では天体を選んでも視点が変わらない。3D表示では横スワイプで向きを変える。「斜め」「真上」「横」で視点をそろえられる。名前が重なる場合は選択した天体を優先する。
 - 教室では横向きや広い画面で「大画面」を使える。電池の「電極の中」は電子の受け渡しを示す別の図に切り替える。
+
+## 量の関係を比べる（42教材版）
+
+- [電力・電力量・熱量](heat.html) で、長方形の高さ（W）と横幅（時間）を変える。60 Wで120秒と30 Wで240秒を同時に再生すると、途中の水温は異なるが電力量は最終的にどちらも7,200 J。初めは20 ℃で、熱損失と容器の熱容量は無視し、水の比熱は4.2 J/(g·℃)としている。
+- [割合と比べる量](ratio.html) で、80と100のどちらを100％にするかを変えて125％と80％を比べる。棒の先端を動かすほか、「比べる量」「もとの量」を選んで逆算できる。中1の文字式・方程式に向けた算数の復習。
+- [距離・速さ・時間](journey.html) は中1の方程式と中2の一次関数の文章題に対応。画面上部の式は進んだ距離、グラフの縦軸は道の左端からの位置。出会い、追いつき、往復を切り替え、速さや休憩時間を変えられる。追いつきは出発時と片方のゴール待ちを除く最初の交点で判定し、同時ゴールを含む。往復の平均の速さには休憩時間を含める。
 
 ## 星の方角を読む（39教材版）
 
@@ -133,6 +139,7 @@ python tests/mitosis.py
 python tests/observations.py
 python tests/directions.py
 python tests/strata.py
+python tests/quantities.py
 python -m playwright install webkit
 WEBKIT=1 WIDTHS=390 python tests/browser.py
 WEBKIT=1 python tests/visuals.py
@@ -140,6 +147,7 @@ WEBKIT=1 python tests/mitosis.py
 WEBKIT=1 python tests/observations.py
 WEBKIT=1 python tests/directions.py
 WEBKIT=1 python tests/strata.py
+WEBKIT=1 python tests/quantities.py
 WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 ```
 
@@ -148,6 +156,7 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 - `tests/visuals.py` は9種類の画面サイズで、一覧の折り返し、電気回路5種類のスイッチの位置、再表示後の描画を検査する。月の暗部と星の重なり、三平方の定理の正方形も確認する。
 - `tests/mitosis.py` は9画面で各段階の解説が図の直下に収まることを検査する。分離の途中で紡錘糸と染色体が離れないこと、再生・一時停止・再開も確認する。
 - `tests/directions.py` は12個の星・12か月・24時刻の計算、自転・公転図の576状態、画面9種類、観測者と地球のドラッグ、星の選択を検査する。
+- `tests/quantities.py` は加熱の再生・停止と熱量、割合の基準を入れ替える1,521組、速さの45,360条件と、3教材の9画面での表示を検査する。
 - `tests/strata.py` は距離10通り・傾き21通り・表示3種類の全630通りで計算式、火山灰の上面、深さの矢印や断面の位置を検査する。傾きの切り替えと9画面での表示も確認する。
 - `tests/observations.py` は血液の全経路の連続性と停止・再生、濃度の式と表の間隔、星空の日時・観察地・方角の変更と星の選択、9画面での星図108通りのラベルを確認する。日本国外のタイムゾーンでも日本時間で日をまたぐことを検査する。
 - `tests/science.js` はページ上の計算を直接呼ぶ。例として、エネルギーは3種の運動、4通りの高さ、摩擦の有無で各1,600ステップを検証する。これは代表条件での回帰検査であり、全入力値の検証や教科監修を保証するものではない。
@@ -157,4 +166,4 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 
 GitHub の `main` が Vercel の本番に連動する。公開前に `git diff --cached --check` と差分、テスト結果、リモート先端を確認する。公開後は [本番](https://manabi-lab.vercel.app/) の割り当て先、コミット、HTTP応答、ブラウザでの操作を確認する。
 
-「地層と柱状図」改訂前の配信先は `dpl_AwSX9N5LvYZyJQPMsuU3jf2kidK1`（[b94dafe](https://github.com/juken-camp/manabi-lab/tree/b94dafe3ab8d2108c38c69c41c3e3098da026b4d)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
+42教材への更新前の配信先は `dpl_9LUiqY1TbbWGACwDk5cSWUC7ZrbN`（[23c0e6f](https://github.com/juken-camp/manabi-lab/tree/23c0e6f250906f7ed299d91019244f3a86be9c31)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。

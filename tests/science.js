@@ -5,6 +5,49 @@
   const click=s=>document.querySelector(s).click();
   const value=id=>parseFloat(document.getElementById(id).textContent);
   switch(id){
+    case 'heat':{
+      close(model.A.joules,7200);close(model.B.joules,7200);
+      close(model.A.temp,20+7200/420);close(model.B.temp,model.A.temp);
+      slider('massB',200);close(model.A.rise,2*model.B.rise);
+      for(const power of [10,35,60])for(const seconds of [0,30,240,360])for(const mass of [100,250,300]){
+        Object.assign(params,{powerA:power,timeA:seconds,massA:mass});refresh();
+        close(model.A.joules,power*seconds);
+        close((model.A.temp-20)*4.2*mass,power*seconds);
+        const area=cv.querySelector('rect[stroke="'+mint+'"]');
+        close(area.width.baseVal.value*area.height.baseVal.value,200/360*1.4*power*seconds,.01);
+      }
+      params.elapsed=270;refresh();close(model.B.seconds,240);close(model.A.seconds,270);
+      break;
+    }
+    case 'ratio':{
+      close(model.rate,1.25);click('#basis button:last-child');close(model.rate,.8);
+      for(const base of [10,35,80,200])for(const part of [10,30,100,200]){
+        Object.assign(params,{amountA:part,amountB:base});refresh();
+        close(model.rate,part/base);
+        const lengths=[...cv.querySelectorAll('rect')].map(e=>e.width.baseVal.value);
+        close(lengths[1]/lengths[3],part/base,.0001);
+      }
+      for(const mode of [1,2])for(const percent of [25,55,100,125,200]){
+        Object.assign(params,{mode,percent});refresh();
+        close(model.part/model.base,percent/100);
+        if(mode===1)close(model.base,80);
+        else close(model.part,100);
+      }
+      break;
+    }
+    case 'journey':{
+      close(model.event,4);
+      click('.controls .cbtn:not(.warm)');close(model.a,240);close(model.b,240);
+      click('#mode button:nth-child(2)');close(model.event,6);
+      slider('rest',4);close(model.event,2+300/90);
+      slider('rest',0);slider('speedB',60);
+      if(model.event!==null)throw Error('false catch');
+      click('#mode button:last-child');slider('speedB',120);close(model.average,80);
+      slider('rest',5);close(model.average,60);close(model.end,20);
+      slider('time',13);close(model.a,600);
+      slider('time',20);close(model.a,0);
+      break;
+    }
     case 'energy':
       for(mode of ['coaster','pend','fall'])for(h0 of [2,5,8,10])for(fric of [false,true]){
         resetSim();let biggest=0;

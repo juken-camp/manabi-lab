@@ -4,6 +4,9 @@
   const colors=['#6bf1d5','#75c8ff','#c6a2ff','#71e3af','#ffc47e','#ff9ea6','#ffad88'];
   // The library asks one short question. The experiment keeps its full instructions.
   const prompts={
+    heat:['電力を半分にして','時間を倍にすると？'],
+    ratio:['どちらをもとに','100％を決める？'],
+    journey:['追いついた瞬間、','グラフはどうなる？'],
     circuit:['直列と並列、','どちらが明るい？'],
     particle:['熱を加えても','温度が一定なのは？'],
     photo:['光を弱めると','気体の出入りは？'],
@@ -44,7 +47,7 @@
     balance:['つり合いを保って','方程式を解ける？'],
     graph:['係数を変えると','放物線の開きは？']
   };
-  const fresh=new Set(['stars','sky','induction','equation','mass','electrolysis','mitosis','front','eclipse','similar','circle','pythagoras','moving','chance']);
+  const fresh=new Set(['heat','ratio','journey','stars','sky','induction','equation','mass','electrolysis','mitosis','front','eclipse','similar','circle','pythagoras','moving','chance']);
   const filters=$('#fields'),grid=$('#grid'),query=$('#query'),grade=$('#grade');
   const normalize=s=>s.normalize('NFKC').trim().toLowerCase();
   let field=0;

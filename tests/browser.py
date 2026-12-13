@@ -114,7 +114,7 @@ def run(browser,w,h):
     check()
     links=t.locator('#grid a').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))')
     require(sorted(links)==sorted(f.name for f in Path('.').glob('*.html') if f.stem!='index'),'catalog')
-    require(len(links)==39,'lesson count')
+    require(len(links)==42,'lesson count')
     require(t.locator('.art svg').count()==len(links),'illustrations')
     require(t.evaluate('''[...document.querySelectorAll('.art svg')].every(svg=>{
       const b=svg.getBBox(),v=svg.viewBox.baseVal;
