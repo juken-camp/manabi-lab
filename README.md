@@ -57,7 +57,7 @@
 - [太陽](sunpath.html) で「地軸の方向から」を選ぶと、地軸に垂直な日周運動の円を正面から観察できる。北緯36°で春分・秋分は半円、夏至は半円より長く、冬至は短い。[金星](venus.html) は夕方と明け方で、同じ大きさのときの光る側を比較できる。
 - [関数グラフ](graph.html) の二次関数は中学範囲の y = ax²。頂点を原点に固定し、a を変えても目盛りは変わらない。0.5、1、2を直接選べ、破線の y = x² と比べられる。a = 0 では水平な直線を示す。一次関数に戻ると切片を再調整できる。
 - [数の世界](number.html) は0〜1の帯を分母の数に分割し、数直線と共通の座標を使う。分子が範囲外になる場合は端で止める。−2〜2では負の分数も扱い、−8〜8では混雑を避けて整数だけに目盛りを付ける。平方根では正方形の底辺を0から正の平方根まで描き、反対側に負の平方根を示す。
-- [地層と柱状図](strata.html) は標高をそろえたときだけ柱の間で火山灰層の上面を結ぶ。断面では横100 mの範囲に2地点を置く。水平な層を選ぶと、地表からの深さが違っても上面の標高は等しい。
+- [地層と柱状図](strata.html) では、黄色の矢印で地表から火山灰までの深さを示し、図の上に2地点それぞれの「地表の標高 − 深さ」を表示する。標高をそろえたときだけ柱の間で火山灰層の上面を結ぶ。横100 mの断面では地点間の距離も反映する。「水平」なら火山灰の上面の標高が、「地表と平行」なら掘る深さがそろう。
 - 台車の距離の物差しと時間・距離グラフは固定。光、状態変化、湿度、台車、関数、数直線では図の点からも条件を変更できる。
 - 中和のイオン配置、遺伝の試行結果のリセット、力の比較条件、大画面切り替え時のキャンバスの寸法を見直した。
 - ブラウザテストは数値、表示、指やマウスによるドラッグ、ボタンの等幅表示を検査。関数グラフでは複数の正負の a で原点と左右の対称性を確認し、同じ y 値に対応する描画座標が固定されることを検査する。
@@ -132,12 +132,14 @@ python tests/visuals.py
 python tests/mitosis.py
 python tests/observations.py
 python tests/directions.py
+python tests/strata.py
 python -m playwright install webkit
 WEBKIT=1 WIDTHS=390 python tests/browser.py
 WEBKIT=1 python tests/visuals.py
 WEBKIT=1 python tests/mitosis.py
 WEBKIT=1 python tests/observations.py
 WEBKIT=1 python tests/directions.py
+WEBKIT=1 python tests/strata.py
 WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 ```
 
@@ -146,6 +148,7 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 - `tests/visuals.py` は9種類の画面サイズで、一覧の折り返し、電気回路5種類のスイッチの位置、再表示後の描画を検査する。月の暗部と星の重なり、三平方の定理の正方形も確認する。
 - `tests/mitosis.py` は9画面で各段階の解説が図の直下に収まることを検査する。分離の途中で紡錘糸と染色体が離れないこと、再生・一時停止・再開も確認する。
 - `tests/directions.py` は12個の星・12か月・24時刻の計算、自転・公転図の576状態、画面9種類、観測者と地球のドラッグ、星の選択を検査する。
+- `tests/strata.py` は距離10通り・傾き21通り・表示3種類の全630通りで計算式、火山灰の上面、深さの矢印や断面の位置を検査する。傾きの切り替えと9画面での表示も確認する。
 - `tests/observations.py` は血液の全経路の連続性と停止・再生、濃度の式と表の間隔、星空の日時・観察地・方角の変更と星の選択、9画面での星図108通りのラベルを確認する。日本国外のタイムゾーンでも日本時間で日をまたぐことを検査する。
 - `tests/science.js` はページ上の計算を直接呼ぶ。例として、エネルギーは3種の運動、4通りの高さ、摩擦の有無で各1,600ステップを検証する。これは代表条件での回帰検査であり、全入力値の検証や教科監修を保証するものではない。
 - `WIDTHS` はカンマ区切り。既定の Chromium は `/usr/bin/chromium`。管理環境でブラウザとOSの証明書ストアが異なる場合のみ `SYSTEM_TLS_FETCH=1` を指定すると、同じ本番URLからOSの証明書検証を通して応答を取得し、ブラウザ内で実行する。
@@ -154,4 +157,4 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 
 GitHub の `main` が Vercel の本番に連動する。公開前に `git diff --cached --check` と差分、テスト結果、リモート先端を確認する。公開後は [本番](https://manabi-lab.vercel.app/) の割り当て先、コミット、HTTP応答、ブラウザでの操作を確認する。
 
-「星の見え方」追加前の配信先は `dpl_5BC7LzL3DEUn6JrcutEELjtHtQYf`（[0709a81](https://github.com/juken-camp/manabi-lab/tree/0709a8166c03d00334777d093d9c2999df3ee612)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。
+「地層と柱状図」改訂前の配信先は `dpl_AwSX9N5LvYZyJQPMsuU3jf2kidK1`（[b94dafe](https://github.com/juken-camp/manabi-lab/tree/b94dafe3ab8d2108c38c69c41c3e3098da026b4d)）。重大な問題が発生した場合は Vercel の Rollback で直前の正常な配信先に戻し、GitHub 側は対象コミットを `git revert` で打ち消すか修正コミットで整合させる。再公開後に割り当て先と操作を再確認する。

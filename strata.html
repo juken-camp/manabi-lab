@@ -22,10 +22,14 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 </head>
-<body>
+<body class="strata">
 <header><a class="home" href="./">← 一覧</a><h1>地層と柱状図</h1></header>
 <main>
   <div class="stage">
+    <div class="task" id="ashRule">
+      <div>地表の標高 − <span class="warm">掘った深さ</span> ＝ <b>火山灰の上面の標高</b></div>
+      <div id="calculations"></div>
+    </div>
     <svg id="cv" role="img" viewBox="0 0 600 400"></svg>
     <div class="controls"></div>
   </div>

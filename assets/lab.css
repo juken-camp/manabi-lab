@@ -245,3 +245,21 @@ svg [data-grip]:active{cursor:grabbing}
 .percent{display:flex;justify-content:center;align-items:center;gap:6px;font-size:clamp(13px,1vw,17px);margin-bottom:12px}
 .percent .fraction{display:grid;text-align:center}
 .percent .fraction span:first-child{border-bottom:1px solid currentColor}
+
+.strata #ashRule{display:block;text-align:center;padding:9px 6px;font-size:clamp(13px,1.1vw,20px)}
+.strata #ashRule b{margin:0}
+.strata #calculations{display:grid;grid-template-columns:1fr 1fr;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-top:3px}
+.strata #calculations>span+span{border-left:1px solid #3e546b}
+.strata .summary{white-space:pre-line;line-height:1.55}
+.strata #slope+b{font-size:.94em}
+.strata .sl{column-gap:6px}
+@media(max-width:720px) and (orientation:portrait),(max-width:595px){
+  .strata .visual{height:clamp(304px,calc(66vw + 119px),55svh)}
+  .strata #ashRule{font-size:clamp(12px,3.55vw,16px);padding-block:6px}
+  .strata #calculations{letter-spacing:0}
+}
+@media(max-height:520px) and (min-width:596px){
+  .strata #ashRule{padding:3px 6px;font-size:13px}
+  .strata #calculations{margin-top:0}
+  .strata .summary{font-size:13px}
+}
