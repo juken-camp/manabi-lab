@@ -12,7 +12,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    assert page.goto(base+'strata.html?view=lab').status == 200
+    assert page.goto(base+'strata.html').status == 200
     page.wait_for_selector('#calculations>span')
     page.evaluate('document.fonts.ready')
     page.tap('#level button:nth-child(2)')

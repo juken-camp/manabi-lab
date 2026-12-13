@@ -53,7 +53,7 @@ with sync_playwright() as p:
           }
         }""")
 
-    assert page.goto(base+'circuit.html?view=lab').status==200
+    assert page.goto(base+'circuit.html').status==200
     page.wait_for_selector('.visual')
     page.evaluate("cv.style.display='none'")
     painted()

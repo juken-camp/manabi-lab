@@ -129,7 +129,7 @@ def run(browser,w,h):
     print('START',w,h,len(links),flush=True)
     for href in links:
         try:
-            goto(href+'?view=lab')
+            goto(href)
             if t.locator('[data-topic=lab]').count():press('[data-topic=lab]')
             t.wait_for_selector('.visual')
             t.wait_for_timeout(100)
@@ -211,7 +211,7 @@ def run(browser,w,h):
                     require(before!=t.evaluate('JSON.stringify(F1)'),'drag')
                 total+=t.evaluate(exercise)
                 check()
-                goto(href+'?view=lab')
+                goto(href)
                 if t.locator('[data-topic=lab]').count():press('[data-topic=lab]')
                 t.evaluate(models,href[:-5])
             require(not t.locator('#check,[data-tab=quiz]').count(),'quiz')

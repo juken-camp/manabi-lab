@@ -33,7 +33,7 @@ with sync_playwright() as p:
     }""")
     count=0
     for path in sorted(Path('lessons').glob('*.js')):
-        page.goto(base+path.stem+'.html?view=lab')
+        page.goto(base+path.stem+'.html')
         if page.locator('[data-topic=lab]').count():page.click('[data-topic=lab]')
         page.wait_for_selector('svg#cv text')
         page.evaluate('document.fonts.ready')

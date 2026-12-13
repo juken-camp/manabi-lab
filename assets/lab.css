@@ -319,4 +319,3 @@ svg [data-grip]:active{cursor:grabbing}
   #angleKeys{gap:4px;padding:4px;font-size:13px}
   #angleKeys button{padding:2px 0}
 }
-.try-again{display:block;text-align:center;padding:10px;color:var(--cyan-soft)}

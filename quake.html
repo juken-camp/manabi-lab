@@ -21,11 +21,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
-<link rel="stylesheet" href="assets/first/view.css">
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/lab.js"></script>
 </head>
 <body>
 <header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>地震のゆれ</h1></header>
-<template id="experiment">
 
 <main>
   <div class="stage">
@@ -271,9 +271,5 @@ document.getElementById('btnGo').onclick=()=>{tQ=0;playing=true;const tg=documen
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>'初期微動 '+tDur().toFixed(1)+' 秒';
 </script>
-<script defer src="assets/catalog.js"></script>
-<script defer src="assets/lab.js"></script>
-</template>
-<script src="assets/start.js"></script>
 </body>
 </html>

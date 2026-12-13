@@ -19,7 +19,6 @@ with sync_playwright() as p:
         # On a repeat visit WebKit may expose the server's cache revalidation.
         assert t.goto(base).status in (200,304)
         t.tap('a[href="'+key+'.html"]')
-        t.tap('#explore')
         t.tap('[data-topic=lab]')
         t.wait_for_selector('#cv text')
         t.evaluate('document.fonts.ready')

@@ -15,7 +15,6 @@ with sync_playwright() as p:
     t.on('pageerror',lambda e:errors.append(str(e)))
     assert t.goto(base).status==200
     t.tap('[href="stars.html"]')
-    t.tap('#explore')
     t.wait_for_selector('#ground text')
     t.evaluate('document.fonts.ready')
     t.evaluate(Path('tests/science.js').read_text(),'stars')

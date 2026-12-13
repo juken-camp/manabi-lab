@@ -14,7 +14,7 @@ with sync_playwright() as p:
     t = browser.new_page(viewport=dict(width=390,height=844),has_touch=True,is_mobile=True)
     errors = []
     t.on('pageerror',lambda error: errors.append(str(error)))
-    assert t.goto(base+'mitosis.html?view=lab').status==200
+    assert t.goto(base+'mitosis.html').status==200
     t.wait_for_selector('#divisionNote')
     t.evaluate('document.fonts.ready')
     t.evaluate(Path('tests/science.js').read_text(),'mitosis')

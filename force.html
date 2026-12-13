@@ -21,11 +21,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
-<link rel="stylesheet" href="assets/first/view.css">
+<script defer src="assets/catalog.js"></script>
+<script defer src="assets/lab.js"></script>
 </head>
 <body>
 <header><a href="./" class="home" aria-label="教材一覧へ">← 一覧</a><h1>力の合成と分解</h1></header>
-<template id="experiment">
 
 <main>
   <div class="stage">
@@ -314,9 +314,5 @@ window.__force=(a,b)=>{F1=a;F2=b;};   // 検証用フック
 resize();renderPanel();requestAnimationFrame(loop);
 window.observation=()=>mode==='comp'?'合力 '+Math.hypot(F1.x+F2.x,F1.y+F2.y).toFixed(2)+' N':'斜面方向 '+(W*Math.sin(th*Math.PI/180)).toFixed(1)+' N';
 </script>
-<script defer src="assets/catalog.js"></script>
-<script defer src="assets/lab.js"></script>
-</template>
-<script src="assets/start.js"></script>
 </body>
 </html>

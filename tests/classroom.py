@@ -15,7 +15,7 @@ with sync_playwright() as p:
     t.on('pageerror',lambda e:errors.append(str(e)))
 
     def visit(name):
-        assert t.goto(base+name+'.html?view=lab').status in (200,304)
+        assert t.goto(base+name+'.html').status in (200,304)
         t.wait_for_selector('.visual')
         t.evaluate('document.fonts.ready')
 
@@ -40,7 +40,6 @@ with sync_playwright() as p:
     assert not t.locator('main select,main input,main button,.new,.meta').count()
     layouts()
     t.tap('#lesson-induction')
-    t.tap('#explore')
     t.wait_for_selector('[data-grip="magnet"]')
     t.tap('a.home')
     t.wait_for_selector('#lesson-induction')
@@ -49,7 +48,6 @@ with sync_playwright() as p:
       return r.y>=0 && r.bottom<=innerHeight;
     }""")
     t.tap('#lesson-induction')
-    t.tap('#explore')
     t.wait_for_selector('#position')
     t.evaluate("""()=>{
       for(const pole of [0,1])for(const turns of [0,1,2])for(const dir of [1,-1]){

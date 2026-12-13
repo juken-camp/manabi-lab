@@ -17,7 +17,7 @@ with sync_playwright() as p:
     models=Path('tests/science.js').read_text()
 
     def visit(name):
-        assert t.goto(base+name+'.html?view=lab').status==200
+        assert t.goto(base+name+'.html').status==200
         t.wait_for_selector('.visual')
         t.evaluate('document.fonts.ready')
         t.evaluate(models,name)
