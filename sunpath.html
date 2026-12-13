@@ -273,7 +273,7 @@ function drawMech(){
   ctx.strokeStyle='rgba(159,240,251,.6)';ctx.lineWidth=1.4;
   ctx.beginPath();ctx.arc(cx,cy,40,tau,tau-phi,true);ctx.stroke();
   txt('北緯'+lat+'°',100,98,{size:19,color:'#9ff0fb'});
-  txt(SEAS[sea].n+'　正午の高度 ＝ 90° − | 緯度 − 赤緯 |',332,422,{size:18,w:700,color:'#e8ecf6'});
+  txt(SEAS[sea].n+'　地平線と太陽の方向がつくる角度を見よう',332,422,{size:18,w:700,color:'#e8ecf6'});
 }
 function drawSim(dt){
   T+=dt;
@@ -292,19 +292,17 @@ function fmtTm(v){
 /* ===== パネル ===== */
 function dataHTML(){
   return `<div class="meter"><span class="k">季節</span><span class="v jp amber" id="dSea">夏至</span></div>
-  <div class="meter"><span class="k">太陽の赤緯</span><span class="v"><span id="dDec">+23.4</span><small>°</small></span></div>
   <div class="meter"><span class="k">いまの太陽高度</span><span class="v big"><span id="dAlt">—</span><small>°</small></span></div>
   <div class="meter"><span class="k">いまの方位</span><span class="v jp" id="dAz">—</span></div>
   <div class="meter"><span class="k">正午の高度</span><span class="v amber"><span id="dNoon">—</span><small>°</small></span></div>
   <div class="meter"><span class="k">昼の長さ</span><span class="v"><span id="dDay">—</span> <small>時間</small></span></div>
   <div class="meter"><span class="k">日の出 / 日の入り</span><span class="v" style="font-size:15px"><span id="dRise">—</span></span></div>
-  <div class="formula"><div class="eq">正午の高度 ＝ 90° − <span>| 緯度 − 赤緯 |</span></div>
-    <div class="lab">赤緯は夏至＋23.4°、冬至−23.4°、春・秋分は0°。時刻は太陽時。緯度より赤緯が大きいと正午の太陽は北側。</div></div>`;
+  <div class="note">日本の多くの地域では、同じ場所で比べると、南中高度は夏至に最も高く、冬至に最も低くなるよ。時刻は太陽が最も高くなるときを12時としたものだよ。</div>`;
 }
 function updateData(){
   if(!document.getElementById('dAlt')){document.getElementById('panelbody').innerHTML=dataHTML();return;}
   const alt=mode==="mech"?90-Math.abs(lat-SEAS[sea].dec):altNow(), up=alt>=-1e-8, noon=90-Math.abs(lat-SEAS[sea].dec), half=dayHalf(lat,SEAS[sea].dec);
-  setT('dSea',SEAS[sea].n);setT('dDec',(SEAS[sea].dec>0?'+':'')+SEAS[sea].dec.toFixed(1));
+  setT('dSea',SEAS[sea].n);
   setT('dAlt',up?alt.toFixed(1):'—');
   setT('dAz',lat===90?(up?'南（全方向）':'地平線の下'):up&&mode==='mech'?(lat>SEAS[sea].dec?'南':lat===SEAS[sea].dec?'天頂':'北'):up?(alt>89.999?"天頂":dirName(azNow())):'地平線の下');
   setT('dNoon',noon>=0?noon.toFixed(1):'—');

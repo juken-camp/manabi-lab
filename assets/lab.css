@@ -293,3 +293,29 @@ svg [data-grip]:active{cursor:grabbing}
   #travelled span+span{border:0}
   .journey .visual{height:clamp(318px,calc(67vw + 138px),57svh)}
 }
+
+/* Keep both routes visible, including when the current cell is inside the heart. */
+#circuits{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px}
+#circuits button{font-size:clamp(12px,1vw,18px);padding:5px 1px;line-height:1.6;color:#d6e5fa}
+#circuits strong{display:block;font-size:1.14em;color:var(--cyan)}
+#circuits button.current{border-color:var(--amber);background:#332a20}
+#circuits button.current strong{color:var(--amber)}
+@media(max-width:720px) and (orientation:portrait),(max-width:595px){
+  #circuits{gap:5px;padding:5px}
+  #circuits button{font-size:clamp(11px,3.2vw,15px);padding:4px 0}
+  .blood .visual{height:clamp(317px,calc(71vw + 126px),57svh)}
+}
+@media(max-height:520px) and (min-width:596px){
+  #circuits{padding:3px}
+  #circuits button{font-size:11px;line-height:1.25;padding:1px}
+}
+
+#angleKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:7px}
+#angleKeys button{color:var(--ray);padding:4px 1px;line-height:1.45;font-variant-numeric:tabular-nums}
+#angleKeys button[aria-pressed=true]{border-color:var(--ray);background:#081220}
+#angleKeys strong{font-size:1.17em}
+@media(max-width:500px),(min-width:596px) and (max-width:850px){
+  #angleKeys strong{display:block}
+  #angleKeys{gap:4px;padding:4px;font-size:13px}
+  #angleKeys button{padding:2px 0}
+}

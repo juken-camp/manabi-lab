@@ -240,15 +240,13 @@ function dataHTML(){
     <div class="meter"><span class="k">最大（同じ向き 0°）</span><span class="v"><span id="dMax">0</span> <small>N</small></span></div>
     <div class="meter"><span class="k">最小（反対向き 180°）</span><span class="v"><span id="dMin">0</span> <small>N</small></span></div>
     <div class="formula"><div class="eq">F₁ ＋ F₂ <span>→ 平行四辺形の対角線</span></div>
-      <div class="lab">力の合成 ・ PARALLELOGRAM RULE</div></div>`;
+      <div class="lab">2つの力の大きさと向きに注目</div></div>`;
   }
   return `<div class="meter"><span class="k">重力 W</span><span class="v amber"><span id="dW">0</span> <small>N</small></span></div>
-  <div class="meter"><span class="k">斜面の角度 θ</span><span class="v"><span id="dTh">0</span><small>°</small></span></div>
+  <div class="meter"><span class="k">斜面の角度</span><span class="v"><span id="dTh">0</span><small>°</small></span></div>
   <div class="meter"><span class="k">坂にそう分力</span><span class="v" style="color:#ff8d7a"><span id="dS">0</span> <small>N</small></span></div>
   <div class="meter"><span class="k">坂に垂直な分力</span><span class="v" style="color:#9ff0fb"><span id="dC">0</span> <small>N</small></span></div>
-  <div class="formula"><div class="eq">W<span>sinθ</span> ・ W<span>cosθ</span></div>
-    <div class="lab">坂にそう分力 ・ 垂直な分力（高校の書き方）</div></div>
-  <div class="note">中学では式は使わず、<b>平行四辺形（長方形）の作図</b>で分力を求めます。角度が大きいほど坂にそう分力が大きくなることをつかもう。</div>`;
+  <div class="note">重力の矢印を対角線にして長方形をかこう。坂を急にすると、坂にそう矢印は長くなり、垂直な矢印は短くなるよ。</div>`;
 }
 function updateData(){
   if(mode==='comp'){
@@ -271,7 +269,7 @@ function exHTML(){
   <p>1つの点にはたらく2つの力は、それらを2辺とする<b>平行四辺形の対角線</b>で表される1つの力（<b>合力</b>）に置きかえられます。矢印の先をドラッグして対角線の変化を見てください。</p>
   <div class="pt">同じ向き（0°）なら合力は<b>足し算</b>（F₁＋F₂）。</div>
   <div class="pt">反対向き（180°）なら合力は<b>引き算</b>（大きい方−小さい方）。</div>
-  <div class="pt">角度が大きくなるほど、合力は<b>小さく</b>なる。</div>
+  <div class="pt">2つの力の大きさを変えずに角度を大きくすると、合力は<b>小さく</b>なる。</div>
   <div class="pt">大きさが同じで反対向きなら合力0 ＝ <b>2力のつり合い</b>。</div>
   <h3>テストでの作図</h3>
   <p>F₂の先からF₁に平行な線、F₁の先からF₂に平行な線を引き、交わった点へ対角線をかく——画面の点線がその補助線です。</p>

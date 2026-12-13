@@ -22,10 +22,15 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 </head>
-<body>
+<body class="light">
 <header><a class="home" href="./">← 一覧</a><h1>光の反射と屈折</h1></header>
 <main>
   <div class="stage">
+    <div class="task" id="angleKeys" role="group" aria-label="押した角度を図で強調">
+      <button style="--ray:#ffc66b">入射角 <strong></strong></button>
+      <button style="--ray:#ff8899">反射角 <strong></strong></button>
+      <button style="--ray:#6bf1d5">屈折角 <strong></strong></button>
+    </div>
     <svg id="cv" role="img" viewBox="0 0 600 400"></svg>
     <div class="controls"></div>
   </div>

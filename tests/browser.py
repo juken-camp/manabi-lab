@@ -43,7 +43,7 @@ exercise="""async () => {
 }"""
 layout="""() => {
   const issues=[];
-  for(const group of document.querySelectorAll('#fields,.seg,.tabbar,.quick-actions')){
+  for(const group of document.querySelectorAll('.seg,.tabbar,.quick-actions')){
     const buttons=[...group.querySelectorAll('button')].filter(b=>b.offsetWidth);
     if(buttons.some(b=>Math.abs(b.offsetWidth-buttons[0].offsetWidth)>1||b.scrollWidth>b.clientWidth+2))
       issues.push('button widths '+group.id+' '+buttons.map(b=>b.textContent));
@@ -121,21 +121,10 @@ def run(browser,w,h):
       return b.width>0 && b.height>0 && b.x>=0 && b.y>=0 &&
         b.x+b.width<=v.width && b.y+b.height<=v.height;
     })'''),'illustration outside viewBox')
-    for grade in ('1','2','3'):
-        t.select_option('#grade',grade)
-        for name,grades in [('number','13'),('pressure','23'),('chance','12'),('moving','23'),('circle','3'),('equation','2')]:
-            require(bool(t.locator('#grid [href="'+name+'.html"]').count())==(grade in grades),name+' grade '+grade)
-    t.select_option('#grade','')
-    require(not t.locator('#history,#resume,footer').count(),'removed home controls')
-    press('#fields button:nth-child(4)')
-    require(t.locator('#grid a').count()==4,'biology')
-    t.select_option('#grade','3')
-    require(t.locator('#grid a').count()==2,'grade')
-    t.fill('#query','test-nothing')
-    press('#empty button')
-    t.fill('#query','オーム')
-    require(t.locator('[href="circuit.html"]').count()==1,'search')
-    t.fill('#query','')
+    require(not t.locator('#history,#resume,footer,#query,#grade,#fields,.new,.meta').count(),'removed UI')
+    require(t.locator('#grid h2').all_text_contents()==['物理','化学','生物','地学','数学'],'sections')
+    require(t.evaluate("""()=>[...document.querySelectorAll('#grid a')].every(el=>
+        Lessons.find(l=>l.id+'.html'===el.getAttribute('href')).field===el.closest('section').querySelector('h2').textContent)"""),'wrong subject')
     total=0
     print('START',w,h,len(links),flush=True)
     for href in links:

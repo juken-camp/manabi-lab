@@ -14,7 +14,6 @@ with sync_playwright() as p:
     errors=[]
     t.on('pageerror',lambda e:errors.append(str(e)))
     assert t.goto(base).status==200
-    t.fill('#query','星の見え方')
     t.tap('[href="stars.html"]')
     t.wait_for_selector('#ground text')
     t.evaluate('document.fonts.ready')

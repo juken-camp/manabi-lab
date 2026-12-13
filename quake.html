@@ -233,7 +233,7 @@ function dataHTML(){
   <div class="meter"><span class="k">初期微動継続時間</span><span class="v big"><span id="dDur">0.0</span> <small>s</small></span></div>
   <div class="formula"><div class="eq">時間 ＝ <span>距離 ÷ 速さ</span></div>
     <div class="lab">P波・S波それぞれで計算 → 差が継続時間</div></div>
-  <div class="note">速さがそれぞれ一定のモデルです。初期微動継続時間は<b>震源からの距離に比例</b>。継続時間がわかれば距離が逆算できます（大森公式）。</div>`;
+  <div class="note">速さがそれぞれ一定のモデルです。初期微動継続時間は<b>震源からの距離に比例</b>。同じ条件なら、震源から2倍遠いと初期微動も2倍長くなるよ。</div>`;
 }
 function updateData(){
   if(!document.getElementById('dD')){document.getElementById('panelbody').innerHTML=dataHTML();return;}

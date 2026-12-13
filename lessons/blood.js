@@ -59,6 +59,12 @@ function locate(index){
   params.index=(index+count)%count;
   distance=offsets[params.index];
 }
+const circuits=document.querySelectorAll('#circuits button');
+for(const button of circuits)button.onclick=()=>{
+  locate(+button.dataset.start);
+  running=!reduced.matches;
+  refresh();
+};
 const nextPlace=action('次へ →',()=>locate(params.index+1));
 const prevPlace=action('← 前へ',()=>locate(params.index-1));
 const runButton=action('流す',()=>running=!running);
@@ -105,14 +111,23 @@ cv.addEventListener('click',selectPlace);
 cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')selectPlace(e)});
 document.addEventListener('visibilitychange',schedule);
 reduced.addEventListener('change',()=>{if(reduced.matches){running=false;refresh()}});
-start('<h3>金色の点を追おう</h3><p>金色の点は注目する赤血球。ほかの点も同時に流れている。場所の名前を押すとそこで止まるよ。</p><h3>心臓を2回通る</h3><p>右心室 → 肺 → 左心房が肺循環。左心室 → 全身 → 右心房が体循環。左右は体を正面から見た向きだよ。</p><p>心臓から出るのが動脈、心臓に戻るのが静脈。肺動脈を流れる血液は酸素が少なく、肺静脈では多い。</p><p>青は酸素が少ないことを表す記号で、実際の血液は暗い赤色。交差点で血液は混ざらない。速さ・血管の太さ・心臓の形は模式的に示しているよ。</p>',({index:i})=>{
+start('<h3>金色の点を追おう</h3><p>「肺循環」「体循環」を押すと、それぞれの出発点から追えるよ。金色の点は注目する赤血球。ほかの点も同時に流れている。場所の名前を押すとそこで止まるよ。</p><h3>心臓を2回通る</h3><p>右心室 → 肺 → 左心房が肺循環。左心室 → 全身 → 右心房が体循環。左右は体を正面から見た向きだよ。</p><p>心臓から出るのが動脈、心臓に戻るのが静脈。肺動脈を流れる血液は酸素が少なく、肺静脈では多い。</p><p>青は酸素が少ないことを表す記号で、実際の血液は暗い赤色。交差点で血液は混ざらない。速さ・血管の太さ・心臓の形は模式的に示しているよ。</p>',({index:i})=>{
   const [name,,,note]=stops[i],next=stops[(i+1)%count][0];
-  model={rich:rich(i)};
+  // Flow inside either side of the heart joins the two circulations.
+  const route=i===0||i===5?'心臓の中':i<5?'肺循環':'体循環';
+  model={rich:rich(i),route};
+  circuits.forEach(b=>{
+    const start=+b.dataset.start;
+    const active=i>=start&&i<start+4;
+    b.classList.toggle('current',active);
+    if(active)b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+  });
   runButton.textContent=running?'Ⅱ 停止':'▶ 流す';
   cv.querySelectorAll('[data-stop]').forEach((el,j)=>el.classList.toggle('active',j===i));
   document.querySelector('.summary').dataset.note=note;
   positionCells();
   schedule();
-  return {summary:name+' → '+next,rows:[['出発点',name],['次の場所',next],['ここを出る血液',rich(i)?'酸素が多い':'酸素が少ない']],note};
+  return {summary:name+' → '+next,rows:[['今の経路',route],['出発点',name],['次の場所',next],['ここを出る血液',rich(i)?'酸素が多い':'酸素が少ない']],note};
 });
 actions.at(-1).onclick=()=>{locate(0);params.speed=1;flow=0;running=!reduced.matches;refresh()};

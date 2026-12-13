@@ -15,7 +15,10 @@ function travel(dir,button){
   },45);
 }
 const closer=action('近づける →',()=>{}),farther=action('← 離す',()=>{});
-document.getElementById('position').parentElement.after(closer,farther);
+const moves=document.createElement('div');
+moves.className='quick-actions';
+moves.append(closer,farther);
+document.getElementById('position').parentElement.after(moves);
 for(const b of [closer,farther]){
   b.dataset.label=b.textContent;
   b.onclick=()=>travel(b===closer?1:-1,b);
@@ -26,33 +29,103 @@ function flux(p,pole){
   const gap=(145-1.3*p)/65;
   return (pole?-1:1)/(1+gap*gap)**1.5;
 }
-start('<h3>磁界の変化に反応する</h3><p>磁石の外で磁力線はN極からS極へ。コイルを通り抜ける磁界が変わると、変化を打ち消す向きに電流が流れる。</p><p>同じ場所で速さだけを変えてみよう。速く動かすほど、巻き数を増やすほど、針の振れは大きい。</p><p>磁束を距離に応じてなめらかに変え、その時間変化と巻き数から誘導起電力を求める模型。抵抗は一定。N極の接近を右振れとし、手で動かしたときの表示は見やすく上限と余韻を設けた。静止中の極や巻き数の切り替えは別条件への変更。</p>',({pole,position:p,turns})=>{
+// In the positive direction the current rises along the front half-turns.
+// Seen from the magnet this is counterclockwise, so the near end is N.
+function winding(turns){
+  const n=3+2*turns,step=204/n;
+  let wire='M330 201',back='',front='';
+  const centers=[];
+  for(let j=0;j<n;j++){
+    const x=330+j*step;
+    const near=`C${x+step/6+23} 201 ${x+step/3+23} 75 ${x+step/2} 75`;
+    const far=`C${x+step*2/3-23} 75 ${x+step*5/6-23} 201 ${x+step} 201`;
+    wire+=near+far;
+    front+=`M${x} 201${near}`;
+    back+=`M${x+step/2} 75${far}`;
+    // Position on the upward part of this cubic, away from the field arrow.
+    const t=.64;
+    centers.push([x+step/2*t+69*t*(1-t),201-126*t*t*(3-2*t)]);
+  }
+  const leads='V324Q534 342 516 342H348Q330 342 330 324V201';
+  return {wire:wire+leads+'Z',front,back,centers,leads:'M534 201'+leads};
+}
+const coils=[0,1,2].map(winding);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let phase=0;
+function current(coil,direction){
+  if(!direction)return '';
+  // The offset persists across SVG redraws. The arrows follow the same sign
+  // as the moving dots, even if the pole or the direction of motion changes.
+  const step=reduced.matches?0:((phase+50)%100+100)%100-50;
+  const chevron=(x,y,dx,dy)=>{
+    dx*=direction;dy*=direction;
+    return path(`M${x-6*dx-8*dy} ${y-6*dy+8*dx}L${x+5*dx} ${y+5*dy}L${x-6*dx+8*dy} ${y-6*dy-8*dx}`,mint,5);
+  };
+  let v=path(coil.wire,mint,7,'none',`data-current="${direction}" stroke-dasharray="0.2 40" stroke-dashoffset="${-phase}"`);
+  // Give the narrow coil just one direction cue per two turns.
+  coil.centers.forEach(([x,y],i)=>{
+    if(i%2===0)v+=chevron(x,y,0,-1);
+  });
+  for(const [x,dy] of [[330,-1],[534,1]]){
+    // Travel along straight leads, then repeat. No motion in reduced mode.
+    const progress=reduced.matches?0:((phase+45)%90+90)%90-45;
+    v+=chevron(x,266+dy*progress,0,dy);
+  }
+  return '<g id="flow">'+v+chevron(432-step,342,-1,0)+'</g>';
+}
+function gauge(signal){
+  const angle=1.1*signal;
+  let v=box(355,224,154,135,'#122740',16,grey);
+  v+=path('M374 289A65 65 0 0 1 490 289',white,3);
+  for(let i=-4;i<=4;i++){
+    const a=i*1.1/4,u=Math.sin(a),w=-Math.cos(a);
+    v+=line(432+u*57,318+w*57,432+u*65,318+w*65,dim,2);
+  }
+  v+=txt(432,241,'0',white,18)+txt(378,307,'−',dim,20)+txt(486,307,'＋',dim,20);
+  return v+line(432,318,432+Math.sin(angle)*62,318-Math.cos(angle)*62,mint,5)+dot(432,318,7,mint)+txt(432,382,'検流計',white,21);
+}
+function field(end,pole){
+  const dir=pole?-1:1,center=end-58;
+  let v='';
+  for(const sign of [-1,1]){
+    v+=path(`M${end} 138C${end+66} ${138+sign*96} ${end-182} ${138+sign*96} ${end-116} 138`,blue+'bb',2.5);
+    v+=arrow(center+8*dir,138+sign*72,center-8*dir,138+sign*72,blue,3);
+  }
+  v+=box(end-116,110,58,56,pole?pink:blue,4)+box(end-58,110,58,56,pole?blue:pink,4);
+  v+=txt(end-87,138,pole?'N':'S','#081626',25)+txt(end-29,138,pole?'S':'N','#081626',25);
+  v+=arrow(pole?570:end+4,138,pole?end+4:570,138,blue,4);
+  v+=line(100,247,230,247,grey,6)+grip(center,247,'magnet',u=>params.position=clamp(Math.round((u-100)/1.3),0,100),gold,still);
+  return v+`<rect data-grip="magnet" x="${end-116}" y="110" width="116" height="56" fill="transparent" style="cursor:grab"/>`;
+}
+start(`<h3>磁石を近づけて、離してみよう</h3>
+<p>コイルを通る磁界が変わると、電流が流れるよ。この現象が<b>電磁誘導</b>で、流れる電流が<b>誘導電流</b>だよ。近くで止めても、磁界が変化しなければ電流は流れないよ。</p>
+<h3>2色の矢印を見分けよう</h3>
+<p>青は磁石がつくる磁界の向き。磁石の外ではN極からS極へ向かうよ。緑の点と矢印は、コイル・導線・検流計を通る電流の向きだよ。</p>
+<p>このつなぎ方では、N極を近づけると検流計の＋側から電流が入り、針は右に振れる。離すと逆向き。磁石の極を入れ替えても逆になるよ。</p>
+<p>同じ位置で比べると、磁石を速く動かすほど、またコイルの巻き数が多いほど針は大きく振れるよ。抵抗は同じとして、巻き数・針の振れ・磁力線は見やすく簡略化しているよ。</p>`,({pole,position:p,turns})=>{
   const now=performance.now(),dt=interval!==null?45:clamp(now-stamp,16,90);
   const emf=(flux(p,pole)-flux(previous,pole))*(turns+1)*45/dt;
-  const signal=clamp(emf*6,-1,1);
+  const direction=Math.sign(emf),approach=p>previous;
+  const signal=direction*Math.tanh(2.5*Math.sqrt(Math.abs(emf)));
+  if(!reduced.matches)phase+=direction*dt*.14;
   previous=p;stamp=now;
   clearTimeout(settle);
   if(signal)settle=setTimeout(still,170);
   closer.disabled=p===100;farther.disabled=p===0;
-  model={emf,flux:flux(p,pole)};
-  const x=158+1.3*p,dir=pole?-1:1;
-  let picture=txt(300,29,signal===0?'静止 → 電流なし':signal>0?'針は右へ →':'← 針は左へ',mint,24);
-  for(const r of [65,103]){
-    picture+=path(`M${x} 173C${x+67} ${173-r*1.3} ${x-180} ${173-r*1.3} ${x-116} 173M${x} 173C${x+67} ${173+r*1.3} ${x-180} ${173+r*1.3} ${x-116} 173`,blue+'99',2);
-    for(const sign of [-1,1])picture+=arrow(x-58+8*dir,173+sign*r*.975,x-58-8*dir,173+sign*r*.975,blue,2);
-  }
-  picture+=box(x-116,145,58,56,pole?pink:blue,4)+box(x-58,145,58,56,pole?blue:pink,4);
-  picture+=txt(x-88,173,pole?'N':'S','#081626',24)+txt(x-28,173,pole?'S':'N','#081626',24);
-  picture+=path('M335 173V292H458M411 173V255H550V292',dim,4);
-  for(let j=0;j<=4*(turns+1);j++)picture+=`<ellipse cx="${335+j*76/(4*(turns+1))}" cy="173" rx="16" ry="61" fill="none" stroke="${gold}" stroke-width="4"/>`;
-  picture+=arrow(pole?444:x+4,173,pole?x+4:444,173,blue,2+Math.abs(model.flux)*6);
-  picture+=txt(374,83,'コイル　'+(turns+1)*50+' 回',gold,19);
-  picture+=box(420,263,162,108,'#152941',15,grey)+path('M443 321 A65 65 0 0 1 559 321',white,3);
-  const needle=signal*1.08;
-  picture+=line(501,350,501+Math.sin(needle)*61,350-Math.cos(needle)*61,mint,5)+dot(501,350,7,mint);
-  picture+=txt(501,278,0,dim,15)+txt(440,342,'−',dim)+txt(562,342,'＋',dim)+txt(501,388,'検流計',dim,16);
-  picture+=line(100,307,230,307,grey,6)+grip(x-58,307,'magnet',u=>params.position=clamp(Math.round((u-100)/1.3),0,100),gold,still);
-  picture+=`<rect data-grip="magnet" x="${x-116}" y="145" width="116" height="56" fill="transparent" style="cursor:grab"/>`;
-  picture+=txt(165,357,'磁石を左右に動かそう',gold,20);
-  return {picture,summary:signal===0?'電流なし':signal>0?'右振れ →':'← 左振れ',rows:[['針の振れ（相対値）',round(signal*100)],['コイルを通る磁束（相対値）',round(model.flux,3)]],note:signal===0?'磁石が近くにあっても、動かなければ針は0。':'動きを止めるか、反対に動かすとどうなるかな？'};
+  model={emf,flux:flux(p,pole),signal,direction};
+  const coil=coils[turns],end=158+1.3*p;
+  const motion=direction?(pole?'S':'N')+'極を'+(approach?'近づける →':'離す ←'):'磁石を左右に動かそう';
+  const reading=direction>0?'右に振れる':direction<0?'左に振れる':'0（振れない）';
+  let picture=txt(163,28,motion,white,22)+txt(432,28,'コイル　'+(turns+1)*50+' 回',gold,21);
+  picture+=gauge(signal)+path(coil.leads,dim,5)+path(coil.back,'#946337',5)+field(end,pole);
+  picture+=path(coil.front,gold,6)+dot(365,342,8,'#122740',dim)+dot(499,342,8,'#122740',dim)+current(coil,direction);
+  picture+=arrow(pole?85:44,302,pole?44:85,302,blue,4)+txt(101,302,'磁石の磁界',blue,21,'start');
+  if(direction)picture+=arrow(direction>0?85:44,350,direction>0?44:85,350,mint,4);
+  else picture+=line(44,350,85,350,grey,4);
+  const circuit=direction>0?'右から左':direction<0?'左から右':'流れない';
+  picture+=txt(101,350,direction?'検流計の電流':'電流なし',direction?mint:dim,21,'start');
+  const summary=direction?'検流計で'+circuit+' ・ 針は'+(direction>0?'右':'左'):'静止中 ・ 電流なし';
+  cv.setAttribute('aria-description',summary);
+  return {picture,summary,rows:[['磁石の動き',direction?(approach?'近づく':'離れる'):'静止'],['検流計を通る電流',circuit],['針の動き',reading]],
+    note:direction?'反対に動かすと、緑の矢印と針の振れはどう変わる？':'磁石を止めると針は0。青い磁界の矢印は残るよ。'};
 });

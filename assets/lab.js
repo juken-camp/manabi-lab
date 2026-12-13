@@ -6,6 +6,7 @@
   const stage=$('.stage'), controls=$('.controls'), main=$('main'), header=$('header');
   const back=header.querySelector('.home');
   back.setAttribute('aria-label','教材一覧へ');
+  back.href='./#lesson-'+id;
   back.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>一覧</span>';
   header.insertAdjacentHTML('beforeend','<button id="wide" aria-pressed="false">大画面</button>');
   main.prepend(controls);

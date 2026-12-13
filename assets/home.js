@@ -1,7 +1,12 @@
 (() => {
-  const $=s=>document.querySelector(s);
-  const groups=['すべて','物理','化学','生物','地学','数学'];
-  const colors=['#6bf1d5','#75c8ff','#c6a2ff','#71e3af','#ffc47e','#ff9ea6','#ffad88'];
+  // Order by school topic, keeping closely related experiments side by side.
+  const sections=[
+    ['物理','#75c8ff','light lens sound pressure circuit heat induction force motion energy'],
+    ['化学','#c6a2ff','particle solubility equation mass electrolysis neutral battery'],
+    ['生物','#71e3af','photo blood mitosis gene'],
+    ['地学','#ffc47e','quake strata weather front sunpath stars sky moon eclipse venus solar'],
+    ['数学','#ff9ea6','number ratio balance journey graph moving chance similar circle pythagoras']
+  ];
   // The library asks one short question. The experiment keeps its full instructions.
   const prompts={
     heat:['電力を半分にして','時間を倍にすると？'],
@@ -31,7 +36,7 @@
     force:['力の向きを変えると','合力はどうなる？'],
     solar:['太陽を１周するのに','かかる時間は？'],
     motion:['台車が１秒ごとに','進む距離は？'],
-    induction:['磁石を遠ざけると','針はどちらへ？'],
+    induction:['磁石を遠ざけると','電流の向きは？'],
     equation:['反応の前後で','原子の数は合う？'],
     mass:['酸素を使い切る','金属の量は？'],
     electrolysis:['銅がつくのは','陽極と陰極のどっち？'],
@@ -47,41 +52,20 @@
     balance:['つり合いを保って','方程式を解ける？'],
     graph:['係数を変えると','放物線の開きは？']
   };
-  const fresh=new Set(['heat','ratio','journey','stars','sky','induction','equation','mass','electrolysis','mitosis','front','eclipse','similar','circle','pythagoras','moving','chance']);
-  const filters=$('#fields'),grid=$('#grid'),query=$('#query'),grade=$('#grade');
-  const normalize=s=>s.normalize('NFKC').trim().toLowerCase();
-  let field=0;
-  groups.forEach((g,i)=>{
-    const button=document.createElement('button');
-    button.textContent=g;
-    button.onclick=()=>{field=i;render()};
-    filters.append(button);
-  });
-  function render(){
-    const keywords=normalize(query.value).split(/\s+/);
-    const results=Lessons.filter(l=>(field===0||l.field===groups[field])&&
-      (!grade.value||l.grades.includes(+grade.value))&&
-      keywords.every(k=>normalize([l.field,l.title,l.tags,l.task,prompts[l.id]?.join(''),...l.grades.map(g=>'中'+g)].join(' ')).includes(k)));
-    $('#total').textContent=results.length+'件';
-    [...filters.children].forEach((b,i)=>b.setAttribute('aria-pressed',field===i));
-    $('#empty').hidden=results.length>0;
-    $('#empty p').textContent='一致する教材がありません。条件を変えてみよう。';
-    grid.innerHTML=results.map(l=>{
-      const prompt=(prompts[l.id]||[l.task]).map(s=>'<span>'+s+'</span>').join('');
-      const color=colors[groups.indexOf(l.field)];
-      return `<a href="${l.id}.html" class="card" style="--accent:${color}">
-        <div class="art">${illustration(l.id,color)}${fresh.has(l.id)?'<span class="new">新着</span>':''}<span class="meta">${l.field}　中${l.grades.join('・')}</span></div>
-        <div class="caption"><h3>${l.title}</h3><span class="go">↗</span>
-        <p>${prompt}</p>
+  const lessons=new Map(Lessons.map(l=>[l.id,l]));
+  document.getElementById('grid').innerHTML=sections.map(([field,color,order],index)=>{
+    const cards=order.split(' ').map(id=>{
+      const {title,task}=lessons.get(id);
+      const prompt=(prompts[id]||[task]).map(s=>`<span>${s}</span>`).join('');
+      return `<a href="${id}.html" id="lesson-${id}" class="card">
+        <div class="art">${illustration(id,color)}</div>
+        <div class="caption"><h3>${title}</h3><span class="go" aria-hidden="true">↗</span>
+          <p>${prompt}</p>
         </div></a>`;
     }).join('');
-    history.replaceState({field,query:query.value,grade:grade.value},'');
-  }
-  if(history.state){
-    field=groups[history.state.field]&&history.state.field||0;query.value=history.state.query||'';grade.value=history.state.grade||'';
-  }
-  query.oninput=grade.onchange=render;
-  $('#empty button').onclick=()=>{field=0;query.value=grade.value='';render()};
-  addEventListener('pageshow',render);
-  render();
+    return `<section aria-labelledby="subject-${index}" style="--accent:${color}">
+      <h2 id="subject-${index}">${field}</h2>
+      <div class="subject-grid">${cards}</div>
+    </section>`;
+  }).join('');
 })();

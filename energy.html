@@ -67,7 +67,7 @@ let mode='coaster', h0=8, a0=50, m=1, fric=false;
 let heat=0;                       // 熱になった分 [J]
 let st=null;                      // モードごとの状態
 const PXM=28, GY=370;             // 1m=28px, 地面y
-const W2X=x=>30+x/24*420, H2Y=h=>GY-h*PXM;
+const W2X=x=>57+x/24*394, H2Y=h=>GY-h*PXM;
 
 /* --- コースターの線路 h(x) [m], x:0..24 --- */
 function trackH(x){
@@ -193,8 +193,8 @@ function hRuler(){
   ctx.strokeStyle='rgba(120,150,210,.25)';ctx.lineWidth=1;
   for(const hh of [0,2,4,6,8,10]){
     const y=H2Y(hh);
-    ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(26,y);ctx.lineTo(460,y);ctx.stroke();ctx.setLineDash([]);
-    txt(hh+'m',22,y,{size:9.5,color:'#5d6a88',align:'right',mono:true});
+    ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(47,y);ctx.lineTo(460,y);ctx.stroke();ctx.setLineDash([]);
+    txt(hh+'m',41,y,{size:17,color:'#a1b4d3',align:'right',mono:true});
   }
 }
 function drawScene(dt){
@@ -219,7 +219,7 @@ function drawScene(dt){
     const sx=W2X(startX(h0)),sy=H2Y(h0);
     ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(245,166,35,.55)';ctx.lineWidth=1.2;
     ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(170,sy);ctx.stroke();ctx.setLineDash([]);
-    txt('スタート '+h0.toFixed(1)+'m',172,sy-1,{size:10,color:'#ffce7a',align:'left'});
+    txt('スタート '+h0.toFixed(1)+'m',170,sy-16,{size:17,color:'#ffce7a',align:'left'});
     // ボール
     const bx=W2X(st.x),by=H2Y(trackH(st.x))-10;
     st.trail.push({x:bx,y:by});if(st.trail.length>22)st.trail.shift();
@@ -243,7 +243,7 @@ function drawScene(dt){
     const hMax=3*(1-Math.cos(A)),yS=yLow-hMax*60;
     ctx.strokeStyle='rgba(245,166,35,.5)';
     ctx.beginPath();ctx.moveTo(px-150,yS);ctx.lineTo(px+150,yS);ctx.stroke();ctx.setLineDash([]);
-    txt('はじめの高さ',px-152,yS-9,{size:10,color:'#ffce7a',align:'left'});
+    txt('はじめの高さ',px-152,yS-20,{size:17,color:'#ffce7a',align:'left'});
     // 糸＋おもり
     const bx=px+Math.sin(st.th)*Lp, by=py+Math.cos(st.th)*Lp;
     st.trail.push({x:bx,y:by});if(st.trail.length>26)st.trail.shift();
@@ -258,7 +258,7 @@ function drawScene(dt){
     ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(159,240,251,.6)';ctx.lineWidth=1.2;
     ctx.beginPath();ctx.moveTo(bx,by+14);ctx.lineTo(bx,yLow);ctx.stroke();ctx.setLineDash([]);
     ball(bx,by,12,clamp(en.v/8,0,1));
-    txt('h='+en.h.toFixed(2)+'m',bx,by+(by<yLow-26?26:-24),{size:10,color:'#9ff0fb',mono:true});
+    txt('高さ '+en.h.toFixed(2)+' m',px,yLow+40,{size:17,color:'#9ff0fb'});
   }
   else{ // 落下
     hRuler();
@@ -267,7 +267,7 @@ function drawScene(dt){
     const dx=240,dy=H2Y(h0);
     ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(245,166,35,.55)';ctx.lineWidth=1.2;
     ctx.beginPath();ctx.moveTo(150,dy);ctx.lineTo(330,dy);ctx.stroke();ctx.setLineDash([]);
-    txt('スタート '+h0.toFixed(1)+'m',334,dy,{size:10,color:'#ffce7a',align:'left'});
+    txt('スタート '+h0.toFixed(1)+'m',311,dy-14,{size:17,color:'#ffce7a',align:'left'});
     const by=H2Y(st.y)-11;
     st.trail.push({x:dx,y:by});if(st.trail.length>14)st.trail.shift();
     trail(st.trail,9);
@@ -284,8 +284,7 @@ function drawScene(dt){
 function drawBars(){
   const en=energies(),E=Math.max(E0(),0.001);
   const bx0=496,bw=40,gap=14,baseY=348,maxH=240;
-  txt('エネルギー',bx0+ (bw*3+gap*2)/2,46,{size:12,w:700,color:'#c8d0e4'});
-  txt('ENERGY [J]',bx0+(bw*3+gap*2)/2,62,{size:8.5,color:'#5d6a88',mono:true});
+  txt('エネルギー (J)',570,47,{size:20,w:700,color:'#e1ebfe'});
   const items=[
     {v:en.U,c0:'#7a5a10',c1:'#ffce7a',lab:'位置',col:'#ffce7a'},
     {v:en.K,c0:'#1d6671',c1:'#9ff0fb',lab:'運動',col:'#9ff0fb'},
@@ -295,7 +294,7 @@ function drawBars(){
   const yE=baseY-maxH;
   ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(245,166,35,.65)';ctx.lineWidth=1.4;
   ctx.beginPath();ctx.moveTo(bx0-12,yE);ctx.lineTo(bx0+bw*3+gap*2+12,yE);ctx.stroke();ctx.setLineDash([]);
-  txt('はじめの合計 '+E.toFixed(0)+'J',bx0+(bw*3+gap*2)/2,yE-11,{size:9.5,color:'#f5a623'});
+  txt('はじめ '+E.toFixed(1)+' J',bx0+(bw*3+gap*2)/2,yE-20,{size:17,color:'#ffce7a'});
   items.forEach((it,i)=>{
     const x=bx0+i*(bw+gap),h=clamp(it.v/E,0,1)*maxH;
     ctx.fillStyle='rgba(255,255,255,.045)';rrect(ctx,x,baseY-maxH,bw,maxH,6);ctx.fill();
@@ -306,14 +305,16 @@ function drawBars(){
       ctx.save();ctx.shadowColor=it.c1;ctx.shadowBlur=10;ctx.globalAlpha=.4;
       rrect(ctx,x,baseY-h,bw,Math.min(6,h),3);ctx.fillStyle=it.c1;ctx.fill();ctx.restore();
     }
-    if(h>maxH-26)txt(it.v.toFixed(1),x+bw/2,baseY-h+14,{size:10.5,color:'#241803',w:600,mono:true});
-    else txt(it.v.toFixed(1),x+bw/2,baseY-h-10,{size:10.5,color:it.col,mono:true});
-    txt(it.lab,x+bw/2,baseY+13,{size:11,color:'#c8d0e4'});
+    if(VST.s>=.85){
+      if(h>maxH-26)txt(it.v.toFixed(1),x+bw/2,baseY-h+14,{size:10.5,color:'#241803',w:600,mono:true});
+      else txt(it.v.toFixed(1),x+bw/2,baseY-h-10,{size:10.5,color:it.col,mono:true});
+    }
+    txt(it.lab,x+bw/2,baseY+21,{size:20,color:it.col,w:700});
   });
   // 合計＝位置＋運動＋熱
   const sum=en.U+en.K+en.Q;
-  txt('合計 '+sum.toFixed(1)+' J',bx0+(bw*3+gap*2)/2,baseY+34,{size:11,w:700,color:'#e8ecf6'});
-  txt(fric?'摩擦あり：熱に変わるが合計は同じ':'摩擦なし：位置＋運動はいつも一定',bx0+(bw*3+gap*2)/2,baseY+52,{size:9,color:'#8893ad'});
+  txt('合計 '+sum.toFixed(1)+' J',bx0+(bw*3+gap*2)/2,baseY+57,{size:18,w:700,color:'#e8ecf6'});
+  txt(fric?'摩擦あり ・ 熱も合わせると一定':'摩擦なし ・ 位置と運動の合計は一定',237,49,{size:20,color:'#d3e3f7'});
 }
 function drawSim(dt){
   if(!paused)phys(dt);
@@ -328,15 +329,14 @@ function drawSim(dt){
 function dataHTML(){
   const mn={coaster:'コースター',pend:'ふりこ',fall:'自由落下'}[mode];
   return `<div class="meter"><span class="k">モード</span><span class="v jp amber">${mn}</span></div>
-  <div class="meter"><span class="k">高さ h</span><span class="v"><span id="dH">0.00</span> <small>m</small></span></div>
-  <div class="meter"><span class="k">速さ v</span><span class="v big"><span id="dV">0.00</span> <small>m/s</small></span></div>
+  <div class="meter"><span class="k">高さ</span><span class="v"><span id="dH">0.00</span> <small>m</small></span></div>
+  <div class="meter"><span class="k">速さ</span><span class="v big"><span id="dV">0.00</span> <small>m/s</small></span></div>
   <div class="sub2">エネルギー [J]</div>
-  <div class="meter"><span class="k">位置エネルギー U</span><span class="v amber"><span id="dU">0.0</span></span></div>
-  <div class="meter"><span class="k">運動エネルギー K</span><span class="v"><span id="dK">0.0</span></span></div>
+  <div class="meter"><span class="k">位置エネルギー</span><span class="v amber"><span id="dU">0.0</span></span></div>
+  <div class="meter"><span class="k">運動エネルギー</span><span class="v"><span id="dK">0.0</span></span></div>
   <div class="meter"><span class="k">熱になった分</span><span class="v" style="color:#ff9a8a"><span id="dQ">0.0</span></span></div>
-  <div class="meter"><span class="k">力学的エネルギー U＋K</span><span class="v big"><span id="dE">0.0</span></span></div>
-  <div class="formula"><div class="eq">U = <b>m</b>g<b>h</b>　K = ½<b>m</b>v²</div>
-    <div class="lab">位置 U ・ 運動 K （g＝9.8 N/kg）</div></div>`;
+  <div class="meter"><span class="k">力学的エネルギー</span><span class="v big"><span id="dE">0.0</span></span></div>
+  <div class="note">位置エネルギーと運動エネルギーを合わせたものが<b>力学的エネルギー</b>。摩擦を切って、2本の棒の合計に注目しよう。</div>`;
 }
 function updateData(){
   if(!document.getElementById('dH')){document.getElementById('panelbody').innerHTML=dataHTML();return;}
@@ -347,16 +347,13 @@ function updateData(){
 }
 function exHTML(){
   return `<div class="ex">
-  <h3>2つのエネルギーが入れかわる</h3>
-  <p>高いところにある物体は<b>位置エネルギー</b>を、動いている物体は<b>運動エネルギー</b>をもちます。コースターが坂を下ると、位置が減ったぶんだけ運動が増える——棒グラフが入れかわるのを見てください。</p>
-  <div class="pt">位置エネルギーは<b>高さに比例</b>、<b>質量に比例</b>（U＝mgh）。</div>
-  <div class="pt">運動エネルギーは<b>速さの2乗に比例</b>、質量に比例（K＝½mv²）。</div>
-  <div class="pt">摩擦がなければ <b>U＋K＝一定</b>。これを<b>力学的エネルギー保存（の法則）</b>という。</div>
-  <h3>摩擦があると？</h3>
-  <p>摩擦や空気抵抗があると、力学的エネルギーの一部が<b>熱</b>などに変わって U＋K は減っていきます。ただし熱もふくめた<b>エネルギー全体の合計</b>は変わりません（エネルギー保存）。</p>
-  <div class="pt">ふりこのおもりは、<b>はじめと同じ高さ</b>までしか上がれない。</div>
-  <div class="pt">コースターは、スタートより<b>高い丘はこえられない</b>。スタートを5mにして試してみよう（5.5mの丘で戻される）。</div>
-  <div class="note">速さが2倍になると運動エネルギーは<b>4倍</b>。自動車のブレーキの距離が速さの2乗で伸びるのも同じ理由です。</div>
+  <h3>高さと速さを比べよう</h3>
+  <p>同じ物体なら、<b>高いところ</b>にあるほど位置エネルギーが大きく、<b>速く動く</b>ほど運動エネルギーが大きいよ。高さや速さが同じなら、質量の大きい物体ほどそれぞれのエネルギーも大きくなるよ。</p>
+  <h3>摩擦を切ってみよう</h3>
+  <p>下るときは位置エネルギーが減り、その分だけ運動エネルギーが増える。上るときは逆だよ。2つの合計が一定に保たれることを<b>力学的エネルギーの保存</b>というよ。</p>
+  <p>コースターの出発点を5 mにすると、5.5 mの丘の途中で引き返すよ。出発点をもっと高くするとどうなるかな？</p>
+  <h3>摩擦を入れると？</h3>
+  <p>力学的エネルギーの一部が熱に変わるから、上がれる高さがだんだん低くなるよ。熱をふくめたエネルギーの合計は変わらないよ。</p>
   </div>`;
 }
 
@@ -379,7 +376,7 @@ resetSim();
 
 /* ===== 起動 ===== */
 resize();renderPanel();requestAnimationFrame(loop);
-window.observation=()=>'速さ '+energies().v.toFixed(1)+' m/s';
+window.observation=()=>{const en=energies();return '高さ '+en.h.toFixed(1)+' m ・ 速さ '+en.v.toFixed(1)+' m/s'};
 </script>
 </body>
 </html>
