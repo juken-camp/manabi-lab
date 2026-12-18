@@ -42,6 +42,15 @@ start('<h3>同じ目盛りで比べよう</h3><p>y ＝ ax² の頂点はいつ�
   const curve=(f,color,style='')=>path('M'+times(201,i=>X(i/20-5)+' '+Y(f(i/20-5))+' '),color,style?3:4,'none',style);
   if(power&&compare)picture+=curve(u=>u*u,gold,dash);
   picture+=curve(fn,mint)+'</g>';
+  if(!power){
+    // Follow the selected point with a one-unit step inside the visible axes.
+    const start=clamp(x,-5,4);
+    const x0=[start,start-1,0].find(u=>u>=-5&&Math.max(Math.abs(fn(u)),Math.abs(fn(u+1)))<=limit);
+    const x1=x0+1,y0=Y(fn(x0)),y1=Y(fn(x1));
+    picture+=line(X(x0),y0,X(x1),y0,gold,4)+line(X(x1),y0,X(x1),y1,blue,4);
+    picture+=dot(X(x0),y0,4,gold)+dot(X(x1),y1,4,blue);
+    picture+=txt(373,26,'x ＋1',gold,19)+txt(495,26,'y '+(a<0?'− ':'＋ ')+Math.abs(a),blue,19);
+  }
   if(power)picture+=dot(300,191,5,white);
   else if(roots.length&&Math.abs(roots[0])<=5)picture+=dot(X(roots[0]),191,6,gold);
   const beyond=Math.abs(y)>limit,py=Y(clamp(y,-limit,limit));

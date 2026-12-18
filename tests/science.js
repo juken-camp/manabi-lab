@@ -407,6 +407,12 @@
       for(const [type,disc,offset,phase] of [[0,0,0,'金環日食'],[0,1,0,'皆既日食'],[0,0,10,'部分日食'],[0,0,31,'日食なし'],[1,1,26.5,'皆既月食'],[1,1,27,'部分月食'],[1,1,57.5,'半影月食'],[1,1,89.5,'月食なし']]){
         Object.assign(params,{type,disc,offset,travel:0});refresh();
         if(model.phase!==phase)throw Error(model.phase+' != '+phase);
+        const position=name=>+Array.from(cv.querySelectorAll('text')).find(t=>t.textContent===name).getAttribute('x');
+        const order=type?['太陽','地球','月']:['太陽','月','地球'];
+        if(!(position(order[0])<position(order[1])&&position(order[1])<position(order[2])))throw Error('eclipse alignment');
+        if(!cv.textContent.includes(type?'地球の影':'月の影')||!cv.textContent.includes(phase))throw Error('shadow or phase');
+        Object.assign(params,{travel:-offset,offset:0});refresh();
+        if(model.phase!==phase)throw Error('horizontal offset');
       }break;
     case 'circle':
       for(const arc of [20,40,120,179,180,181,240,270,300,340])for(const point of [-100,-30,0,45,100]){
@@ -426,7 +432,10 @@
       }break;
     case 'pythagoras':
       for(let a=2;a<=9;a++)for(let b=2;b<=9;b++){
-        Object.assign(params,{a,b});refresh();close(model.c,Math.hypot(a,b));
+        for(const proof of [0,1]){
+          Object.assign(params,{a,b,proof});refresh();close(model.c,Math.hypot(a,b));
+          if(proof&&cv.querySelectorAll('g path').length!==9)throw Error('rearranged triangles');
+        }
       }break;
     case 'moving':
       for(const pace of [0,1])for(const [d,A] of [[0,0],[3,9],[7,21],[12,21],[13,21],[18,6],[20,0]]){

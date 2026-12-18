@@ -165,7 +165,16 @@ function airDots(x0,x1,y0,y1,freq,amp){
   for(let bx=x0;bx<=x1;bx+=13){
     const dx=A*Math.sin(TAU*(T*freq/250 - (bx-x0)/lam));
     const alpha=0.35+0.45*(0.5+0.5*Math.cos(TAU*((bx-x0)/lam - T*freq/250))); // 密なところを明るく
+    // Track one particle at its fixed equilibrium position.
+    const tracked=bx===x0+16*13;
+    if(tracked){
+      ctx.globalAlpha=1;
+      ctx.fillStyle='#ffce7a';
+      ctx.beginPath();ctx.arc(bx+dx,y0+48,6,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(159,240,251,.8)';
+    }
     for(let by=y0;by<=y1;by+=16){
+      if(tracked&&by===y0+48)continue;
       const jit=((bx*7+by*13)%9)-4;
       ctx.globalAlpha=alpha;
       ctx.beginPath();ctx.arc(bx+dx,by+jit*0.6,2.1,0,TAU);ctx.fill();
@@ -175,12 +184,16 @@ function airDots(x0,x1,y0,y1,freq,amp){
 }
 
 function drawWaveMode(){
-  txt('空気のようす（粒は左右にゆれるだけ。波が右へ伝わる）',330,52,{size:11,color:'#c8d0e4'});
+  txt('音は右へ伝わる',215,47,{size:22,w:700,color:'#9ff0fb'});
+  arrow(316,47,578,47,{color:'#9ff0fb',w:4,head:14});
   speaker(96,140,am);
   airDots(140,600,90,190,fq,am);
-  scopeBox(140,250,460,150,'オシロスコープの波形（横幅 0.01 秒・スロー表示）');
-  trace(140,250,460,150,fq,am,'#9ff0fb',true);
-  txt(`${fq} Hz ・ 1秒間に${fq}回振動`,370,422,{size:11,color:'#8893ad',mono:false});
+  arrow(348,193,348,155,{color:'#ffce7a',w:2,flat:true});
+  txt('黄色の粒はその場で左右に振動',348,214,{size:20,w:700,color:'#ffce7a'});
+  scopeBox(106,264,494,122,'');
+  txt('同じ時間で波を数える',106,246,{size:18,color:'#d1e3fc',align:'left'});
+  trace(106,264,494,122,fq,am,'#9ff0fb',true);
+  txt(`0.01秒で ${fq/100} 回  →  1秒で ${fq} 回`,350,415,{size:21,w:700,color:'#c7def7'});
 }
 function drawCompMode(){
   scopeBox(150,66,450,128,'');
