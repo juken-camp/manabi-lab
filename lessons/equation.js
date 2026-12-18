@@ -9,7 +9,7 @@ const recipes=[
 const colors={H:white,O:pink,N:blue,C:'#ad9bdd'};
 function molecule(x,y,str){
   const points=str.length===2?[[-10,0],[10,0]]:str==='OCO'?[[-21,0],[0,0],[21,0]]:str==='OHH'?[[0,-6],[-16,8],[16,8]]:[[0,-9],[-18,5],[18,5],[0,12]];
-  return points.map(([u,v],i)=>dot(x+u,y+v,11,colors[str[i]],'#122133')+txt(x+u,y+v,str[i],'#112039',14)).join('');
+  return points.map(([u,v],i)=>orb(x+u,y+v,11,colors[str[i]])+txt(x+u,y+v,str[i],'#112039',14)).join('');
 }
 start('<h3>数字を置く場所が大切</h3><p>式の前の数字は分子の数。数字の1は書かない。右下の小さい数字は1つの分子に含まれる原子の数。</p><p>反応の前後で原子の種類と数は変わらない。分子の組み合わせが変わる。すべてそろったら、いちばん小さい整数の比で表そう。</p><p>図は原子の数を数えるための模型。分子の立体構造や反応条件は省略している。</p>',({reaction,first,second,product})=>{
   const [names,strings,solution]=recipes[reaction],counts=[first,second,product],centers=[96,288,504];
@@ -18,7 +18,7 @@ start('<h3>数字を置く場所が大切</h3><p>式の前の数字は分子の�
   const totals=elements.map(el=>strings.map((s,i)=>[...s].filter(e=>e===el).length*counts[i]));
   const balanced=totals.every(([a,b,c])=>a+b===c),minimal=solution.every((v,i)=>v===counts[i]);
   model={balanced,minimal,totals};
-  let picture=txt(192,33,'＋',white,26)+txt(396,33,'→',white,27);
+  let picture=orbLighting+txt(192,33,'＋',white,26)+txt(396,33,'→',white,27);
   centers.forEach((x,i)=>{
     controls.querySelectorAll('.sl label')[i].textContent=names[i]+' の分子';
     picture+=txt(x,33,labels[i],i===2?mint:blue,27)+box(x-81,63,162,128,'#13263c',14,grey);

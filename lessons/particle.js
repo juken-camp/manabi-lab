@@ -13,7 +13,7 @@ start('<h3>平らな区間を見つけよう</h3><p>氷がとけるときも水�
   const ice=Math.round(36*clamp((376-q)/334,0,1));
   model={temp,gas,ice};
   const X=x=>294+x*.09,Y=y=>290-y*1.75;
-  let picture=txt(300,33,phase+'　'+round(temp)+' ℃',mint,25)+box(24,76,226,238,'#102440',16,grey);
+  let picture=orbLighting+txt(300,33,phase+'　'+round(temp)+' ℃',mint,25)+box(24,76,226,238,'#102440',16,grey);
   // The colour on each plateau matches the state that forms there.
   for(const [start,end,tempY,name,color] of [[42,376,0,'とける',blue],[796,3053,100,'沸騰する',gold]]){
     const active=q>=start&&q<end;
@@ -27,7 +27,7 @@ start('<h3>平らな区間を見つけよう</h3><p>氷がとけるときも水�
     const x=solid?52+j%6*34:vapor?49+j%6*35:67+j%6*28+Math.sin(j*17)*3;
     const y=solid?293-Math.floor(j/6)*28-4:vapor?96+Math.floor((35-j)/6)*34:293-Math.floor(j/6)*28+Math.cos(j*53)*2;
     const d=solid?1:vapor?9:3, speed=solid?.9:vapor?.54:1.4-temp*.006;
-    return `<g style="--dx:${j%2?d:-d}px;--dy:${d}px;animation:drift ${speed}s -${j*.31}s ease-in-out infinite alternate">`+dot(x,y,8,solid?white:vapor?gold:blue)+dot(x-2,y-3,2.5,'#ffffff99')+'</g>';
+    return `<g style="--dx:${j%2?d:-d}px;--dy:${d}px;animation:drift ${speed}s -${j*.31}s ease-in-out infinite alternate">`+orb(x,y,8,solid?white:vapor?gold:blue)+'</g>';
   });
   for(const y of [-20,0,100,120])picture+=line(294,Y(y),574,Y(y),grey,1)+txt(y<=0?269:286,Y(y),y,dim,14,'end');
   picture+=txt(300,68,'℃',dim,15)+line(294,76,294,330)+line(294,330,574,330);

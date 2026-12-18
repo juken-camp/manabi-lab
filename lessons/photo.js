@@ -7,18 +7,28 @@ start('<h3>昼でも呼吸している</h3><p>葉緑体では、光のエネル�
   model={production,net};
   const direction=net>0?'吸収':net<0?'放出':'出入りなし';
   let picture=txt(300,27,'二酸化炭素の出入り（相対量）',white,21);
-  const sun=light?gold:grey;
-  if(light)picture+=dot(300,97,14+light/10,sun)+times(12,i=>{
-    const a=i*Math.PI/6;return line(300+29*Math.cos(a),97+29*Math.sin(a),300+40*Math.cos(a),97+40*Math.sin(a),sun,3)
-  });
+  picture+=`<defs>
+    <linearGradient id="blade" x1="0" y1="0" x2="1" y2=".7">
+      <stop stop-color="#196344"/><stop offset=".48" stop-color="#68c65c"/><stop offset=".51" stop-color="#268553"/><stop offset="1" stop-color="#094733"/>
+    </linearGradient>
+    <radialGradient id="lightSource"><stop stop-color="#fffce0"/><stop offset=".37" stop-color="#ffce63"/><stop offset=".42" stop-color="#ffa918" stop-opacity=".52"/><stop offset="1" stop-color="#ffab19" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  if(light)picture+=dot(300,95,28+light*.24,'url(#lightSource)');
   else picture+=txt(300,99,'光なし',dim,20);
   for(const [x,n,c,label] of [[22,production,mint,'光合成で吸収'],[375,respiration,gold,'呼吸で放出']]){
     picture+=txt(x+99,69,label+'  '+n,c,20)+box(x,94,200,17,grey,5);
     if(n)picture+=box(x,94,n*25,17,c,5);
   }
   picture+=line(35,146,565,146,grey,1);
-  picture+=path('M286 309Q155 206 368 150Q392 308 286 309Z','#91f5ab',3,'#178458')+
-    path('M253 337Q300 278 350 177M284 290L268 245M299 263L347 243M318 229L302 202','#aeffc0',4);
+  picture+=`<g opacity="${.67+.33*light/100}">
+    <path d="M277 308C208 211 295 185 371 152C375 229 367 314 277 308Z" fill="url(#blade)" stroke="#8ed882" stroke-width="2"/>
+    <g stroke-linecap="round" fill="none">
+      <path d="M253 337Q273 317 302 262T362 165" stroke="#caee90" stroke-width="5"/>
+      <path d="M284 295Q263 269 263 245M295 274Q275 243 281 213M310 248Q299 219 309 196M329 215L334 185
+               M284 295Q326 289 345 266M295 274Q339 263 354 239M310 248Q343 235 361 212M329 215L359 190"
+            stroke="#c1ed8a" stroke-opacity=".78" stroke-width="2.6"/>
+    </g>
+  </g>`;
   picture+=txt(115,181,'二酸化炭素',gold,20)+txt(482,181,'酸素',blue,20);
   const exchange=net>0?['吸収','放出']:net<0?['放出','吸収']:['差し引き 0','差し引き 0'];
   picture+=txt(115,303,exchange[0],gold,22)+txt(482,303,exchange[1],blue,22);

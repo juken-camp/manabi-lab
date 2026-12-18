@@ -122,6 +122,15 @@ function stat(x,y,w,label,value,color=mint){
 function polygon(points,c,opacity='22'){
   return path('M'+points.map(p=>p.join(' ')).join('L')+'Z',c,3,c+opacity);
 }
+// Reuse the same shading on each coloured ball. Keep the definition
+// in the lesson SVG so it travels with a recorded comparison frame.
+const orbLighting=`<defs><radialGradient id="orbLight" fx=".28" fy=".23" r=".54">
+  <stop stop-color="#ffffff" stop-opacity=".78"/>
+  <stop offset=".31" stop-color="#ffffff" stop-opacity=".15"/>
+  <stop offset=".5" stop-color="#24344a" stop-opacity="0"/>
+  <stop offset=".94" stop-color="#071021" stop-opacity=".46"/>
+  <stop offset="1" stop-color="#071021" stop-opacity=".14"/>
+</radialGradient></defs>`;
 function orb(x,y,r,c){
-  return dot(x,y,r,c)+dot(x-r*.29,y-r*.34,r*.32,'#ffffff50');
+  return dot(x,y,r,c)+dot(x,y,r,'url(#orbLight)');
 }

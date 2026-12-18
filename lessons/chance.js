@@ -19,7 +19,7 @@ start('<h3>1回ずつ、玉を戻そう</h3><p>どの玉も同じ確率で選ば
   const n=params.trials,p=red/10,f=n?hits/n:null;
   model={n,p,hits,f};
   for(const button of actions.slice(0,5))button.disabled=n>=10000;
-  let picture=txt(125,34,'袋の中',dim)+txt(404,34,'直近の結果 →',dim);
+  let picture=orbLighting+txt(125,34,'袋の中',dim)+txt(404,34,'直近の結果 →',dim);
   picture+=box(28,54,194,86,'#172b45',20,grey)+times(10,i=>orb(60+i%5*32,80+Math.floor(i/5)*34,13,i<red?pink:blue));
   picture+=times(10,i=>i<recent.length?orb(268+i*32,94,13,recent[i]?pink:blue):dot(268+i*32,94,10,grey));
   picture+=txt(128,169,'確率 '+red*10+'%',gold,22)+txt(414,169,n?'赤 '+hits+' / '+n+' 回':'まず 1 回 引こう',pink,21);

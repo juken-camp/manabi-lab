@@ -8,11 +8,14 @@ start('<h3>イオンの行き先を見よう</h3><p>水に溶けると電離す�
   const n=params.step=Math.min(params.step,units),rem=units-n;
   const cath=polarity?483:117,an=600-cath,cu='#ffa774',cl='#c9eb77';
   model={cu:rem,cl:2*rem,deposit:n,gas:n,electrons:2*n};
-  let picture=box(52,152,496,199,blue+'19',9)+line(52,152,548,152,blue,3)+path('M52 115V338Q52 351 65 351H535Q548 351 548 338V115',dim,4);
+  let picture=orbLighting+`<defs>
+    <linearGradient id="carbon"><stop stop-color="#1e2b3b"/><stop offset=".24" stop-color="#68788a"/><stop offset=".68" stop-color="#35465c"/><stop offset="1" stop-color="#1c293a"/></linearGradient>
+    <linearGradient id="solution" x2="0" y2="1"><stop stop-color="#4ebef3" stop-opacity=".3"/><stop offset="1" stop-color="#224e81" stop-opacity=".33"/></linearGradient>
+  </defs>`+box(52,152,496,199,'url(#solution)',9)+line(63,158,63,326,'#bef0ff55',4)+line(536,158,536,326,'#bef0ff33',3)+line(52,152,548,152,blue,3)+path('M52 115V338Q52 351 65 351H535Q548 351 548 338V115',dim,4);
   picture+=path('M117 100V33H483V100',dim,4)+box(222,11,156,44,'#1d324c',10,grey)+txt(300,33,'直流電源');
   for(const x of [cath,an]){
     const neg=x===cath,col=neg?cu:cl;
-    picture+=box(x-17,96,34,213,'#304054',5,dim)+box(x-64,56,128,39,'#14253c',9)+txt(x,75,neg?'− 陰極':'＋ 陽極',col,20);
+    picture+=box(x-17,96,34,213,'url(#carbon)',5,dim)+box(x-64,56,128,39,'#14253c',9)+txt(x,75,neg?'− 陰極':'＋ 陽極',col,20);
     picture+=txt(x,374,neg?'銅 Cu':'塩素 Cl₂',col,20);
     if(rem)picture+=arrow(x+(x<300?130:-130),124,x+(x<300?45:-45),124,col);
   }

@@ -9,7 +9,12 @@ action('子を100個、予想と比べる',()=>{
   for(let i=0;i<100;i++)sample.round+=Number(Math.random()<model.prob);
 });
 start('<h3>1つずつ受け継ぐ</h3><p>エンドウの種子の形に注目。Aは丸、aはしわに関係する。Aaでも丸になるので、丸は顕性形質、しわは潜性形質。</p><p>生殖細胞には対のうち一方だけが入る。表の縦と横から1つずつ組み合わせてみよう。</p><p>1遺伝子の完全顕性を仮定。表の4マスは同じ確率。顕性と潜性は、優劣や多さを表さない。</p>',({first,second})=>{
-  let picture=txt(332,26,'親① '+genes[first]+' から1つ',mint,20)+txt(72,202,'親②',gold)+txt(72,229,genes[second],gold,21)+txt(72,256,'から1つ',gold);
+  let picture=`<defs>
+    <radialGradient id="pea" fx=".26" fy=".21" r=".54">
+      <stop stop-color="#f5ffbf"/><stop offset=".38" stop-color="#cce67a"/>
+      <stop offset=".77" stop-color="#91b744"/><stop offset="1" stop-color="#496b27"/>
+    </radialGradient>
+  </defs>`+txt(332,26,'親① '+genes[first]+' から1つ',mint,20)+txt(72,202,'親②',gold)+txt(72,229,genes[second],gold,21)+txt(72,256,'から1つ',gold);
   let count=0;
   for(let i=0;i<2;i++){
     picture+=txt(240+184*i,67,genes[first][i],mint,25)+txt(150,144+124*i,genes[second][i],gold,25);
@@ -20,8 +25,16 @@ start('<h3>1つずつ受け継ぐ</h3><p>エンドウの種子の形に注目。
       const x=240+184*i,y=144+124*j,isRound=combo!=='aa';
       if(isRound)count++;
       picture+=box(x-82,y-55,164,110,'#102640',12,grey);
-      picture+=isRound?dot(x-34,y,26,'#bfe77a','#dff5ae'):path('M0 -24 Q11 -30 16 -15 Q32 -8 22 6 Q24 24 5 20 Q-13 31 -18 12 Q-34 0 -18 -11 Q-16 -28 0 -24Z',gold,2,'#bb8239',`transform="translate(${x-34} ${y})"`);
-      picture+=dot(x-41,y-9,6,'#ffffff77')+inherited.map(([letter,color],k)=>txt(x+21+22*k,y-13,letter,color,24)).join('')+txt(x+32,y+18,isRound?'丸':'しわ',isRound?mint:gold);
+      // Colour is held constant: only the seed's shape is inherited here.
+      picture+=`<g transform="translate(${x-34} ${y})">
+        <ellipse cy="26" rx="23" ry="5" fill="#031021" opacity=".65"/>
+        ${isRound?dot(0,0,28,'url(#pea)','#c9eb8699'):`
+          <path d="M-8-24Q3-34 13-22L17-15Q32-10 24 3Q31 16 14 20Q7 31-5 24Q-17 27-19 14Q-32 9-24-4Q-26-20-8-24Z" fill="url(#pea)" stroke="#c6da78" stroke-width="1.5"/>
+          <path d="M-23-3Q-12-12-6 1T13 3L23-4M-8-23Q3-18 2-8T15-13M-16 16Q-8 7-3 15T13 20" stroke="#415e21" stroke-opacity=".75" stroke-width="4" fill="none"/>
+          <path d="M-21-7Q-12-16-5-4T15-3M-12 12Q-7 7-1 13" stroke="#e5f891" stroke-width="2" fill="none"/>`}
+        <path d="M-21-4Q-18-13-10-17" stroke="#ffffdf" stroke-width="3" stroke-linecap="round" opacity=".48" fill="none"/>
+      </g>`;
+      picture+=inherited.map(([letter,color],k)=>txt(x+21+22*k,y-13,letter,color,24)).join('')+txt(x+32,y+18,isRound?'丸':'しわ',isRound?mint:gold);
     }
   }
   model={prob:count/4};
