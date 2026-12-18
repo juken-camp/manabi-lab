@@ -319,3 +319,26 @@ svg [data-grip]:active{cursor:grabbing}
   #angleKeys{gap:4px;padding:4px;font-size:13px}
   #angleKeys button{padding:2px 0}
 }
+
+/* Compare two frames without changing the size of the running diagram. */
+#compare.recorded{background:#123c42;color:var(--cyan-soft);border-color:var(--cyan)}
+.record-notice:not(:empty){position:fixed;z-index:9;top:64px;right:10px;background:#164048;color:white;padding:8px 14px;border-radius:10px;font-size:14px;pointer-events:none}
+dialog:has(.frames){width:min(97%,1400px);padding:14px;max-height:96dvh}
+dialog:has(.frames) h2{font-size:19px;margin:4px 0 14px}
+.frames,.frame-actions{display:flex;gap:12px}
+.frames{clear:both}
+.frames figure{flex:1;min-width:0}
+.frames b{color:var(--amber-soft)}
+.frames figure+figure b{color:var(--cyan-soft)}
+.still{position:relative;overflow:hidden;border-radius:12px;background:#060c18;margin:5px auto;width:100%}
+.frames figcaption{font-size:14px;font-variant-numeric:tabular-nums}
+.frame-actions{justify-content:flex-end;margin-top:12px;font-size:14px}
+@media(max-width:740px) and (orientation:portrait){
+  .frames{flex-direction:column;gap:6px}
+  .frames figure{flex:auto}
+  dialog:has(.frames){padding:9px}
+  .frame-actions button{padding:5px 8px;font-size:13px}
+}
+@media(max-width:1140px){
+  #compare{padding-inline:7px;font-size:13px;white-space:nowrap}
+}

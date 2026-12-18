@@ -84,7 +84,13 @@ function start(explanation,render){
 // The same value can be changed by a slider, keyboard or a point on the diagram.
 function grip(x,y,key,onMove,color=gold,onRelease){
   handles.set(key,{onMove,onRelease});
-  return `<g data-grip="${key}" style="cursor:grab">${dot(x,y,30,'transparent')}${dot(x,y,16,color+'32',color)}${dot(x,y,8,color)}</g>`;
+  // Chevrons follow the input axis, even when the point travels on a curve.
+  const horizontal=['time','point','magnet','elapsed','mass','clock','value','heat','amountA','amountB','temperature'].includes(key);
+  const vertical=key==='DE';
+  const direction=horizontal||vertical ? `<g transform="translate(${x} ${y}) rotate(${vertical?90:0})">`+
+    path('M-15 -6L-21 0L-15 6M15 -6L21 0L15 6','#071122',7)+
+    path('M-15 -6L-21 0L-15 6M15 -6L21 0L15 6',color,3.5)+'</g>' : '';
+  return `<g data-grip="${key}" style="cursor:grab">${dot(x,y,30,'transparent')}${dot(x,y,13,'#0c182c',color)}${dot(x,y,8,color)}${direction}</g>`;
 }
 // Some mobile engines start a page gesture even with touch-action:none on
 // an SVG child. Reserve a single finger only when it started on a handle.

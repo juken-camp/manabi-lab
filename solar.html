@@ -315,6 +315,7 @@ function resize(){
 new ResizeObserver(resize).observe(stage);
 resize();
 
+cv.addEventListener("snapshot",()=>renderer.render(scene,camera));
 let last=performance.now();
 function loop(t){
   const dt=Math.min((t-last)/1000,0.05); last=t;

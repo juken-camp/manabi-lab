@@ -96,6 +96,103 @@
     dialog.innerHTML='<form method="dialog"><button aria-label="閉じる">×</button></form><h2 id="dialogTitle">'+heading+'</h2>'+body;
     dialog.showModal();
   }
+  // Keep two independent frames. SVG fills and clip paths use local IDs,
+  // so each copy needs its own tree, separate from the running experiment.
+  const compare=document.createElement('button');
+  compare.id='compare';
+  compare.textContent='図を記録';
+  wide.before(compare);
+  const notice=document.createElement('div');
+  notice.className='record-notice';
+  notice.setAttribute('role','status');
+  header.after(notice);
+  let saved,noticeTimer;
+  function frame(){
+    const basic=document.body.classList.contains('basic-view');
+    const source=basic?$('.rel-graph svg'):visual;
+    const {width,height}=source.getBoundingClientRect();
+    const host=document.createElement('div');
+    host.className='still';
+    host.style.aspectRatio=width+'/'+height;
+    host.inert=true;
+    const root=host.attachShadow({mode:'closed'});
+    const copy=source.cloneNode(true);
+    const style=document.createElement('style');
+    style.textContent='*{animation:none!important;pointer-events:none} svg text{font-weight:600}';
+    root.append(style);
+    if(source instanceof HTMLCanvasElement){
+      source.dispatchEvent(new Event('snapshot'));
+      const context=copy.getContext('2d');
+      context.drawImage(source,0,0);
+      // Planet names and the selection ring live outside the WebGL canvas.
+      if(id==='solar'){
+        const bounds=source.getBoundingClientRect();
+        context.scale(copy.width/width,copy.height/height);
+        context.textAlign='center';
+        context.textBaseline='middle';
+        for(const el of stage.querySelectorAll('.planet-name:not([hidden]),.planet-marker:not([hidden])')){
+          const box=el.getBoundingClientRect(),css=getComputedStyle(el);
+          const x=box.left-bounds.left+box.width/2,y=box.top-bounds.top+box.height/2;
+          if(el.classList.contains('planet-marker')){
+            context.strokeStyle=css.borderColor;
+            context.lineWidth=2;
+            context.beginPath();context.arc(x,y,box.width/2,0,2*Math.PI);context.stroke();
+          }else{
+            context.fillStyle=css.color;
+            context.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+            context.fillText(el.textContent,x,y);
+          }
+        }
+      }
+    }
+    if(id==='stars'){
+      root.append($('link[href$="stars.css"]').cloneNode());
+      const wrapper=document.createElement('div');
+      wrapper.className='stars';
+      wrapper.style.height='100%';
+      wrapper.append(copy);
+      root.append(wrapper);
+    }else root.append(copy);
+    copy.style.cssText='width:100%;height:100%;display:'+(id==='stars'?'flex':'block');
+    const summary=basic?$('.rel-example').innerText:
+      window.observation?.()||$('.summary')?.innerText||'';
+    const stamp=['stars','sky'].includes(id)?$('.task').innerText+'　':'';
+    return {host,summary:stamp+summary.replace(/\s+/g,' ')};
+  }
+  function record(){
+    saved=frame();
+    compare.textContent='図を比較';
+    compare.classList.add('recorded');
+    notice.textContent='条件を変えて「図を比較」を押そう';
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>notice.textContent='',3200);
+  }
+  compare.onclick=()=>{
+    if(!saved)return record();
+    notice.textContent='';
+    const current=frame();
+    openDialog('図を見比べよう','<div class="frames"></div><div class="frame-actions"><button>記録を消す</button><button>今の図を基準にする</button></div>');
+    for(const [name,item] of [['記録した図',saved],['今の図',current]]){
+      const fig=document.createElement('figure');
+      const caption=document.createElement('figcaption');
+      caption.textContent=item.summary;
+      const heading=document.createElement('b');
+      heading.textContent=name;
+      fig.append(heading,item.host,caption);
+      $('.frames').append(fig);
+    }
+    $('.frame-actions button').onclick=()=>{
+      saved=null;
+      compare.textContent='図を記録';
+      compare.classList.remove('recorded');
+      dialog.close();
+    };
+    $('.frame-actions button:last-child').onclick=()=>{
+      saved=current;
+      dialog.close();
+    };
+  };
+  dialog.addEventListener('close',()=>dialog.replaceChildren());
   for(const sl of document.querySelectorAll('.sl')){
     const range=sl.querySelector('input'),label=sl.querySelector('label');
     if(range&&label)label.htmlFor=range.id;

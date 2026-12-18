@@ -280,8 +280,17 @@ function draw(){
   label('上から見た位置',SUN.x,39,'20px','#caddf8');
 
   /* 視線 地球→金星 */
-  ctx.strokeStyle='rgba(95,211,224,0.5)'; ctx.lineWidth=1.4; ctx.setLineDash([4,4]);
-  ctx.beginPath(); ctx.moveTo(EARTH.x,EARTH.y); ctx.lineTo(vp.x,vp.y); ctx.stroke(); ctx.setLineDash([]);
+  const aim=Math.atan2(vp.y-EARTH.y,vp.x-EARTH.x);
+  const distance=Math.hypot(vp.x-EARTH.x,vp.y-EARTH.y);
+  const viewColor='#69ebef';
+  ctx.save();
+  ctx.translate(EARTH.x,EARTH.y);ctx.rotate(aim);
+  ctx.strokeStyle=viewColor;ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(distance-20,0);
+  if(distance>62){
+    ctx.moveTo(distance-32,-6);ctx.lineTo(distance-20,0);ctx.lineTo(distance-32,6);
+  }
+  ctx.stroke();ctx.restore();
   /* 地球→太陽 */
   ctx.strokeStyle='rgba(95,170,255,0.3)'; ctx.setLineDash([2,5]);
   ctx.beginPath(); ctx.moveTo(EARTH.x,EARTH.y); ctx.lineTo(SUN.x,SUN.y); ctx.stroke(); ctx.setLineDash([]);
@@ -291,10 +300,10 @@ function draw(){
   label('地球',EARTH.x,EARTH.y+36,'18px','#bcd0ff');
 
   /* 現在の金星 */
-  drawTopBody(ctx,vp.x,vp.y,11,'#ffd98a','#4a3a1e');
-  ctx.strokeStyle='rgba(245,166,35,.95)'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(vp.x,vp.y,16,0,TAU); ctx.stroke();
-  label('金星',vp.x,vp.y-32,'18px','#ffce7a');
+  drawTopBody(ctx,vp.x,vp.y,15,'#ffd98a','#4a3a1e');
+  ctx.strokeStyle=viewColor; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.arc(vp.x,vp.y,19,aim+Math.PI/2,aim+3*Math.PI/2); ctx.stroke();
+  label('金星',vp.x,vp.y-36,'20px','#ffce7a');
 
   // The orbital view always shows the sunlit hemisphere. Phases belong in the
   // Earth view, where angular diameter is scaled by the same factor at every date.
@@ -302,7 +311,7 @@ function draw(){
   roundRect(ctx,420,18,252,277,20);
   ctx.fillStyle='#0e1c30dc';ctx.fill();
   ctx.strokeStyle='#2b435e';ctx.lineWidth=1.5;ctx.stroke();
-  label('地球からの見え方',GP.x,45,'20px','#d3e7ff');
+  label('地球からの見え方',GP.x,45,'21px',viewColor);
   ctx.strokeStyle='#456286';ctx.lineWidth=1;ctx.setLineDash([4,5]);
   ctx.beginPath();ctx.arc(GP.x,GP.y,GP.r,0,TAU);ctx.stroke();ctx.setLineDash([]);
   const radius=GP.r*(1-dV)/dist;

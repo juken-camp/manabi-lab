@@ -14,6 +14,14 @@ start('<h3>平らな区間を見つけよう</h3><p>氷がとけるときも水�
   model={temp,gas,ice};
   const X=x=>294+x*.09,Y=y=>290-y*1.75;
   let picture=txt(300,33,phase+'　'+round(temp)+' ℃',mint,25)+box(24,76,226,238,'#102440',16,grey);
+  // The colour on each plateau matches the state that forms there.
+  for(const [start,end,tempY,name,color] of [[42,376,0,'とける',blue],[796,3053,100,'沸騰する',gold]]){
+    const active=q>=start&&q<end;
+    picture+=box(X(start),Y(tempY)-13,X(end)-X(start),26,color+(active?'45':'15'),5);
+    const cx=tempY?460:404;
+    if(!tempY)picture+=line(339,286,368,260,blue,1.5);
+    picture+=txt(cx,Y(tempY)-34,name,active?color:dim,18);
+  }
   picture+=times(36,j=>{
     const solid=j>=36-ice, vapor=j>=36-gas;
     const x=solid?52+j%6*34:vapor?49+j%6*35:67+j%6*28+Math.sin(j*17)*3;
@@ -21,9 +29,9 @@ start('<h3>平らな区間を見つけよう</h3><p>氷がとけるときも水�
     const d=solid?1:vapor?9:3, speed=solid?.9:vapor?.54:1.4-temp*.006;
     return `<g style="--dx:${j%2?d:-d}px;--dy:${d}px;animation:drift ${speed}s -${j*.31}s ease-in-out infinite alternate">`+dot(x,y,8,solid?white:vapor?gold:blue)+dot(x-2,y-3,2.5,'#ffffff99')+'</g>';
   });
-  for(const y of [-20,0,100,120])picture+=line(294,Y(y),574,Y(y),grey,1)+txt(286,Y(y),y,dim,14,'end');
+  for(const y of [-20,0,100,120])picture+=line(294,Y(y),574,Y(y),grey,1)+txt(y<=0?269:286,Y(y),y,dim,14,'end');
   picture+=txt(300,68,'℃',dim,15)+line(294,76,294,330)+line(294,330,574,330);
   picture+=path('M'+knots.map(([x,y])=>X(x)+' '+Y(y)).join('L'),mint,4)+line(X(q),Y(temp),X(q),330,gold,2,dash)+grip(X(q),Y(temp),'heat',x=>params.heat=clamp(Math.round((x-294)/.09),0,3093));
-  picture+=txt(431,355,'加えた熱量 →',dim)+txt(137,355,'粒子 36 個',dim);
-  return {picture,summary:round(temp)+' ℃',rows:[['状態',phase],['温度',round(temp)+' ℃'],['熱量',q+' kJ']],note:phase.includes('＋')?'温度は一定。変化するのは2つの状態の割合だよ。':'グラフの傾きがあるところでは、加熱すると温度が上がる。'};
+  picture+=txt(431,355,'加えた熱量 →',dim)+txt(62,355,'氷 '+ice,white,17)+txt(133,355,'水 '+(36-ice-gas),blue,17)+txt(216,355,'気体 '+gas,gold,17);
+  return {picture,summary:q+' kJ ・ '+round(temp)+' ℃',rows:[['状態',phase],['温度',round(temp)+' ℃'],['熱量',q+' kJ']],note:phase.includes('＋')?'温度は一定。変化するのは2つの状態の割合だよ。':'グラフの傾きがあるところでは、加熱すると温度が上がる。'};
 });

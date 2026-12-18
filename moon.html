@@ -117,7 +117,7 @@ const state = {
 const earth = {x: 232, y: 232};    // 地球の位置
 const orbitR = 130;                // 月の公転半径
 const sunX  = -18;                 // 太陽は左外
-const groundPanel = {x: 553, y: 232, r: 92}; // 右の「地上から見た月」
+const groundPanel = {x: 553, y: 220, r: 92}; // 右の「地上から見た月」
 
 function ageFrac(){ return state.age / SYN; }            // 0..1
 function litFrac(a){ return (1 - Math.cos(TAU*a)) / 2; } // 輝面比 0..1
@@ -236,11 +236,11 @@ function draw(){
     ctx.lineWidth=1.3;
     const lg=ctx.createLinearGradient(x1,0,x2,0);
     lg.addColorStop(0,'rgba(255,196,96,0.32)'); lg.addColorStop(1,'rgba(255,196,96,0.05)');
-    ctx.strokeStyle=lg; ctx.fillStyle='rgba(255,196,96,0.30)';
-    for(let yy=40,k=0; yy<=VH-40; yy+=34,k++){
+    ctx.strokeStyle=lg; ctx.fillStyle='rgba(255,196,96,0.85)';
+    for(let yy=100; yy<=370; yy+=66){
       ctx.beginPath(); ctx.moveTo(x1,yy); ctx.lineTo(x2,yy); ctx.stroke();
-      const ax=x1+150+(k%2)*150;
-      ctx.beginPath(); ctx.moveTo(ax,yy); ctx.lineTo(ax-7,yy-3.4); ctx.lineTo(ax-7,yy+3.4); ctx.closePath(); ctx.fill();
+      const ax=68;
+      ctx.beginPath(); ctx.moveTo(ax,yy); ctx.lineTo(ax-12,yy-6); ctx.lineTo(ax-12,yy+6); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }
@@ -258,7 +258,12 @@ function draw(){
   for(let i=0;i<7;i++){ const aa=tSun*0.35+i*TAU/7;
     ctx.beginPath(); ctx.arc(sunX+Math.cos(aa)*24, earth.y+Math.sin(aa)*24, 7,0,TAU); ctx.fill(); }
   ctx.restore();
-  label('太陽', sunX, earth.y-60, '20px', '#ffce7a');
+  label('太陽', sunX, earth.y-60, '25px', '#ffce7a');
+  label('宇宙から見た位置',earth.x,12,'26px','#eef3ff');
+  const viewColor='#69ebef';
+  ctx.strokeStyle=viewColor; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.arc(83,447,14,0,Math.PI); ctx.stroke();
+  label('地球から見える側',207,451,'25px',viewColor);
 
   /* --- 公転軌道 --- */
   ctx.strokeStyle='rgba(120,150,210,0.62)'; ctx.lineWidth=1; ctx.setLineDash([3,5]);
@@ -269,40 +274,49 @@ function draw(){
     const labels=['新月','','上弦','','満月','','下弦',''];
     for(let i=0;i<8;i++){
       const ga=i/8,gp=moonPos(ga);
-      if(Math.hypot(gp.x-mp.x,gp.y-mp.y)>36)drawMiniTopMoon(ctx,gp.x,gp.y,10);
+      if(Math.hypot(gp.x-mp.x,gp.y-mp.y)>40){
+        ctx.save(); ctx.globalAlpha=.52;
+        drawMiniTopMoon(ctx,gp.x,gp.y,9);
+        ctx.restore();
+      }
       if(!labels[i])continue;
-      const lx=earth.x+(orbitR+47)*Math.cos(moonAngle(ga));
-      const ly=earth.y-(orbitR+42)*Math.sin(moonAngle(ga));
-      label(labels[i],lx,ly,'18px','#c5d6eb');
+      const lx=earth.x+(orbitR+54)*Math.cos(moonAngle(ga));
+      const ly=earth.y-(orbitR+46)*Math.sin(moonAngle(ga));
+      label(labels[i],lx,ly,'23px','#c5d6eb');
     }
   }
 
   /* --- 視線（地球→月） --- */
-  ctx.strokeStyle='rgba(95,211,224,0.5)'; ctx.lineWidth=1.4; ctx.setLineDash([4,4]);
-  ctx.beginPath(); ctx.moveTo(earth.x,earth.y); ctx.lineTo(mp.x,mp.y); ctx.stroke(); ctx.setLineDash([]);
+  const direction=Math.atan2(mp.y-earth.y,mp.x-earth.x);
+  ctx.save();
+  ctx.translate(earth.x,earth.y); ctx.rotate(direction);
+  ctx.fillStyle='rgba(105,235,239,.14)';
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(orbitR,-22);
+  ctx.lineTo(orbitR,22); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle=viewColor; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(25,0); ctx.lineTo(88,0);
+  ctx.moveTo(75,-8); ctx.lineTo(88,0); ctx.lineTo(75,8); ctx.stroke();
+  ctx.restore();
 
   /* --- 地球 --- */
   drawTopBody(ctx, earth.x, earth.y, 20, '#3a6ea5', '#0c1830');
-  label('地球',earth.x,earth.y+41,'19px','#bcd0ff');
+  label('地球',earth.x,earth.y+(mp.y>earth.y ? -43 : 43),'23px','#bcd0ff');
 
   /* --- 現在の月（大きめ・光る面=太陽向き） --- */
-  drawTopBody(ctx, mp.x, mp.y, 13, null, null, true);
-  // 強調リング
-  ctx.strokeStyle='rgba(245,166,35,.9)'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(mp.x,mp.y,18,0,TAU); ctx.stroke();
-  if(!state.ghosts)label('月',mp.x,mp.y-35,'19px','#ffce7a');
+  drawTopBody(ctx, mp.x, mp.y, 22, null, null, true);
+  // 地球に面する半球を、月の位置に合わせて示す。
+  ctx.strokeStyle=viewColor; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.arc(mp.x,mp.y,26,direction+Math.PI/2,direction+3*Math.PI/2); ctx.stroke();
 
   /* ============ 右：地上から見た月 ============ */
   const g=groundPanel;
-  // パネル枠
-  roundRect(ctx, g.x-g.r-14, g.y-g.r-30, (g.r+14)*2, (g.r+30)*2+8, 16);
-  ctx.fillStyle='rgba(6,9,18,0.55)'; ctx.fill();
-  ctx.strokeStyle='rgba(120,150,210,.18)'; ctx.lineWidth=1; ctx.stroke();
-  label('地上から見た月', g.x, g.y-g.r-10, '20px', '#bcd0ff');
-  // 月（位相）
-  drawPhase(ctx, g.x, g.y, g.r*0.74, a, {tex:true});
-  // 月齢の数値
-  label('月齢 '+state.age.toFixed(1), g.x, g.y+g.r+5, '19px', '#bdcee6');
+  roundRect(ctx,g.x-110,51,220,362,22);
+  ctx.fillStyle='rgba(16,34,54,.82)'; ctx.fill();
+  ctx.strokeStyle='rgba(105,235,239,.36)'; ctx.lineWidth=2; ctx.stroke();
+  label('地球から見た月',g.x,87,'25px',viewColor);
+  drawPhase(ctx,g.x,g.y,g.r*.89,a,{tex:true});
+  label(phaseName(state.age)[0],g.x,340,'27px','#fff5cf');
+  label('光る部分 '+Math.round(litFrac(a)*100)+'%',g.x,382,'24px','#d5e4fa');
 
   ctx.restore();
 }
@@ -509,7 +523,7 @@ function resize(){
   const st=cv.parentElement.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=st.width*DPR; cv.height=st.height*DPR;
-  const FIT={x:-77,y:22,w:754,h:420};   // 太陽(左外)も含めて、左パネルの右にすべて収める
+  const FIT={x:-77,y:-16,w:754,h:496};   // 太陽(左外)も含めて、左パネルの右にすべて収める
   const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
