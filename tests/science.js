@@ -180,6 +180,13 @@
       for(let a=0;a<3;a++)for(let b=0;b<3;b++){
         click('#first button:nth-child('+(a+1)+')');click('#second button:nth-child('+(b+1)+')');
         close(model.prob,1-a*b/4);
+        const cell=cv.querySelector('rect').getBBox();
+        const headings=cv.querySelectorAll('#geneHeaders text');
+        for(let i=0;i<4;i++){
+          const label=headings[i].getBBox();
+          const gap=i%2?cell.x-label.x-label.width:cell.y-label.y-label.height;
+          if(gap<8)throw Error('gene heading too close to grid: '+gap);
+        }
       }
       break;
     case 'stars':{

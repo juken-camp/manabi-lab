@@ -9,20 +9,29 @@ action('子を100個、予想と比べる',()=>{
   for(let i=0;i<100;i++)sample.round+=Number(Math.random()<model.prob);
 });
 start('<h3>1つずつ受け継ぐ</h3><p>エンドウの種子の形に注目。Aは丸、aはしわに関係する。Aaでも丸になるので、丸は顕性形質、しわは潜性形質。</p><p>生殖細胞には対のうち一方だけが入る。表の縦と横から1つずつ組み合わせてみよう。</p><p>1遺伝子の完全顕性を仮定。表の4マスは同じ確率。顕性と潜性は、優劣や多さを表さない。</p>',({first,second})=>{
+  // Keep the headings centred on the same rows and columns as the seeds.
+  const col=i=>252+184*i,row=j=>144+124*j;
+  const midX=(col(0)+col(1))/2,midY=(row(0)+row(1))/2;
+  const left=col(0)-82,top=row(0)-55;
   let picture=`<defs>
     <radialGradient id="pea" fx=".26" fy=".21" r=".54">
       <stop stop-color="#f5ffbf"/><stop offset=".38" stop-color="#cce67a"/>
       <stop offset=".77" stop-color="#91b744"/><stop offset="1" stop-color="#496b27"/>
     </radialGradient>
-  </defs>`+txt(332,26,'親① '+genes[first]+' から1つ',mint,20)+txt(72,202,'親②',gold)+txt(72,229,genes[second],gold,21)+txt(72,256,'から1つ',gold);
+  </defs>`+txt(midX,23,'親① '+genes[first]+' から1つ',mint,20)+
+    txt(68,midY-29,'親②',gold,20)+txt(68,midY,genes[second],gold,22)+txt(68,midY+29,'から1つ',gold,19);
   let count=0;
+  picture+='<g id="geneHeaders">';
   for(let i=0;i<2;i++){
-    picture+=txt(240+184*i,67,genes[first][i],mint,25)+txt(150,144+124*i,genes[second][i],gold,25);
+    picture+=txt(col(i),top-28,genes[first][i],mint,26)+txt(left-30,row(i),genes[second][i],gold,26);
+  }
+  picture+='</g>';
+  for(let i=0;i<2;i++){
     for(let j=0;j<2;j++){
       const inherited=[[genes[first][i],mint],[genes[second][j],gold]];
       if(inherited[0][0]==='a'&&inherited[1][0]==='A')inherited.reverse();
       const combo=inherited[0][0]+inherited[1][0];
-      const x=240+184*i,y=144+124*j,isRound=combo!=='aa';
+      const x=col(i),y=row(j),isRound=combo!=='aa';
       if(isRound)count++;
       picture+=box(x-82,y-55,164,110,'#102640',12,grey);
       // Colour is held constant: only the seed's shape is inherited here.
@@ -40,6 +49,6 @@ start('<h3>1つずつ受け継ぐ</h3><p>エンドウの種子の形に注目。
   model={prob:count/4};
   if(sample?.key!==first*3+second||params.clearSample)sample=null;
   picture+=txt(300,362,sample?'今回の100個　丸 '+sample.round+' 個 ・ しわ '+(100-sample.round)+' 個':'確率　丸 '+count*25+' % ・ しわ '+(4-count)*25+' %',mint,22);
-  return {picture,summary:'丸 '+count*25+' %',rows:[['親の組み合わせ',genes[first]+' × '+genes[second]],['丸の確率',count*25+' %'],['しわの確率',(4-count)*25+' %']],note:'100個の結果は毎回変わることがある。くり返し試して確率と比べよう。'};
+  return {picture,summary:'丸は4マス中'+count+'マス → '+count*25+' %',rows:[['親の組み合わせ',genes[first]+' × '+genes[second]],['丸の確率',count*25+' %'],['しわの確率',(4-count)*25+' %']],note:'100個の結果は毎回変わることがある。くり返し試して確率と比べよう。'};
 });
 document.querySelector('.controls .cbtn:last-child').addEventListener('click',()=>{sample=null;refresh()});
