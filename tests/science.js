@@ -75,9 +75,9 @@
       for(const [phi,season,alt] of [[0,1,66.6],[26,1,87.4],[36,0,54],[36,3,30.6]]){
         lat=phi;sea=season;tm=12;updateData();close(value('dNoon'),alt);close(altNow(),alt);
       }
-      lat=36;axial=true;
-      for(const projection of [true,false]){
-        axial=projection;
+      lat=36;projectionMode='axis';
+      for(const projection of ["east","axis","dome"]){
+        projectionMode=projection;
         for(const phi of [0,26,36,60,70,90]){
           lat=phi;
           const {project,x,y,R,angle}=camera();
@@ -94,7 +94,7 @@
           }
         }
       }
-      lat=36;axial=true;
+      lat=36;projectionMode='axis';
       if(!(dayHalf(lat,23.4)>6&&dayHalf(lat,-23.4)<6))throw Error('seasons');
       for(const dec of [0,23.4,-23.4]){
         const {project,x,y,R}=camera();
@@ -105,7 +105,13 @@
         }
         close(sunVec(lat,dec,12+half).U,0);
       }
-      close(dayHalf(36,0),6);axial=false;
+      close(dayHalf(36,0),6);projectionMode='east';
+      for(const dec of [-23.4,0,23.4]){
+        const {project,x,y,R,angle}=camera();
+        const [u,v]=project(sunVec(36,dec,12));
+        close(((u-x)/R)**2+((v-y)/(R*Math.cos(angle)))**2,1);
+        if(!(u<x&&project(sunVec(36,dec,9))[1]>project(sunVec(36,dec,15))[1]))throw Error('east view');
+      }
       close(dayHalf(70,-23.4),0);close(dayHalf(70,23.4),12);if(fmtTm(11.999)!=='12:00')throw Error('time');break;
     case 'sound':
       close(monoF(),220);slider('ln',50);close(monoF(),440);slider('fq',800);close(fq,800);break;
