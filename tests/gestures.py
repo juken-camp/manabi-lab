@@ -116,9 +116,18 @@ with sync_playwright() as p:
     assert page.evaluate("projectionMode==='east' && tm===12")
     page.tap('#sunTimes button:first-child')
     assert page.evaluate("tm===9")
-    page.tap('#projection [data-m=axis]')
+    page.wait_for_timeout(200)
     handle=page.locator('.drag-zone').bounding_box()
-    swipe(handle['x']+21,handle['y']+21,100,0)
+    end=page.evaluate('''()=>{const [x,y]=camera().project(sunVec(36,0,15));
+      const r=cv.getBoundingClientRect();return [r.x+VST.ox+x*VST.s,r.y+VST.oy+y*VST.s]}''')
+    sx,sy=handle['x']+21,handle['y']+21
+    swipe(sx,sy,end[0]-sx,end[1]-sy)
+    assert page.evaluate('tm===15')
+    page.tap('#projection [data-m=axis]')
+    page.tap('#sunTimes button:nth-child(2)')
+    page.wait_for_timeout(200)
+    handle=page.locator('.drag-zone').bounding_box()
+    swipe(handle['x']+21,handle['y']+21,65,0)
     assert page.evaluate('tm>12 && altNow()>0')
     assert page.evaluate('scrollY')==0
     print('daylight drag pass',flush=True)

@@ -153,7 +153,8 @@ const sky=(()=>{
       const o=Sky.position(state.id,state.ms+(i-18)*hour/6,state.place);
       return o.alt>=0?project(o.az,o.alt):null;
     });
-    curve(points,'#ffc66b',1.5,[3,3]);
+    curve(points.slice(0,19),'#89b7fb',2,[]);
+    curve(points.slice(18),'#ffce7a',2,[4,4]);
     for(let i=0;i<=36;i+=6){
       const p=points[i];
       if(!p||i===18)continue;
