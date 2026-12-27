@@ -167,7 +167,8 @@ function drawDome(){
   if(east){
     // The meridian passes through the zenith, not the projected dome rim.
     ctx.beginPath();ctx.ellipse(x,y,R,R*Math.cos(angle),0,Math.PI,TAU);
-    ctx.strokeStyle='#67dded';ctx.lineWidth=2.8;ctx.stroke();
+    ctx.strokeStyle='#8ddbea';ctx.lineWidth=2;ctx.setLineDash([5,7]);
+    ctx.stroke();ctx.setLineDash([]);
     if(noon>0&&lat!==90&&Math.abs(tm-12)<.01){
       const south=lat>=sd.dec;
       const a=south?Math.PI:TAU,b=a+(south?1:-1)*noon*D2R;
@@ -233,7 +234,7 @@ function drawDome(){
   txt(noon>=0?noon.toFixed(1)+'°':'昇らない',551,228,{size:24,w:700,color:east?'#71f3d9':'#ffce7a'});
   if(east){
     txt('太陽の通り道',551,291,{size:21,w:700,color:'#ffce7a'});
-    txt('子午線',551,331,{size:21,w:700,color:'#67dded'});
+    txt('子午線（点線）',551,331,{size:20,w:700,color:'#8ddbea'});
     txt('●  1時間ごと',551,371,{size:19,color:'#e8ecf6'});
   }else if(axial){
     txt('昼の弧',551,295,{size:18,color:'#afc2dc'});
