@@ -73,10 +73,10 @@ const directions=(()=>{
     }
     if(m.above&&state.star!==s&&state.star!==m.east&&state.star!==m.west)
       v+=path('M'+[x,y]+'L'+p(state.star,133),gold,2,'none','5 6');
-    v+=globe(0,0,37)+text(0,0,'地球',white,20)+arc(s-4.1,s-2,48,blue);
+    v+=globe(0,0,37)+text(0,0,'地球',white,20);
     for(const [a,name] of [[m.east,'東'],[m.west,'西'],[s,'南']]){
       const c=a===s?mint:blue;
-      v+=arrow([x,y],p(a,128),c,a===s?4:3);
+      v+=a===s?arrow([x,y],p(a,128),c,4):path('M'+[x,y]+'L'+p(a,128),blue,2,'none','4 5');
       const [u,t]=p(a,65);
       v+=circle(u,t,18,'#0c2036',c,1.5)+text(u,t,name,c,23);
     }
@@ -113,6 +113,11 @@ const directions=(()=>{
     let v=text(97,19,'地上で南を向く',white,20)+text(353,20,day?'昼の位置（見えない）':edge?'出入りの位置だけ':'東から西へ →',day||edge?gold:blue,18);
     v+=path('M0 129H460V188H0Z','none',0,'#0b192b')+
       path('M12 129H448','#5987aa',1.8)+path('M'+pts.join('L'),'#658ab3',2,'none','5 6');
+    // Trace only the part already travelled above the horizon.
+    if(m.above&&m.delta>-3){
+      const passed=pts.slice(0,Math.floor((m.delta+3)*15)+1);
+      v+=path('M'+passed.concat([xy(m)]).join('L'),gold,2.5);
+    }
     for(const [x,t] of [[34,'東'],[230,'南'],[426,'西']])
       v+=text(x,165,t,t==='南'?mint:blue,24);
     for(let i=0;i<12;i++){
@@ -138,7 +143,7 @@ const directions=(()=>{
     $('dateLabel').textContent=monthName(month)+'　'+part(hour)+' '+clock(hour);
     $('timeLabel').textContent='星'+letter(star)+'　'+m.where;
     const hint=year?(hour===0?'太陽 → 地球 → '+letter(month)+' が真夜中の南。':'緑は真夜中の南。黄の矢印で時刻をずらそう。'):
-      hour===0?'太陽の反対側が南。緑の点を回してみよう。':
+      hour===0&&m.above&&m.delta>-3?'太陽の反対側が南。金色の線は星'+letter(star)+'が通った道。':
       hour===18?'太陽が沈む側が西。反対の'+letter(month)+'は東。':
       hour===6?'太陽が昇る側が東。反対の'+letter(month)+'は西。':
       hour>6&&hour<18?'昼の星は太陽の光でふつう見えないよ。':'地球の中心 → 観測者の先が南中する方向。';
