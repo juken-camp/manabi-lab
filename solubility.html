@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -30,21 +32,22 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint"><b>水温</b>を下げると、とけきれない分が結晶になる<br>物質によって<b>溶解度曲線</b>の形がちがう</div>
+    <div class="hint">グラフの白い点を左右に動かすと水温が変わります。「20℃まで冷やす」で結晶が出る様子を観察できます。</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
     <div class="controls">
-      <div class="seg" id="subSeg">
+      <div class="seg" id="subSeg" role="group" aria-label="物質">
         <button data-m="0" class="on">硝酸カリウム</button>
         <button data-m="1">ミョウバン</button>
       </div>
-      <div class="seg" id="subSeg2">
+      <div class="seg" id="subSeg2" role="group" aria-label="物質">
         <button data-m="2">食塩</button>
         <button data-m="3">ホウ酸</button>
       </div>
       <div class="sl"><label>水温</label><input type="range" id="tp" min="0" max="80" step="1" value="60"><b id="tpv">60 ℃</b></div>
       <div class="sl"><label>とかす量</label><input type="range" id="amt" min="0" max="150" step="5" value="60"><b id="amtv">60 g</b></div>
-      <button class="cbtn" id="btnCool">❄ 20℃まで冷やす</button>
+      <button class="cbtn" id="btnCool" data-icon="snow">20℃まで冷やす</button>
+      <button class="cbtn reset" id="btnWarm" data-icon="reset">60℃に戻す</button>
     </div>
   </div>
 
@@ -58,7 +61,9 @@
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script src="assets/engine.js"></script>
+<script src="assets/drag.js"></script>
 <script>
 /* ================== ここから単元固有 ================== */
 /* ===== 溶解度と再結晶 ===== */
@@ -80,11 +85,46 @@ function calc(){
   const conc=dis>0?dis/(100+dis)*100:0;
   return {sol,dis,cry,conc,sat:amt>=sol-1e-7&&amt>0};
 }
-function getFIT(){return {x:24,y:8,w:616,h:438};}
+function getFIT(){return {x:18,y:5,w:630,h:440};}
+const curve={x:364,y:69,w:252,h:282};
+function changeTemp(value){
+  const input=document.getElementById('tp');
+  input.value=clamp(Math.round(value),0,80);
+  input.dispatchEvent(new Event('input'));
+}
+const placePoint=dragHandle(cv,event=>changeTemp((ptrV(event).x-curve.x)*80/curve.w),()=>{});
+
+// Illustrative crystal habit, separate from the dissolved and solid mass calculations.
+function crystal(x,y,r,angle){
+  const color=SUBS[sub].c;
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(r,r);
+  function face(points,fill){
+    ctx.beginPath();
+    for(const [x,y] of points)ctx.lineTo(x,y);
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    ctx.lineWidth=.06;ctx.strokeStyle='#e3faff90';ctx.stroke();
+  }
+  if(sub===0){
+    face([[-.22,.92],[-.22,-.99],[0,-1.4],[.21,-1],[.21,.9],[0,1.2]],color);
+    face([[0,1.2],[0,-1.4],[.21,-1],[.21,.9]],'#10325570');
+  }else if(sub===1){
+    face([[0,-1],[.93,-.04],[0,1],[-.93,.04]],color);
+    face([[-.93,.04],[.93,-.04],[0,1]],'#231b5b88');
+    face([[-.93,.04],[0,-1],[.33,.02]],'#ffffff8a');
+  }else if(sub===2){
+    face([[-.76,-.53],[-.22,-1],[.84,-.73],[.84,.44],[.35,.96],[-.76,.77]],color);
+    face([[-.76,-.53],[-.22,-1],[.84,-.73],[.35,-.35]],'#fff6dcaa');
+    face([[.35,-.35],[.84,-.73],[.84,.44],[.35,.96]],'#89521688');
+  }else{
+    const points=Array.from({length:6},(_,i)=>[Math.cos(i*TAU/6),Math.sin(i*TAU/6)*.72]);
+    face(points,color);face(points.slice(0,4),'#137a786b');
+  }
+  ctx.restore();
+}
 
 /* --- ビーカー --- */
 function drawBeaker(){
-  const x=70,y=120,w=210,h=250, c=calc();
+  const x=48,y=118,w=194,h=244, c=calc();
   // 水（温度で色味が少し変わる）
   const warm=temp/80;
   const wg=ctx.createLinearGradient(0,y+34,0,y+h);
@@ -100,7 +140,7 @@ function drawBeaker(){
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+h);
   ctx.quadraticCurveTo(x,y+h+10,x+12,y+h+10);ctx.lineTo(x+w-12,y+h+10);
   ctx.quadraticCurveTo(x+w,y+h+10,x+w,y+h);ctx.lineTo(x+w,y);ctx.stroke();
-  txt('水 100g',x+w-10,y+50,{size:15,color:'#9ff0fb',align:'right'});
+  txt('水 100 g',x+w/2,y+12,{size:18,color:'#9ff0fb'});
   // とけている粒子
   const n=Math.round(c.dis/3.2), col=SUBS[sub].c;
   ctx.fillStyle=col;
@@ -122,57 +162,57 @@ function drawBeaker(){
     ctx.beginPath();ctx.moveTo(x+18,y+h+6);
     ctx.quadraticCurveTo(x+w/2,y+h+6-mh*2,x+w-18,y+h+6);ctx.closePath();
     ctx.globalAlpha=0.85;ctx.fill();ctx.globalAlpha=1;
-    // キラ
-    ctx.fillStyle='#fff';
-    for(let i=0;i<Math.min(14,Math.round(c.cry/6));i++){
-      const px=x+34+(i*167%(w-68)), py=y+h-(i*53%Math.max(6,mh*1.2));
-      ctx.save();ctx.translate(px,py);ctx.rotate(i);
-      ctx.fillRect(-2.4,-0.7,4.8,1.4);ctx.fillRect(-0.7,-2.4,1.4,4.8);ctx.restore();
+    for(let i=0;i<Math.min(52,Math.ceil(c.cry*.44));i++){
+      const u=((i*66+33)%107)/107,v=1-(u*2-1)**2;
+      const px=x+22+u*(w-44),py=y+h+1-v*mh*(.35+.65*(i*17%23)/23);
+      crystal(px,py,5.5+(i%5)*.6,(i*1.87)%Math.PI);
     }
-    txt('固体 '+c.cry.toFixed(1)+'g',x+w/2,y+h+29,{size:18,w:700,color:col});
   }
   // 温度計
-  const tx=x+w+26, ty=y+24, th=h-40;
+  const tx=x+w+36, ty=y+24, th=h-40;
   ctx.fillStyle='rgba(255,255,255,.07)';rrect(ctx,tx-5,ty,10,th,5);ctx.fill();
   const fy=ty+th-(temp/80)*(th-14);
   const tg=ctx.createLinearGradient(0,fy,0,ty+th);
   tg.addColorStop(0,'#ff8d7a');tg.addColorStop(1,'#c23b2e');
   ctx.fillStyle=tg;rrect(ctx,tx-3,fy,6,ty+th-fy,3);ctx.fill();
   ctx.beginPath();ctx.arc(tx,ty+th+6,8,0,TAU);ctx.fillStyle='#c23b2e';ctx.fill();
-  txt(temp.toFixed(0)+'℃',tx-8,ty-14,{size:16,w:700,color:'#ff9a8a',mono:true});
+  txt(temp.toFixed(0)+'℃',tx,ty-20,{size:19,w:700,color:'#ff9a8a',mono:true});
   // 状態
-  const st=c.cry>1e-7?'飽和（とけ残りあり）':c.sat?'ちょうど飽和':'まだとける（あと'+(c.sol-amt).toFixed(1)+'g）';
-  txt(st,x+w/2,96,{size:16,w:700,color:c.cry>1e-7?'#ff9a8a':c.sat?'#ffce7a':'#5fe09a'});
+  crystal(69,37,14,-.45);
+  txt(SUBS[sub].n,177,37,{size:22,w:700,color:col});
+  const st=c.cry>1e-7?'飽和・固体が残る':c.sat?'ちょうど飽和':'あと '+(c.sol-amt).toFixed(1)+' g とける';
+  txt(st,169,73,{size:19,w:600,color:c.cry>1e-7?'#ff9a8a':c.sat?'#ffce7a':'#81f1bb'});
+  txt('とけている量 '+c.dis.toFixed(1)+' g',169,399,{size:18,w:600,color:'#deecff'});
+  txt('固体 '+c.cry.toFixed(1)+' g',169,427,{size:19,w:700,color:c.cry>1e-7?'#ff9a8a':'#b1c6df'});
 }
 
 /* --- 溶解度曲線 --- */
 function drawGraph(){
-  const gx=356,gy=64,gw=258,gh=300, YMAX=350;
+  const {x:gx,y:gy,w:gw,h:gh}=curve, YMAX=350;
   const X=t=>gx+t/80*gw, Y=v=>gy+gh-clamp(v,0,YMAX)/YMAX*gh;
   ctx.fillStyle='rgba(8,12,24,.55)';rrect(ctx,gx-6,gy-8,gw+14,gh+16,10);ctx.fill();
   ctx.strokeStyle='rgba(120,150,210,.16)';ctx.lineWidth=1;
   for(let v=0;v<=YMAX;v+=50){
     ctx.beginPath();ctx.moveTo(gx,Y(v));ctx.lineTo(gx+gw,Y(v));ctx.stroke();
-    txt(v,gx-10,Y(v),{size:15,color:'#afbed7',align:'right',mono:true});
+    txt(v,gx-15,Y(v),{size:17,color:'#c4d6ef',align:'right',mono:true});
   }
   for(let t=0;t<=80;t+=20){
     ctx.beginPath();ctx.moveTo(X(t),gy);ctx.lineTo(X(t),gy+gh);ctx.stroke();
-    txt(t,X(t),gy+gh+12,{size:15,color:'#afbed7',mono:true});
+    txt(t,X(t),gy+gh+24,{size:17,color:'#c4d6ef',mono:true});
   }
-  txt('水温[℃]',gx+gw,gy+gh+32,{size:15,color:'#bbcce2',align:'right'});
-  txt('100gの水にとける量[g]',gx-2,gy-22,{size:15,color:'#bbcce2',align:'left'});
+  txt('水温（℃）',gx+gw/2,401,{size:18,color:'#cbdff5'});
+  txt('水 100 g にとける量（g）',gx+gw/2,37,{size:18,color:'#d4e7ff',w:600});
   // 曲線
   ctx.save();ctx.beginPath();ctx.rect(gx-1,gy-1,gw+2,gh+2);ctx.clip();
   SUBS.forEach((sd,i)=>{
     const on=i===sub;
-    ctx.strokeStyle=sd.c;ctx.globalAlpha=on?1:0.22;ctx.lineWidth=on?2.6:1.4;
+    ctx.strokeStyle=sd.c;ctx.globalAlpha=on?1:.2;ctx.lineWidth=on?3.7:1.7;
     if(on){ctx.shadowColor=sd.c;ctx.shadowBlur=7;}else ctx.shadowBlur=0;
     ctx.beginPath();
     for(let t=0;t<=80;t+=1){const yy=Y(solOf(i,t));t?ctx.lineTo(X(t),yy):ctx.moveTo(X(t),yy);}
     ctx.stroke();
   });
   ctx.restore();ctx.shadowBlur=0;ctx.globalAlpha=1;
-  if(SUBS[sub].d[4]>YMAX)txt('↑80℃では'+SUBS[sub].d[4].toFixed(0)+'gまで',gx+gw-4,gy+14,{size:9,color:SUBS[sub].c,align:'right'});
   // 加えた量の水平線
   const c=calc();
   ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(245,166,35,.6)';ctx.lineWidth=1.3;
@@ -181,27 +221,37 @@ function drawGraph(){
   ctx.strokeStyle='rgba(200,214,240,.4)';
   ctx.beginPath();ctx.moveTo(X(temp),gy);ctx.lineTo(X(temp),gy+gh);ctx.stroke();
   ctx.setLineDash([]);
-  txt('加えた量 '+amt+'g',gx+4,gy+22,{size:16,color:'#ffce7a',align:'left'});
-  // 現在点：とけている量
-  const py=Y(c.dis);
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(temp),py,4.6,0,TAU);ctx.fill();
-  ctx.strokeStyle=SUBS[sub].c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(temp),py,7.5,0,TAU);ctx.stroke();
-  if(c.cry>1e-7){ // 結晶の量＝線と曲線の差
-    ctx.strokeStyle='#ff8d7a';ctx.lineWidth=2.4;
-    ctx.beginPath();ctx.moveTo(X(temp),Y(amt));ctx.lineTo(X(temp),Y(c.sol));ctx.stroke();
-    txt('固体 '+c.cry.toFixed(1)+'g',gx+4,gy+48,{size:16,w:700,color:'#ff9c8a',align:'left'});
+  txt('加えた量 '+amt+' g',gx+10,gy+22,{size:18,w:600,color:'#ffce7a',align:'left',halo:true});
+  txt('溶解度 '+c.sol.toFixed(1)+' g',gx+10,gy+51,{size:18,w:600,color:SUBS[sub].c,align:'left',halo:true});
+  const px=X(temp),py=Y(c.dis);
+  if(c.cry>1e-7){
+    ctx.strokeStyle='#ff8d7a';ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(px,Y(amt));ctx.lineTo(px,Y(c.sol));ctx.stroke();
+    txt('赤い線 ＝ 固体の量',gx+gw/2,428,{size:17,color:'#ff9c8a'});
   }
-  txt('赤い線 ＝ とけ残り',gx,gy+gh+32,{size:15,color:'#ff9c8a',align:'left'});
+  // The point represents dissolved mass, not the maximum solubility.
+  ctx.fillStyle='#071021';ctx.strokeStyle=SUBS[sub].c;ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(px,py,10,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,py,5,0,TAU);ctx.fill();
+  for(const dir of [-1,1]){
+    if((temp<=0&&dir<0)||(temp>=80&&dir>0))continue;
+    ctx.beginPath();ctx.moveTo(px+dir*16,py-6);ctx.lineTo(px+dir*21,py);ctx.lineTo(px+dir*16,py+6);ctx.stroke();
+  }
+  placePoint(VST.ox+px*VST.s,VST.oy+py*VST.s);
 }
 function drawSim(dt){
   T+=dt;
-  document.getElementById('btnCool').disabled=temp<=20||coolTo!==null;
   if(coolTo!=null){ // ❄ 冷やすアニメ
     temp=Math.max(coolTo,temp-14*dt);
     const el=document.getElementById('tp');el.value=temp;trackP(el);
     document.getElementById('tpv').textContent=temp.toFixed(0)+' ℃';
     if(temp<=coolTo)coolTo=null;
   }
+  const cool=document.getElementById('btnCool'), warm=document.getElementById('btnWarm');
+  if(cool.disabled!==(temp<=20||coolTo!==null))cool.disabled=temp<=20||coolTo!==null;
+  if(warm.disabled!==(temp===60))warm.disabled=temp===60;
+  const label=coolTo===null?'20℃まで冷やす':'冷やしています';
+  if(cool.lastChild.textContent!==label)cool.lastChild.textContent=label;
   drawBeaker();
   drawGraph();
 }
@@ -238,7 +288,7 @@ function exHTML(){
   <div class="pt">水100gで、初めに全部とけていたとき、出てくる結晶の量は「加えた量 − 冷却後の溶解度」が正ならその差、負なら0（グラフの赤い線分）。</div>
   <div class="pt">硝酸カリウムやミョウバンは曲線の傾きが大きいので<b>再結晶に向く</b>。</div>
   <div class="pt">食塩は冷やしてもほとんど出てこないので、<b>水を蒸発させて</b>取り出す。</div>
-  <div class="note">20℃刻みの値を直線で結んだ近似です。ミョウバンは結晶水を含む量で示し、濃度は加えた結晶の質量を基準にします。60℃の水100gに硝酸カリウムを60gとかして「❄冷やす」を押すと、20℃（溶解度31.6g）では約<b>28.4g</b>の結晶が出ます。テストの計算と同じ流れです。</div>
+  <div class="note">20℃刻みの値を直線で結んだ近似です。ミョウバンは結晶水を含む量で示し、濃度は加えた結晶の質量を基準にします。60℃の水100gに硝酸カリウムを60gとかして「20℃まで冷やす」を押すと、20℃（溶解度31.6g）では約<b>28.4g</b>の結晶が出ます。テストの計算と同じ流れです。</div>
   </div>`;
 }
 
@@ -254,10 +304,13 @@ bindSub();
 bindSlider('tp',v=>v.toFixed(0)+' ℃',v=>{temp=v;coolTo=null;});
 bindSlider('amt',v=>v+' g',v=>amt=v);
 document.getElementById('btnCool').onclick=()=>{if(temp>20)coolTo=20;};
+document.getElementById('btnWarm').onclick=()=>changeTemp(60);
 
 /* ===== 起動 ===== */
-resize();renderPanel();requestAnimationFrame(loop);
-window.observation=()=>'固体 '+calc().cry.toFixed(1)+' g';
+const inMotion=()=>coolTo!==null || !reducedMotion.matches;
+renderPanel();
+runDiagram(cv,drawFrame,inMotion,resize);
+window.observation=()=>SUBS[sub].n+' ・ 固体 '+calc().cry.toFixed(1)+' g';
 </script>
 </body>
 </html>

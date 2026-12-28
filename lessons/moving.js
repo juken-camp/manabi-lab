@@ -1,7 +1,7 @@
 segment('shape','図形',['長方形','直角三角形']);
 segment('pair','動かす点',['1点　P','2点　P と Q']);
 slider('elapsed','経過時間',0,20,'any',4,' 秒');
-play('▶ 再生',()=>{
+play('再生',()=>{
   params.elapsed=params.elapsed>=model.end?0:Math.min(model.end,round(params.elapsed+.05,6));
   return params.elapsed<model.end;
 },50);
@@ -87,7 +87,7 @@ start('<h3>1点なら、高さに注目</h3><p>左のたての辺を底辺にし
   timeControl.max=end;
   const {dx,dy,qx,qy,area}=sample(t),cap=sample(peak).area;
   model={dx,dy,qx,qy,area,end,peak,cap};
-  const s=Math.min(198/w,175/h),left=137-w*s/2,bottom=198+h*s/2;
+  const s=Math.min(198/w,175/h),left=137-w*s/2,bottom=(pair?222:205)+h*s/2;
   const X=x=>left+x*s,Y=y=>bottom-y*s;
   const coords=([x,y])=>[X(x),Y(y)];
   const apex=pair?'Q':top;
@@ -119,24 +119,24 @@ start('<h3>1点なら、高さに注目</h3><p>左のたての辺を底辺にし
       seek(Math.abs(a-t)>Math.abs(b-t)?a:b);
     };
     picture+=grip(X(dx),Y(dy),'PQ',follow)+dot(X(qx),Y(qy),6,blue);
-    picture+=txt(X(dx)+(nearA?42:-42),bottom-26,'P・Q',white,17);
+    picture+=txt(X(dx)+(nearA?42:-42),bottom-26,'P・Q',white,18);
   }else{
     if(pair)picture+=marker(qx,qy,'Q',Q,blue);
     picture+=marker(dx,dy,'P',P,gold);
   }
   picture+=txt(137,62,'P　'+[...p].join(' → '),gold,19);
-  if(pair)picture+=txt(137,90,'Q　'+[...q].join(' → '),blue,19);
+  if(pair)picture+=txt(137,88,'Q　'+[...q].join(' → '),blue,19);
   // Compare speeds on the same time axis for a single traveller.
   const timeSpan=pair?end:end*(pace+1);
   const gx=time=>337+215*time/timeSpan,gy=a=>292-192*a/cap;
   picture+=arrow(337,292,337,67,dim,2)+arrow(337,292,576,292,dim,2);
   for(const v of [cap/2,cap]){
-    picture+=line(337,gy(v),552,gy(v),grey,1)+txt(326,gy(v),fmt(v),dim,17,'end');
+    picture+=line(337,gy(v),552,gy(v),grey,1)+txt(326,gy(v),fmt(v),dim,18,'end');
   }
   for(const v of [0,timeSpan/2,timeSpan]){
-    picture+=line(gx(v),293,gx(v),300,dim)+txt(gx(v),317,fmt(v),dim,17);
+    picture+=line(gx(v),293,gx(v),300,dim)+txt(gx(v),317,fmt(v),dim,18);
   }
-  picture+=txt(564,350,'秒',dim,16);
+  picture+=txt(567,350,'秒',dim,18);
   const knots=pair?Array.from({length:81},(_,i)=>end*i/80):[0,w/(pace+1),...(shape?[]:[(w+h)/(pace+1)]),end];
   const curve='M'+knots.map(u=>gx(u)+' '+gy(sample(u).area)).join('L');
   if(!pair&&pace>0)picture+=path('M'+knots.map(u=>gx(u*(pace+1))+' '+gy(sample(u).area)).join('L'),grey,2,'none',dash);

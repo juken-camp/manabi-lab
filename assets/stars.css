@@ -28,7 +28,7 @@
 .stars #readings button.on{border-color:var(--cyan);background:#123837}
 .stars .note{margin:10px 0 16px;padding:12px;font-size:.94em}
 .stars .meter{padding:9px 0}
-@media(max-width:720px) and (orientation:portrait),(max-width:595px){
+@media(max-width:720px) and (orientation:portrait),(max-width:539px){
   .stars .visual{height:clamp(315px,122vw,57svh)}
   .stars .task{padding:5px 9px}
   .stars .controls{gap:8px}
@@ -38,7 +38,7 @@
   .stars .tools .summary small{font-size:clamp(11px,3.25vw,14px)}
   .stars .controls *,.stars aside *{scroll-margin-top:58svh}
 }
-@media(max-height:520px) and (min-width:596px){
+@media(max-height:520px) and (min-width:540px){
   .stars .task{padding:3px 9px}
   .stars .tools{padding:4px 8px}
   .stars .tools .summary{font-size:13px}

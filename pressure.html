@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="assets/lab.css">
 <link rel="stylesheet" href="assets/relations.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -31,14 +33,13 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint"><b>深さ</b>を変えると水圧の矢印がのびる<br><b>密度</b>を変えると浮く・沈むが決まる</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
     <div class="controls">
-      <div class="seg" id="modeSeg">
-        <button data-m="solid" class="on">固体の圧力</button>
-        <button data-m="water">水圧</button>
-        <button data-m="buoy">浮力</button>
+      <div class="seg" id="modeSeg" role="group" aria-label="実験">
+        <button data-m="solid" data-help="力を30 Nにそろえ、接する面を10×10、20×20、30×30の順に変えます。図の上に圧力の式と答えが出ます。" class="on">固体の圧力</button>
+        <button data-m="water" data-help="水中の点を上下にドラッグすると、深さが変わります。同じ深さで、矢印の長さを見比べましょう。">水圧</button>
+        <button data-m="buoy" data-help="密度を変えたら「そっと水に入れる」を押します。物体が止まる位置と、重力と浮力の大きさに注目しましょう。">浮力</button>
       </div>
       <div class="sl cs"><label>力（重さ）</label><input type="range" id="fc" min="10" max="60" step="5" value="30"><b id="fcv">30 N</b></div>
       <div class="caption cs">接する面の縦 × 横（cm）</div>
@@ -48,8 +49,8 @@
         <button data-m="0.09">30×30</button>
       </div>
       <div class="sl cd hide"><label>深さ</label><input type="range" id="dp" min="10" max="80" step="5" value="50"><b id="dpv">50 cm</b></div>
-      <div class="sl cb hide"><label>物体の密度</label><input type="range" id="ds" min="0.3" max="2.5" step="0.1" value="0.6"><b id="dsv">0.60</b></div>
-      <button class="cbtn cb hide" id="btnDrop">↺ そっと水に入れる</button>
+      <div class="sl cb hide"><label>物体の密度</label><input type="range" id="ds" min="0.3" max="2.5" step="0.1" value="0.6"><b id="dsv">0.60 g/cm³</b></div>
+      <button class="cbtn cb hide" id="btnDrop" data-icon="reset">そっと水に入れる</button>
     </div>
   </div>
 
@@ -63,7 +64,9 @@
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script src="assets/engine.js"></script>
+<script src="assets/drag.js"></script>
 <script>
 /* ================== ここから単元固有 ================== */
 /* ===== 圧力と浮力 ===== */
@@ -72,7 +75,15 @@ let mode='solid', F=30, S=0.01, depth=50, dens=0.6;
 let ob={y:0,v:0};                       // 浮力モードの物体（yは水面からの上端位置[m]…下が＋）
 let T=0;
 
-function getFIT(){return {x:30,y:10,w:600,h:436};}
+function getFIT(){
+  return mode==='solid'?{x:85,y:52,w:500,h:376}:{x:24,y:-6,w:612,h:462};
+}
+const placeProbe=dragHandle(cv,event=>{
+  depth=clamp(Math.round((ptrV(event).y-91)/15)*5,10,80);
+  const input=document.getElementById('dp');
+  input.value=depth;
+  input.dispatchEvent(new Event('input'));
+},()=>{});
 
 /* --- 固体の圧力 --- */
 function drawSolid(){
@@ -99,30 +110,33 @@ function drawSolid(){
     if(Math.abs(x-cx)<bw/2&&y<spy+dent)continue;
     ctx.beginPath();ctx.arc(x,y,2.2,0,TAU);ctx.fill();
   }
-  txt('スポンジ',spx+8,spy+sph+16,{size:10,color:'#8893ad',align:'left'});
+  txt('スポンジ',spx,spy+sph+19,{size:16,color:'#afc3df',align:'left'});
   // ブロック
   const bh=66,bx=cx-bw/2,by=spy+dent*0.8-bh;
   const bg=ctx.createLinearGradient(0,by,0,by+bh);
   bg.addColorStop(0,'#46608f');bg.addColorStop(0.5,'#2b3c61');bg.addColorStop(1,'#1a2336');
   ctx.fillStyle=bg;rrect(ctx,bx,by,bw,bh,5);ctx.fill();
   ctx.strokeStyle='rgba(190,210,250,.5)';ctx.lineWidth=1.4;rrect(ctx,bx,by,bw,bh,5);ctx.stroke();
-  txt(F+' N',cx,by+bh/2,{size:13,w:700,color:'#e8ecf6',mono:true});
+  txt(F+' N',cx,by+bh/2,{size:18,w:700,color:'#e8ecf6',mono:true});
   // 上からの力の矢印
-  const n=Math.round(F/10);
-  for(let i=0;i<n;i++){
-    const x=cx-(n-1)*13/2+i*13;
-    arrow(x,by-46,x,by-8,{color:'#f5a623',w:3,head:9});
+  const reach=12+F;
+  for(const offset of [-20,0,20]){
+    const x=cx+offset;
+    arrow(x,by-reach-5,x,by-5,{color:'#ffbb60',w:4,head:10});
   }
-  txt('力 F = '+F+' N',cx,by-62,{size:11.5,w:700,color:'#ffce7a'});
   // 圧力（へこみの中の矢印）
   const pn=clamp(Math.round(bw/26),2,7);
   for(let i=0;i<pn;i++){
     const x=cx-(pn-1)*24/2+i*24;
     arrow(x,spy+dent*0.8+3,x,spy+dent*0.8+3+clamp(P/6000,0.1,1)*24,{color:'#ff8d7a',w:2,head:6,flat:true});
   }
-  txt('面積 S = '+(Math.round(S*10000))+' cm²',cx,spy+sph+34,{size:11,color:'#9ff0fb'});
-  txt('圧力 P ＝ F ÷ S ＝ '+P.toFixed(0)+' Pa',cx,108,{size:17,w:700,color:'#e8ecf6'});
-  txt('同じ力でも、面積が小さいほど圧力は大きい（へこみで確認）',cx,136,{size:10.5,color:'#8893ad'});
+  // Mark exactly the contact width, even as the sponge compresses.
+  ctx.strokeStyle='#98e7ff';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(bx,383);ctx.lineTo(bx,371);
+  ctx.moveTo(bx,377);ctx.lineTo(bx+bw,377);ctx.moveTo(bx+bw,371);ctx.lineTo(bx+bw,383);ctx.stroke();
+  txt('接する面積 '+Math.round(S*10000)+' cm²',cx,405,{size:20,color:'#a8eaff',w:600});
+  txt('圧力 ＝ '+F+' N ÷ '+S.toFixed(2)+' m²',cx,84,{size:23,w:600,color:'#d0dff3'});
+  txt(P.toFixed(0)+' Pa',cx,124,{size:31,w:700,color:'#81f5da'});
 }
 
 /* --- 水圧 --- */
@@ -141,15 +155,15 @@ function drawWaterTank(x,y,w,h){
   ctx.beginPath();ctx.moveTo(x,y-26);ctx.lineTo(x,y+h);ctx.lineTo(x+w,y+h);ctx.lineTo(x+w,y-26);ctx.stroke();
 }
 function drawWater(){
-  const x=210,y=88,w=270,h=300;            // 水面y、水深300px=1m
+  const x=197,y=91,w=266,h=300;            // 水面y、水深300px=1m
   drawWaterTank(x,y,w,h);
-  txt('水面',x-14,y,{size:10,color:'#9ff0fb',align:'right'});
+  txt('水面',x-16,y,{size:18,color:'#9ff0fb',align:'right'});
   // 深さものさし
   ctx.strokeStyle='rgba(120,150,210,.3)';ctx.lineWidth=1;
   for(let d=0;d<=100;d+=25){
     const yy=y+d*3;
     ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();ctx.setLineDash([]);
-    txt(d+'cm',x+w+64,yy,{size:9.5,color:'#5d6a88',align:'left',mono:true});
+    txt(d+' cm',x+w+67,yy,{size:18,color:'#b2c6e4',align:'left',mono:true});
   }
   // かべにかかる水圧（深いほど長い矢印）
   for(let d=15;d<=95;d+=20){
@@ -160,23 +174,24 @@ function drawWater(){
   // 底から上向き
   for(let i=1;i<=4;i++){
     const xx=x+w*i/5;
-    arrow(xx,y+h+38,xx,y+h+6,{color:'rgba(122,200,238,.85)',w:2.2,head:7,flat:true});
+    arrow(xx,y+h+28,xx,y+h+5,{color:'rgba(122,200,238,.85)',w:2.2,head:7,flat:true});
   }
   // 測定点（プローブ）
   const py=y+depth*3, px=x+w/2;
   const P=RHOW*G*depth/100;
-  const L=depth*0.5;
+  const L=depth*.5;
   [[1,0],[-1,0],[0,1],[0,-1],[0.71,0.71],[-0.71,0.71],[0.71,-0.71],[-0.71,-0.71]].forEach(v=>{
-    arrow(px+v[0]*(L+12),py+v[1]*(L+12),px+v[0]*13,py+v[1]*13,{color:'#9ff0fb',w:2.4,head:7});
+    arrow(px+v[0]*(L+21),py+v[1]*(L+21),px+v[0]*17,py+v[1]*17,{color:'#9ff0fb',w:3.4,head:8});
   });
-  const pg=ctx.createRadialGradient(px-2,py-2,1,px,py,9);
-  pg.addColorStop(0,'#fff');pg.addColorStop(1,'#f5a623');
-  ctx.fillStyle=pg;ctx.beginPath();ctx.arc(px,py,8,0,TAU);ctx.fill();
-  ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(245,166,35,.5)';ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(px-12,py);ctx.stroke();ctx.setLineDash([]);
-  txt('深さ '+depth+'cm',x-14,py+1,{size:10.5,w:700,color:'#ffce7a',align:'right'});
-  txt('水圧 '+P.toFixed(0)+' Pa',px,py-L-30,{size:13,w:700,color:'#9ff0fb',mono:false});
-  txt('水圧は あらゆる向き から、深さに比例してはたらく',345,440,{size:10.5,color:'#8893ad'});
+  ctx.setLineDash([4,5]);ctx.strokeStyle='#ffc66799';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,py);ctx.lineTo(px-16,py);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#081427';ctx.strokeStyle='#ffcb70';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(px,py,13,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffcb70';ctx.beginPath();ctx.arc(px,py,8,0,TAU);ctx.fill();
+  placeProbe(VST.ox+px*VST.s,VST.oy+py*VST.s);
+  txt(depth+' cm',117,py,{size:21,w:700,color:'#ffce7a',align:'right'});
+  txt('水圧  '+P.toFixed(0)+' Pa',px,34,{size:27,w:700,color:'#9ff0fb'});
+  txt('深くなるほど、あらゆる向きから強く押される',px,438,{size:18,color:'#bcd0eb'});
 }
 
 /* --- 浮力 --- */
@@ -199,44 +214,40 @@ function physBuoy(dt){
   if(ob.y<-c.a*1.6){ob.y=-c.a*1.6;ob.v=Math.max(0,ob.v);}
 }
 function drawBuoy(){
-  const x=200,y=96,w=290,h=TANKH;         // 水面y
+  const x=184,y=100,w=292,h=250;
   drawWaterTank(x,y,w,h);
-  const c=buoyCalc();
-  const a=c.a*PXM2, cx=x+w/2, ty=y+ob.y*PXM2;
+  const c=buoyCalc(),pixels=h/TANKD;
+  const a=c.a*pixels,cx=x+w/2,ty=y+ob.y*pixels;
   // 物体
   const og=ctx.createLinearGradient(0,ty,0,ty+a);
   const wood=dens<1;
   og.addColorStop(0,wood?'#d8b070':'#9aa6c0');og.addColorStop(1,wood?'#8a6630':'#525d76');
   ctx.fillStyle=og;rrect(ctx,cx-a/2,ty,a,a,4);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.3;rrect(ctx,cx-a/2,ty,a,a,4);ctx.stroke();
-  txt(dens.toFixed(2),cx,ty+a/2,{size:11,w:700,color:'#10141f',mono:true});
-  txt('g/cm³',cx,ty+a/2+13,{size:8,color:'#10141f',mono:true});
-  // 力の矢印（長い方が90pxに収まるよう同じ縮尺で）
-  const PXN=Math.min(10,90/Math.max(c.W,c.Fb,0.1));
+  const PXN=Math.min(7,54/Math.max(c.W,c.Fb,.1));
   const wl=c.W*PXN;
   if(ob.y>=TANKD-c.a-1e-5 && c.W>c.Fb){
     const normal=c.W-c.Fb;
-    arrow(cx+54,ty+a,cx+54,ty+a-normal*PXN,{color:'#75efad',w:3,head:8});
-    txt('底の垂直抗力 '+normal.toFixed(1)+'N',cx+65,ty+a-8,{size:11,color:'#75efad',align:'left'});
+    arrow(cx+82,ty+a,cx+82,ty+a-normal*PXN,{color:'#75efad',w:4,head:9});
+    txt('底からの力 '+normal.toFixed(1)+' N',cx+72,ty+a+20,{size:18,w:600,color:'#92f3ba',align:'left'});
   }
-  arrow(cx-16,ty+a/2,cx-16,ty+a/2+wl,{color:'#f5a623',w:3.6,head:10});
-  txt('重力 '+c.W.toFixed(1)+'N',cx-26,ty+a/2+wl*0.6,{size:10.5,w:700,color:'#ffce7a',align:'right',mono:true});
+  const ay=ty+a/2;
+  arrow(cx-13,ay,cx-13,ay+wl,{color:'#ffb54a',w:5,head:11});
+  txt('重力 '+c.W.toFixed(1)+' N',cx-35,ay+wl*.46,{size:20,w:700,color:'#ffce7a',align:'right',halo:true});
   if(c.Fb>0.05){
     const fl=c.Fb*PXN;
-    arrow(cx+16,ty+a/2,cx+16,ty+a/2-fl,{color:'#5fd3e0',w:3.6,head:10});
-    txt('浮力 '+c.Fb.toFixed(1)+'N',cx+26,ty+a/2-fl*0.6,{size:10.5,w:700,color:'#9ff0fb',align:'left',mono:true});
+    arrow(cx+13,ay,cx+13,ay-fl,{color:'#61d8ec',w:5,head:11});
+    txt('浮力 '+c.Fb.toFixed(1)+' N',cx+35,ay-fl*.55,{size:20,w:700,color:'#9ff0fb',align:'left',halo:true});
   }
   const state=c.sub<=0?'空中':(ob.y>=TANKD-c.a-0.001?'底に沈んだ':(Math.abs(ob.v)<0.02&&Math.abs(c.Fb-c.W)<0.08? (dens===1?'水中で静止':'浮かんで静止'):'動いている'));
-  let judge;
-  if(dens<1)judge='密度が水（1.00）より小さい → 浮く';
-  else if(dens>1)judge='密度が水（1.00）より大きい → 沈む';
-  else judge='密度が水と同じ → 水中で止まる';
-  txt(judge,345,26,{size:12,w:700,color:dens<1?'#5fe09a':dens>1?'#ff9a8a':'#9ff0fb'});
-  txt('状態：'+state+'　／　水中の体積の割合 '+(c.sub*100).toFixed(0)+'%',345,408,{size:10.5,color:'#8893ad'});
-  txt('浮力 ＝ 押しのけた水の重さ（水中にある部分と同体積）',345,438,{size:10.5,color:'#8893ad'});
+  const judge=dens<1?'水より小さい → 浮く':dens>1?'水より大きい → 沈む':'水と同じ → 水中で静止';
+  txt('密度 '+dens.toFixed(2)+' g/cm³　'+judge,cx,18,{size:20,w:700,color:dens<1?'#87e7ad':dens>1?'#ff9a8a':'#9ff0fb'});
+  txt(state+'　・　水中の体積は全体の '+(c.sub*100).toFixed(0)+'%',cx,402,{size:19,w:500,color:'#e6f3ff'});
+  txt('浮力 ＝ 押しのけた水の重さ',cx,434,{size:20,color:'#9ff0fb',w:600});
 }
 function drawSim(dt){
   T+=dt;
+  if(mode!=='water')placeProbe(null);
   if(mode==='solid')drawSolid();
   else if(mode==='water')drawWater();
   else{physBuoy(dt);drawBuoy();}
@@ -299,6 +310,11 @@ function exHTML(){
 /* ===== コントロール ===== */
 bindSeg('modeSeg',v=>{
   mode=v;
+  document.querySelector('.prompt span').textContent={
+    solid:'面積だけを変えて、スポンジのへこみを比べよう。',
+    water:'金色の点を上下に動かして、深さと水圧の関係を調べよう。',
+    buoy:'密度を水と同じ 1.00 g/cm³ にして、重力と浮力を比べよう。'
+  }[mode];
   document.querySelectorAll('.cs').forEach(el=>el.classList.toggle('hide',mode!=='solid'));
   document.querySelectorAll('.cd').forEach(el=>el.classList.toggle('hide',mode!=='water'));
   document.querySelectorAll('.cb').forEach(el=>el.classList.toggle('hide',mode!=='buoy'));
@@ -308,12 +324,15 @@ bindSeg('modeSeg',v=>{
 bindSlider('fc',v=>v+' N',v=>F=v);
 bindSeg('areaSeg',v=>S=+v);
 bindSlider('dp',v=>v+' cm',v=>depth=v);
-bindSlider('ds',v=>v.toFixed(2),v=>{dens=v;if(dens===1)ob={y:0.15,v:0};});
+bindSlider('ds',v=>v.toFixed(2)+' g/cm³',v=>{dens=v;if(dens===1)ob={y:0.15,v:0};});
 document.getElementById('btnDrop').onclick=()=>{ob={y:dens===1?0.15:-0.1,v:0};};
 
 /* ===== 起動 ===== */
-resize();renderPanel();requestAnimationFrame(loop);
-window.observation=()=>mode==='buoy'?'浮力 '+buoyCalc().Fb.toFixed(1)+' N':(mode==='solid'?F/S:RHOW*G*depth/100).toFixed(0)+' Pa';
+const inMotion=()=>mode==='buoy' || (mode==='water' && !reducedMotion.matches);
+renderPanel();
+runDiagram(cv,drawFrame,inMotion,resize);
+window.lessonTask='面積だけを変えて、スポンジのへこみを比べよう。';
+window.observation=()=>mode==='buoy'?'浮力 '+buoyCalc().Fb.toFixed(1)+' N':mode==='solid'?'圧力 '+(F/S).toFixed(0)+' Pa':depth+' cm ・ '+(RHOW*G*depth/100).toFixed(0)+' Pa';
 </script>
 <script defer src="assets/relations.js"></script>
 </body>

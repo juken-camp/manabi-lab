@@ -22,25 +22,33 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/home.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
 <script defer src="assets/art.js"></script>
 <script defer src="assets/home.js"></script>
 </head>
 <body>
-<header><div class="wrap">
-  <a class="brand" href="./"><img width="48" height="48" src="assets/header-mark.svg" alt=""><span>まなびラボ</span><small>by JUKEN CAMP</small></a>
-
-</div></header>
+<a class="skip" href="#grid">教材一覧へ</a>
+<header>
+  <div class="wrap">
+    <a class="brand" href="./"><img width="46" height="46" src="assets/header-mark.svg" alt=""><span>まなびラボ</span><small>by JUKEN CAMP</small></a>
+    <nav class="subjects" aria-label="分野から探す"></nav>
+    <button class="search-open" aria-label="教材を探す">
+      <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg>
+      <span>教材を探す</span><kbd aria-hidden="true">/</kbd>
+    </button>
+  </div>
+</header>
 <main class="wrap">
-  <section class="hero">
+  <section class="hero" aria-labelledby="featured">
     <canvas aria-hidden="true" width="1500" height="640" id="saturn"></canvas>
     <div class="feature">
-      <span class="label"><i></i> ピックアップ実験</span>
-      <h1>太陽系を旅しよう</h1>
+      <span class="label"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#spark"/></svg>ピックアップ実験</span>
+      <h1 id="featured">太陽系を旅しよう</h1>
       <p>視点を回して、8つの惑星が<br class="mobile">太陽をめぐる速さを比べよう。</p>
-      <a class="launch" href="solar.html">太陽系 3D を開く <span>→</span></a>
+      <a class="launch" href="solar.html">太陽系 3D を開く <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></a>
     </div>
   </section>
-  <div id="grid"></div>
+  <div id="grid" tabindex="-1"></div>
 </main>
 </body>
 </html>

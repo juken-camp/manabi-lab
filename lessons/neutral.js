@@ -27,7 +27,7 @@ start('<h3>消えるのはどのイオン？</h3><p>H⁺ ＋ OH⁻ → H₂O</p>
   for(const [symbol,count,c] of [['H⁺',h,gold],['OH⁻',oh,blue],['Na⁺',base/5,pink],['Cl⁻',acid/5,mint]]){
     for(let k=0;k<count;k++,j++){
       const x=346+(j%5)*50,y=305-Math.floor(j/5)*spacing;
-      picture+=dot(x,y,Math.min(19,spacing/2-1),'#0d192a',c)+txt(x,y,symbol,c,16);
+      picture+=dot(x,y,Math.min(19,spacing/2-1),'#0d192a',c)+txt(x,y,symbol,c,18);
     }
   }
   picture+=txt(146,371,n+' 組が反応',mint,22)+txt(445,371,'できた水　H₂O × '+n,white,21);

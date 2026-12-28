@@ -24,10 +24,12 @@ function slider(id,title,min,max,step,value,unit=''){
   const el=document.getElementById(id);
   el.oninput=()=>{stop();params[id]=+el.value;refresh()};
   fields.push(()=>{
-    el.value=params[id];
+    if (+el.value!==params[id]) el.value=params[id];
     const span=el.max-el.min;
-    el.style.setProperty('--p',(span?(el.value-el.min)*100/span:0)+'%');
-    el.nextElementSibling.textContent=round(params[id],3)+unit;
+    const fill=(span?(el.value-el.min)*100/span:0)+'%';
+    if (el.style.getPropertyValue('--p')!==fill) el.style.setProperty('--p',fill);
+    const value=round(params[id],3)+unit;
+    if (el.nextElementSibling.textContent!==value) el.nextElementSibling.textContent=value;
   });
 }
 function segment(id,title,options,n=0){
@@ -46,32 +48,49 @@ function action(label,fn){
 }
 function stop(){
   clearInterval(interval);interval=null;
-  if(playButton)playButton.textContent=playButton.dataset.label;
+  if(!playButton)return;
+  if(playButton.classList.contains('warm'))setPlayback(playButton,false,playButton.dataset.label);
+  else playButton.textContent=playButton.dataset.label;
 }
 function play(label,step,delay){
   playButton=action(label,()=>{});
   playButton.dataset.label=label;
   playButton.classList.add('warm');
+  setPlayback(playButton,false,label);
   playButton.onclick=()=>{
     if(interval!==null)return stop();
-    playButton.textContent='Ⅱ 一時停止';
+    setPlayback(playButton,true,'一時停止');
     interval=setInterval(()=>{if(step()===false)stop();refresh()},delay);
   };
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+let lastReadings;
 function refresh(){
-  const {picture,rows,note,summary}=renderLesson(params);
+  const {picture,rows,note,summary,record}=renderLesson(params);
   fields.forEach(f=>f());
   // A continuously animated SVG can keep its existing paths and update them in place.
   if(picture!==undefined)cv.innerHTML=picture;
-  document.querySelector('.summary').textContent=summary;
-  document.querySelector('#readings').innerHTML=rows.map(([k,v])=>`<div class="meter"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')+'<p class="note">'+note+'</p>';
+  const strip=document.querySelector('.summary');
+  if (strip.textContent!==summary) strip.textContent=summary;
+  // Some lessons use the strip for an instruction. Record the observation
+  // instead, so both snapshots still make sense away from the controls.
+  if (strip.dataset.record!==record) {
+    if (record) strip.dataset.record=record;
+    else delete strip.dataset.record;
+  }
+  const readings=rows.map(([k,v])=>`<div class="meter"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')+'<p class="note">'+note+'</p>';
+  if (readings!==lastReadings) {
+    document.querySelector('#readings').innerHTML=readings;
+    lastReadings=readings;
+  }
 }
 function start(explanation,render){
   renderLesson=render;
   document.querySelector('#explanation').innerHTML=explanation;
   const initial={...params};
-  action('↺ はじめに戻す',()=>Object.assign(params,initial));
+  const reset=action('はじめに戻す',()=>Object.assign(params,initial));
+  reset.classList.add('reset');
+  reset.dataset.icon='reset';
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
     document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('on',b===el));
     document.querySelector('#readings').hidden=b.dataset.tab!=='data';
@@ -117,7 +136,7 @@ function release(e){
 }
 for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,release);
 function stat(x,y,w,label,value,color=mint){
-  return box(x,y,w,76,'#10243d',14,grey)+txt(x+w/2,y+22,label,dim,17)+txt(x+w/2,y+51,value,color,23);
+  return box(x,y,w,76,'#10243d',14,grey)+txt(x+w/2,y+22,label,dim,19)+txt(x+w/2,y+51,value,color,23);
 }
 function polygon(points,c,opacity='22'){
   return path('M'+points.map(p=>p.join(' ')).join('L')+'Z',c,3,c+opacity);

@@ -31,10 +31,10 @@ start('<h3>同じ目盛りで比べよう</h3><p>y ＝ ax² の頂点はいつ�
   const formula=a===0?String(intercept):coefficient+(power?'x²':'x')+(intercept===0?'':(intercept<0?' − ':' ＋ ')+Math.abs(intercept));
   let picture=txt(50,26,'y ＝ '+formula,mint,25,'start');
   if(power&&compare)picture+=line(395,27,442,27,gold,3,dash)+txt(454,26,'y ＝ x²',gold,20,'start');
-  for(let i=-5;i<=5;i++)picture+=line(X(i),65,X(i),317,grey,1)+txt(X(i),335,i,dim,16);
+  for(let i=-5;i<=5;i++)picture+=line(X(i),65,X(i),317,grey,1)+txt(X(i),347,i,dim,18);
   for(let i=-1;i<=1.001;i+=scale ? .25 : 1/3){
     const tick=Math.round(i*limit);
-    picture+=line(65,Y(tick),535,Y(tick),grey,1)+txt(54,Y(tick),tick,dim,16,'end');
+    picture+=line(65,Y(tick),535,Y(tick),grey,1)+txt(37,Y(tick),tick,dim,18,'end');
   }
   picture+=arrow(65,191,554,191,dim,2)+arrow(300,317,300,52,dim,2)+txt(574,191,'x')+txt(321,54,'y');
   // Clip the curve, never rescale the axes in response to a coefficient.
@@ -64,9 +64,10 @@ start('<h3>同じ目盛りで比べよう</h3><p>y ＝ ax² の頂点はいつ�
   else picture+='<rect data-grip="point" x="'+(X(x)-24)+'" y="'+(py-24)+'" width="48" height="48" fill="transparent" style="cursor:grab"/>';
   const opening=Math.abs(a)===1?'同じ開き':Math.abs(a)>1?'狭い':'広い';
   const label=!a?'横一直線':power?(a>0?'上向き':'下向き')+'・'+opening:'傾き '+a;
-  picture+=txt(53,375,'( '+x+' , '+y+' )',pink,21,'start')+txt(548,375,beyond?'点は範囲外':label,white,20,'end');
+  picture+=txt(53,380,'( '+x+' , '+y+' )',pink,21,'start')+txt(548,380,beyond?'点は範囲外':label,white,20,'end');
   const rows=power?[['原点を通る','( 0 , 0 )'],['a の絶対値',Math.abs(a)]]:[['切片',b],['y＝0 の解',a?round(roots[0],3):b?'なし':'すべての実数']];
   rows.push(...[x-1,x,x+1].map(v=>['x = '+v,'y = '+fn(v)]));
   const note=beyond?'縦軸を「−80 〜 80」にすると点が見えるよ。':!a?'a が0だと x の項が消えて、y は一定。':power?'y = x² と比べると、開きは |a| が1より大きいと狭く、小さいと広い。x と −x で y は同じだよ。':'ピンクの点を左右に動かそう。x が1増えると y が '+a+' だけ変わるよ。';
-  return {picture,summary:power?'|a| = '+Math.abs(a):'y = '+y,rows,note};
+  const record='y = '+formula+'　点（'+x+', '+y+'）';
+  return {picture,record,summary:power?'|a| = '+Math.abs(a):'y = '+y,rows,note};
 });

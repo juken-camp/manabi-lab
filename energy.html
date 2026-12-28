@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -30,11 +32,11 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint"><b>高さ・質量</b>を変えてエネルギーの移り変わりを見よう<br><b>摩擦</b>を入れると熱に変わって減っていく</div>
+    <div class="hint">「0.1秒進める」を押すと、少しずつ動きを追えます。「最初の位置に戻す」で同じ条件からやり直せます。</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
     <div class="controls">
-      <div class="seg" id="modeSeg">
+      <div class="seg" id="modeSeg" role="group" aria-label="実験">
         <button data-m="coaster" class="on">コースター</button>
         <button data-m="pend">ふりこ</button>
         <button data-m="fall">落下</button>
@@ -43,8 +45,11 @@
       <div class="sl sla hide"><label>ふれ角</label><input type="range" id="a0" min="10" max="80" step="5" value="50"><b id="a0v">50°</b></div>
       <div class="sl"><label>質量</label><input type="range" id="ms" min="0.5" max="3" step="0.5" value="1"><b id="msv">1.0 kg</b></div>
       <div class="toggle" id="tgFr"><span>摩擦・空気抵抗</span><span class="sw"></span></div>
-      <div class="toggle" id="pause"><span>一時停止</span><span class="sw"></span></div>
-      <button class="cbtn" id="btnReset">↺ リセット</button>
+      <div class="quick-actions">
+        <button id="pause" class="cbtn warm" data-icon="pause">一時停止</button>
+        <button id="stepTime" class="cbtn">0.1秒進める</button>
+      </div>
+      <button class="cbtn reset" id="btnReset" data-icon="reset">最初の位置に戻す</button>
     </div>
   </div>
 
@@ -58,6 +63,7 @@
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script src="assets/engine.js"></script>
 <script>
 /* ================== ここから単元固有 ================== */
@@ -306,8 +312,8 @@ function drawBars(){
       rrect(ctx,x,baseY-h,bw,Math.min(6,h),3);ctx.fillStyle=it.c1;ctx.fill();ctx.restore();
     }
     if(VST.s>=.85){
-      if(h>maxH-26)txt(it.v.toFixed(1),x+bw/2,baseY-h+14,{size:10.5,color:'#241803',w:600,mono:true});
-      else txt(it.v.toFixed(1),x+bw/2,baseY-h-10,{size:10.5,color:it.col,mono:true});
+      txt(it.v.toFixed(1),x+bw/2,baseY-h+(h>maxH-26?16:-13),
+        {size:it.v>=100?14:16,color:it.col,w:700,mono:true,halo:true});
     }
     txt(it.lab,x+bw/2,baseY+21,{size:20,color:it.col,w:700});
   });
@@ -317,7 +323,7 @@ function drawBars(){
   txt(fric?'摩擦あり ・ 熱も合わせると一定':'摩擦なし ・ 位置と運動の合計は一定',237,49,{size:20,color:'#d3e3f7'});
 }
 function drawSim(dt){
-  if(!paused)phys(dt);
+  if(!paused && dt>0)phys(dt);
   drawScene(dt);
   // 仕切り
   ctx.strokeStyle='rgba(120,150,210,.18)';ctx.lineWidth=1;
@@ -331,11 +337,11 @@ function dataHTML(){
   return `<div class="meter"><span class="k">モード</span><span class="v jp amber">${mn}</span></div>
   <div class="meter"><span class="k">高さ</span><span class="v"><span id="dH">0.00</span> <small>m</small></span></div>
   <div class="meter"><span class="k">速さ</span><span class="v big"><span id="dV">0.00</span> <small>m/s</small></span></div>
-  <div class="sub2">エネルギー [J]</div>
-  <div class="meter"><span class="k">位置エネルギー</span><span class="v amber"><span id="dU">0.0</span></span></div>
-  <div class="meter"><span class="k">運動エネルギー</span><span class="v"><span id="dK">0.0</span></span></div>
-  <div class="meter"><span class="k">熱になった分</span><span class="v" style="color:#ff9a8a"><span id="dQ">0.0</span></span></div>
-  <div class="meter"><span class="k">力学的エネルギー</span><span class="v big"><span id="dE">0.0</span></span></div>
+  <div class="sub2">エネルギー</div>
+  <div class="meter"><span class="k">位置エネルギー</span><span class="v amber"><span id="dU">0.0</span> <small>J</small></span></div>
+  <div class="meter"><span class="k">運動エネルギー</span><span class="v"><span id="dK">0.0</span> <small>J</small></span></div>
+  <div class="meter"><span class="k">熱になった分</span><span class="v" style="color:#ff9a8a"><span id="dQ">0.0</span> <small>J</small></span></div>
+  <div class="meter"><span class="k">力学的エネルギー</span><span class="v big"><span id="dE">0.0</span> <small>J</small></span></div>
   <div class="note">位置エネルギーと運動エネルギーを合わせたものが<b>力学的エネルギー</b>。摩擦を切って、2本の棒の合計に注目しよう。</div>`;
 }
 function updateData(){
@@ -360,6 +366,11 @@ function exHTML(){
 /* ===== コントロール ===== */
 bindSeg('modeSeg',v=>{
   mode=v;
+  document.querySelector('.prompt span').textContent={
+    coaster:'摩擦を切って、いちばん低いところで一時停止してみよう。',
+    pend:'ふりこのいちばん低いところで、運動エネルギーはどうなる？',
+    fall:'空気抵抗の有無で、はね返ったあとの高さを比べてみよう。'
+  }[mode];
   document.querySelector('.sl.slh').classList.toggle('hide',mode==='pend');
   document.querySelector('.sl.sla').classList.toggle('hide',mode!=='pend');
   resetSim();
@@ -368,14 +379,26 @@ bindSeg('modeSeg',v=>{
 bindSlider('h0',v=>v.toFixed(1)+' m',v=>{h0=v;resetSim();});
 bindSlider('a0',v=>v+'°',v=>{a0=v;resetSim();});
 bindSlider('ms',v=>v.toFixed(1)+' kg',v=>{m=v;resetSim();});
-let paused=false;
-bindToggle('pause',v=>paused=v);
+let paused=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const playback=document.getElementById('pause');
+function showPlayback(){
+  setPlayback(playback,!paused,paused?'再生':'一時停止');
+}
+playback.onclick=()=>{paused=!paused;showPlayback()};
+document.getElementById('stepTime').onclick=()=>{
+  paused=true;
+  showPlayback();
+  phys(.1);
+};
+document.addEventListener('DOMContentLoaded',showPlayback);
 bindToggle('tgFr',v=>{fric=v;resetSim();});
 document.getElementById('btnReset').onclick=resetSim;
 resetSim();
 
 /* ===== 起動 ===== */
-resize();renderPanel();requestAnimationFrame(loop);
+const inMotion=()=>!paused;
+renderPanel();
+runDiagram(cv,drawFrame,inMotion,resize);
 window.observation=()=>{const en=energies();return '高さ '+en.h.toFixed(1)+' m ・ 速さ '+en.v.toFixed(1)+' m/s'};
 </script>
 </body>

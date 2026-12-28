@@ -172,7 +172,7 @@ const directions=(()=>{
   }
   let timer=null;
   function stop(){
-    clearInterval(timer);timer=null;$('play').textContent='▶ 再生';
+    clearInterval(timer);timer=null;setPlayback($('play'),false,'再生');
   }
   function change(patch){
     stop();Object.assign(state,patch);
@@ -193,7 +193,7 @@ const directions=(()=>{
   $('next').onclick=()=>change({month:state.month+1});
   $('play').onclick=()=>{
     if(timer!==null)return stop();
-    $('play').textContent='Ⅱ 停止';
+    setPlayback($('play'),true,'停止');
     timer=setInterval(()=>{state.hour=wrap(state.hour+1,24);render()},1100);
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});

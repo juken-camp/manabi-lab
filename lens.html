@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -31,18 +33,21 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">レンズの左側を横にドラッグ＝<b>物体を動かす</b><br>焦点の内側に入れると<b>像が変わる</b></div>
+    <div class="hint">光源を左右にドラッグできます。「焦点の内側」「焦点上」「焦点の2倍」を順に押し、像の位置や向きを見比べましょう。</div>
     <button class="panel-toggle" id="ptog">📊 データ</button>
 
     <div class="controls">
-      <div class="seg" id="animSeg">
-        <button data-anim="0" class="on">⏸ 停止</button>
-        <button data-anim="1">▶ 自動</button>
+      <div class="seg" id="animSeg" role="group" aria-label="動き">
+        <button data-anim="0" class="on" data-icon="pause">停止</button>
+        <button data-anim="1" data-icon="play">自動</button>
       </div>
       <div class="sl">
         <label>物体の位置</label>
         <input type="range" id="aDist" min="2.5" max="28" step="0.1" value="18">
         <b id="aVal">18.0cm</b>
+      </div>
+      <div class="seg" id="focusSteps" role="group" aria-label="光源の位置">
+        <button>焦点の内側</button><button>焦点上</button><button>焦点の2倍</button>
       </div>
       <div class="sl">
         <label>焦点距離</label>
@@ -79,21 +84,27 @@
       </div>
 
       <div class="tabpane" id="tab-explain">
+        <h3>3本の光線の進み方</h3>
+
         <div class="legend"><i style="border-color:#5fd3e0"></i>軸に平行な光 → 反対側の焦点を通る</div>
         <div class="legend"><i style="border-color:#bfeff7"></i>中心を通る光 → そのまま直進</div>
         <div class="legend"><i style="border-color:#49b3c4"></i>手前の焦点を通る光 → 軸に平行に進む</div>
-        <div class="pt"><span class="b">●</span><span>この<b>3本の光線</b>が交わる点に像ができる。実際の光が集まれば<b>実像</b>、集まらず延長線が交われば<b>虚像</b>。</span></div>
-        <div class="pt"><span class="b">●</span><span><b>焦点距離の2倍(2F)</b>に物体を置くと、反対側の2Fに<b>同じ大きさ</b>の倒立実像。2Fより遠いと小さく、2FとFの間だと大きく（いずれも倒立実像）。</span></div>
-        <div class="pt"><span class="b">●</span><span>物体を<b>焦点F</b>に置くと光が平行になり、<b>像はできない</b>。</span></div>
-        <div class="pt"><span class="b">●</span><span>物体を<b>Fの内側</b>に入れると、反対側ではなく物体と同じ側に<b>正立で拡大した虚像</b>が見える。これが<b>虫めがね</b>のしくみ。</span></div>
-        <div class="pt"><span class="b">●</span><span>実像はスクリーンに映せるが、<b>虚像は映らない</b>（光が実際には集まっていないから）。</span></div>
-        <div class="note">確かめ方：自動をONにして物体を行き来させ、Fを境に像が<b>倒立実像⇄正立虚像</b>と切り替わる瞬間を見よう。</div>
+        <h3>実像と虚像</h3>
+        <p class="pt">この<b>3本の光線</b>が交わる点に像ができる。実際の光が集まれば<b>実像</b>、集まらず延長線が交われば<b>虚像</b>。</p>
+        <h3>光源の位置と像の変化</h3>
+        <p class="pt"><b>焦点距離の2倍(2F)</b>に物体を置くと、反対側の2Fに<b>同じ大きさ</b>の倒立実像。2Fより遠いと小さく、2FとFの間だと大きく（いずれも倒立実像）。</p>
+        <p class="pt">物体を<b>焦点F</b>に置くと光が平行になり、<b>像はできない</b>。</p>
+        <p class="pt">物体を<b>Fの内側</b>に入れると、反対側ではなく物体と同じ側に<b>正立で拡大した虚像</b>が見える。これが<b>虫めがね</b>のしくみ。</p>
+        <h3>スクリーンに映る像</h3>
+        <p class="pt">実像はスクリーンに映せるが、<b>虚像は映らない</b>（光が実際には集まっていないから）。</p>
+        <div class="note">「自動」を押して物体を行き来させ、Fを境に像が<b>倒立実像⇄正立虚像</b>と切り替わる瞬間を見よう。</div>
       </div>
 
     </div>
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -104,6 +115,7 @@ const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const VW=640, VH=460;
 let scale=1, ox=0, oy=0, DPR=1, tNow=0;
 
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const PPC=9;                 // px / cm
 const lensX=302, axisY=232;  // レンズ位置・光軸
 const lensH=120;             // レンズ半径(縦)＝口径
@@ -153,7 +165,7 @@ function flowDots(x1,y1,x2,y2,col){
   const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy); if(len<2) return;
   const ux=dx/len, uy=dy/len, gap=52;
   ctx.save(); ctx.shadowColor=col; ctx.shadowBlur=8; ctx.fillStyle='#eafcff';
-  for(let d=(tNow*130)%gap; d<len; d+=gap){
+  for(let d=(reduced.matches?16:tNow*130)%gap; d<len; d+=gap){
     ctx.globalAlpha=0.9; ctx.beginPath(); ctx.arc(x1+ux*d, y1+uy*d, 1.9, 0, TAU); ctx.fill();
   }
   ctx.restore();
@@ -193,16 +205,23 @@ function drawImageArrow(x,base,tip,virtual){
 function tick(x,txt,col){
   ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.4;
   ctx.beginPath(); ctx.moveTo(x,axisY-6); ctx.lineTo(x,axisY+6); ctx.stroke();
-  ctx.fillStyle=col; ctx.font="600 17px monospace"; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle=col; ctx.font="700 20px monospace"; ctx.textAlign='center'; ctx.textBaseline='middle';
   const y=axisY+(x<lensX?22:-22);
   ctx.lineWidth=4;ctx.strokeStyle='#080f1e';
   ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y); ctx.restore();
 }
 function txt(s,x,y,size,col,align){
-  ctx.save(); ctx.font="600 "+(size||'12px')+" 'Zen Kaku Gothic New',sans-serif";
+  ctx.save(); ctx.font="600 "+(size||'12px')+" 'Hiragino Sans','Yu Gothic','Noto Sans CJK JP',sans-serif";
   ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillStyle=col||'#e8ecf6';
   ctx.lineWidth=5;ctx.strokeStyle='#080f1e';ctx.lineJoin='round';
   ctx.strokeText(s,x,y);ctx.fillText(s,x,y); ctx.restore();
+}
+function ruler(x,y,label,color,above=false){
+  const mid=(x+lensX)/2;
+  const textX=above?mid:x<lensX?Math.min(lensX-96,mid):Math.max(lensX+94,mid);
+  lineTo(x,y,lensX,y,color,1.8);
+  for(const side of [x,lensX])lineTo(side,y-6,side,y+6,color,2);
+  txt(label,textX,y+(above?-23:23),'20px',color);
 }
 function drawLens(){
   const top=axisY-lensH, bot=axisY+lensH, bulge=20;
@@ -305,26 +324,36 @@ function draw(){
   if(state.screen){
     if(screenVisible){
       lineTo(S.imageX,axisY-lensH-6,S.imageX,axisY+lensH+6,'rgba(220,228,245,.5)',6);
-      txt('スクリーン',Math.min(575,S.imageX),axisY-lensH-22,'17px','#c7d6ef');
+      txt('スクリーン',Math.min(575,S.imageX),axisY-lensH-22,'19px','#c7d6ef');
     }else if(S.virtual){
-      txt('虚像はスクリーンに映らない',lensX+150,axisY+lensH+18,'17px','rgba(255,206,122,.85)');
+      txt('虚像はスクリーンに映らない',lensX+150,axisY+lensH+18,'19px','rgba(255,206,122,.85)');
     }
   }
 
   /* ---- 像 ---- */
   if(S.noImg){
-    txt('光が平行 → 像はできない',lensX+150,axisY-lensH-6,'18px','#ffce7a');
+    txt('光が平行 → 像はできない',lensX+150,axisY-lensH-6,'20px','#ffce7a');
   }else if(S.imageX>10 && S.imageX<VW-10 && S.imgH<118){
     glowPoint(S.imageX,S.imageTip, S.virtual?'rgba(255,206,122,.7)':'#fff2d4', S.virtual?5:7, S.virtual?0.55:1);
     drawImageArrow(S.imageX,axisY,S.imageTip,S.virtual);
-    txt(S.virtual?'虚像（正立）':'実像（倒立）', Math.max(78,Math.min(564,S.imageX)), S.imageTip + (S.imageTip>axisY? 23:-23),'18px',S.virtual?'#ffce7a':'#ffd98a');
+    txt(S.virtual?'虚像（正立）':'実像（倒立）', S.virtual?Math.max(78,Math.min(232,S.imageX)):Math.max(388,Math.min(564,S.imageX)), S.imageTip + (S.imageTip>axisY? 23:-23),'20px',S.virtual?'#ffce7a':'#ffd98a');
   }else{
-    txt('像は画面の外（とても'+(S.imgH>=118?'大きい':'遠い')+'）',lensX+150,axisY-lensH-6,'18px','#ffce7a');
+    txt('像は画面の外（とても'+(S.imgH>=118?'大きい':'遠い')+'）',lensX+150,axisY-lensH-6,'20px','#ffce7a');
   }
 
   /* ---- 光源（物体）：発光させて上に重ねる ---- */
   drawSource(S.objX, axisY, S.objTip);
-  txt('光源',S.objX,axisY+56,'18px','#ffce7a');
+  const labelX=Math.min(258,S.objX);
+  txt('光源',labelX,axisY+56,'20px','#ffce7a');
+  for(const side of [-1,1]){
+    const x=labelX+side*33;
+    lineTo(x-side*6,axisY+50,x,axisY+56,'#ffce7a',3);
+    lineTo(x-side*6,axisY+62,x,axisY+56,'#ffce7a',3);
+  }
+  ruler(S.objX,390,'物体まで '+S.a.toFixed(1)+' cm','#ffce7a');
+  if(!S.noImg && S.imageX>10 && S.imageX<VW-10 && S.imgH<118){
+    ruler(S.imageX,S.virtual?75:390,'像まで '+Math.abs(S.b).toFixed(1)+' cm','#9feefd',S.virtual);
+  }
 
   if(state.focusMk){
     for(const side of [-1,1]){
@@ -347,8 +376,10 @@ function fmtPos(S){
 function sizeWord(m){ const am=Math.abs(m); return am>1+1e-8?'拡大':am<1-1e-8?'縮小':'等倍'; }
 function updatePanel(){
   const S=compute();
-  $('aVal').textContent=S.a.toFixed(1)+'cm';
-  $('fVal').textContent=state.f.toFixed(1)+'cm';
+  const selected=S.a<S.f?0:S.noImg?1:S.a===2*S.f?2:-1;
+  steps.forEach((button,i)=>button.classList.toggle('on',i===selected));
+  $('aVal').textContent=S.a.toFixed(1)+' cm';
+  $('fVal').textContent=state.f.toFixed(1)+' cm';
   $('aDist').style.setProperty('--p',((state.a-2.5)/(28-2.5)*100)+'%');
   $('fLen').style.setProperty('--p',((state.f-5)/(13-5)*100)+'%');
 
@@ -421,6 +452,11 @@ function syncSliders(){ $('aDist').value=state.a.toFixed(1); $('fLen').value=sta
   $('aDist').style.setProperty('--p',((state.a-2.5)/25.5*100)+'%');
   $('fLen').style.setProperty('--p',((state.f-5)/8*100)+'%'); }
 
+const steps=[...document.querySelectorAll('#focusSteps button')];
+steps.forEach((button,i)=>button.onclick=()=>{
+  $('aDist').value=state.f*[.6,1,2][i];
+  $('aDist').dispatchEvent(new Event('input'));
+});
 const animSeg=$('animSeg');
 animSeg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ state.anim=b.dataset.anim==='1'; syncAnim(); }));
 function syncAnim(){ animSeg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.anim==='1')===state.anim)); }
@@ -444,27 +480,24 @@ function resize(){
   const st=cv.parentElement.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=st.width*DPR; cv.height=st.height*DPR;
-  const FIT={x:0,y:63,w:644,h:340};   // 中身のある範囲だけにフィット
+  const FIT={x:0,y:22,w:644,h:418};   // 中身のある範囲だけにフィット
   const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
 }
-window.addEventListener('resize',resize);
 
-let last=performance.now();
-function loop(t){
-  const dt=Math.min((t-last)/1000,0.05); last=t; tNow=t/1000;
+function drawFrame(t,dt){ tNow=t/1000;
   if(state.anim){
     state.a += state.sweepDir*dt*6;        // cm/s
     if(state.a>=28){state.a=28;state.sweepDir=-1;}
     if(state.a<=2.5){state.a=2.5;state.sweepDir=1;}
     syncSliders(); updatePanel();
   }
-  draw(); requestAnimationFrame(loop);
+  draw();
 }
 resize(); syncSliders(); updatePanel(); syncAnim();
-requestAnimationFrame(loop);
+runDiagram(cv,drawFrame,()=>state.anim || !reduced.matches,resize);
 window.observation=()=>{
   const s=compute();
   return s.noImg?'焦点上・像なし':(s.real?'倒立実像 ':'正立虚像 ')+'×'+Math.abs(s.m).toFixed(2);

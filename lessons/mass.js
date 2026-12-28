@@ -14,13 +14,13 @@ start('<h3>反応できる相手を探そう</h3><p>銅と酸素は約4対1、�
     picture+=line(29,y+50,275,y+50,grey,1);
     if(total>0)picture+=box(29,y+19,total*20.5,30,col+'44',3)+box(29,y+19,part*20.5,30,col,3);
   }
-  picture+=txt(153,256,'反応した量 / 初めの量',dim,17)+stat(29,281,245,'できた酸化物',round(product,2)+' g');
-  for(let j=0;j<=20;j+=5)picture+=line(338,Y(j),560,Y(j),grey,1)+txt(326,Y(j),j,dim,15,'end');
-  for(let j=0;j<=12;j+=3)picture+=txt(X(j),345,j,dim,15);
+  picture+=txt(153,256,'反応した量 / 初めの量',dim,18)+stat(29,281,245,'できた酸化物',round(product,2)+' g');
+  for(let j=0;j<=20;j+=5)picture+=line(338,Y(j),560,Y(j),grey,1)+txt(308,Y(j),j,dim,18,'end');
+  for(let j=0;j<=12;j+=3)picture+=txt(X(j),354,j,dim,18);
   const limit=Math.min(12,ratio*o);
   picture+=arrow(338,326,338,77,dim,2)+arrow(338,326,578,326,dim,2);
   picture+=path(`M338 326L${X(limit)} ${Y(limit+limit/ratio)}H560`,mint,4);
-  picture+=line(X(a),326,X(a),Y(product),gold,2,dash)+txt(450,374,'金属（g）',gold,18);
+  picture+=line(X(a),326,X(a),Y(product),gold,2,dash)+txt(450,382,'金属（g）',gold,18);
   picture+=grip(X(a),Y(product),'mass',x=>params.amount=clamp(Math.round((x-338)/18.5*4)/4,0,12));
   return {picture,summary:'酸化物 '+round(product,2)+' g',rows:[['残った金属',round(left,2)+' g'],['残った酸素',round(extra,2)+' g'],['反応前の合計',round(a+o,2)+' g'],['反応後の合計',round(product+left+extra,2)+' g']],note:left?'酸素を使い切った！ 余った金属は酸化物に含めないよ。':extra?'酸素が余っている。金属を少し増やそう。':'両方使い切ったよ。折れ曲がる点を見よう。'};
 });

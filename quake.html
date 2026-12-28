@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -30,19 +32,20 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint"><b>P波</b>が先に届いて初期微動、<b>S波</b>で主要動<br><b>距離</b>を変えると初期微動継続時間が変わる</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
     <div class="controls">
-      <div class="seg" id="modeSeg">
-        <button data-m="map" class="on">模式図</button>
-        <button data-m="graph">距離と時間</button>
+      <div class="seg" id="modeSeg" role="group" aria-label="実験">
+        <button data-m="map" data-help="「P波の到着」「S波の到着」を押すと、その瞬間で図が止まります。観測点のゆれ方と記録を見比べましょう。" class="on">模式図</button>
+        <button data-m="graph" data-help="赤い線上の点を左右にドラッグできます。P波とS波の速さは変えずに、赤い線と2本のグラフの交点を読みましょう。">距離と時間</button>
       </div>
       <div class="sl"><label>観測点まで</label><input type="range" id="dist" min="20" max="120" step="5" value="60"><b id="distv">60 km</b></div>
       <div class="sl"><label>P波の速さ</label><input type="range" id="vp" min="5" max="8" step="0.5" value="7"><b id="vpv">7.0 km/s</b></div>
       <div class="sl"><label>S波の速さ</label><input type="range" id="vs" min="2.5" max="4.5" step="0.5" value="3.5"><b id="vsv">3.5 km/s</b></div>
+      <div class="sl cmap"><label>発生からの時間</label><input id="time" type="range" min="0" max="70" step="0.1" value="0"><b id="timev">0.0 秒</b></div>
+      <div class="quick-actions cmap"><button id="arrivalP">P波の到着</button><button id="arrivalS">S波の到着</button></div>
       <div class="toggle on cmap" id="tgPlay"><span>ゆれを再生</span><span class="sw"></span></div>
-      <button class="cbtn warm cmap" id="btnGo">⚡ 地震発生（はじめから）</button>
+      <button class="cbtn warm cmap" id="btnGo" data-icon="bolt">はじめから再生</button>
     </div>
   </div>
 
@@ -56,19 +59,21 @@
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script src="assets/engine.js"></script>
+<script src="assets/drag.js"></script>
 <script>
 /* ================== ここから単元固有 ================== */
 /* ===== 地震のゆれ ===== */
 let mode='map', dist=60, Vp=7, Vs=3.5;
-let tQ=0, playing=true, T=0;
-const KM=2.1;                            // 1km=2.1px
-const EX=150, EY=176;                    // 震源
-const TMAX=56;                           // 地震計の表示幅[s]
+let tQ=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const KM=3.4;
+const EX=105, EY=139;                    // 震源
+const TMAX=70;                           // 地震計の表示幅[s]
 
 const tP=()=>dist/Vp, tS=()=>dist/Vs, tDur=()=>dist*(1/Vs-1/Vp);
 
-function getFIT(){return {x:18,y:10,w:626,h:434};}
+function getFIT(){return {x:18,y:0,w:624,h:450};}
 
 /* --- ゆれの波形（時刻τでの振幅） --- */
 function ampAt(tau){
@@ -80,144 +85,174 @@ function ampAt(tau){
   return big+small*0.4*Math.exp(-k*0.2);
 }
 
-/* --- 模式図モード --- */
+// Use the same clock and station distance in the map and travel time graph.
+const graph={x:100,y:83,w:432,h:291};
+const setStation=dragHandle(cv,event=>{
+  const x=ptrV(event).x;
+  const km=mode==='map'?(x-EX)/KM:(x-graph.x)*120/graph.w;
+  const input=document.getElementById('dist');
+  input.value=clamp(Math.round(km/5)*5,20,120);
+  input.dispatchEvent(new Event('input'));
+},()=>{});
+const pColor='#75e4f2',sColor='#ffbf69';
+function stationTarget(x,y){
+  setStation(VST.ox+x*VST.s,VST.oy+y*VST.s);
+  ctx.strokeStyle='#f5cd83';ctx.lineWidth=3.4;ctx.lineCap='round';
+  for(const sign of [-1,1]){
+    ctx.beginPath();
+    ctx.moveTo(x+sign*27,y-6);ctx.lineTo(x+sign*33,y);ctx.lineTo(x+sign*27,y+6);ctx.stroke();
+  }
+}
+function arrivals(){
+  txt('P波  '+tP().toFixed(1)+' 秒後',115,30,{color:pColor,size:21,w:700});
+  txt('S波  '+tS().toFixed(1)+' 秒後',315,30,{color:sColor,size:21,w:700});
+}
+
 function drawMap(){
-  const mx=40,my=44,mw=580,mh=212;
-  // 地図
-  ctx.fillStyle='rgba(20,30,24,.5)';rrect(ctx,mx,my,mw,mh,12);ctx.fill();
-  ctx.strokeStyle='rgba(120,180,140,.25)';ctx.lineWidth=1.2;rrect(ctx,mx,my,mw,mh,12);ctx.stroke();
-  ctx.save();ctx.beginPath();rrect(ctx,mx,my,mw,mh,12);ctx.clip();
-  ctx.strokeStyle='rgba(120,180,140,.1)';
-  for(let x=mx;x<mx+mw;x+=34){ctx.beginPath();ctx.moveTo(x,my);ctx.lineTo(x,my+mh);ctx.stroke();}
-  for(let y=my;y<my+mh;y+=34){ctx.beginPath();ctx.moveTo(mx,y);ctx.lineTo(mx+mw,y);ctx.stroke();}
-  // P波・S波の同心円
-  const rings=[{v:Vp,c:'#5fd3e0',n:'P波'},{v:Vs,c:'#f5a623',n:'S波'}];
-  rings.forEach(rg=>{
-    const r=rg.v*tQ*KM;
-    if(r<2)return;
+  const mx=40,my=56,mw=580,mh=184;
+  arrivals();
+  txt('発生から '+tQ.toFixed(1)+' 秒',620,30,{size:20,w:600,color:'#e6efff',align:'right'});
+  ctx.fillStyle='#0b1b2b';rrect(ctx,mx,my,mw,mh,14);ctx.fill();
+  ctx.strokeStyle='#223e56';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.save();ctx.clip();
+  ctx.strokeStyle='#89c4ef19';ctx.lineWidth=1;
+  for(let x=mx;x<mx+mw;x+=34){ctx.beginPath();ctx.moveTo(x,my);ctx.lineTo(x,my+mh);ctx.stroke()}
+  for(let y=my;y<my+mh;y+=34){ctx.beginPath();ctx.moveTo(mx,y);ctx.lineTo(mx+mw,y);ctx.stroke()}
+  for(const [speed,color] of [[Vp,pColor],[Vs,sColor]]){
+    const radius=speed*tQ*KM;
+    if(radius<2||radius>600)continue;
+    ctx.save();
     for(let j=0;j<3;j++){
-      const rr=r-j*9; if(rr<2)continue;
-      ctx.strokeStyle=rg.c;ctx.globalAlpha=(0.85-j*0.3);
-      ctx.lineWidth=j?1.2:2.6;
-      if(!j){ctx.shadowColor=rg.c;ctx.shadowBlur=10;}
-      ctx.beginPath();ctx.arc(EX,EY,rr,0,TAU);ctx.stroke();
+      const r=radius-j*10;
+      if(r<2)continue;
+      ctx.strokeStyle=color;ctx.globalAlpha=.95-j*.33;
+      ctx.lineWidth=j?1.5:3.2;
+      if(!j){ctx.shadowColor=color;ctx.shadowBlur=8}
+      ctx.beginPath();ctx.arc(EX,EY,r,0,TAU);ctx.stroke();
+      if(!j){ctx.fillStyle=color+'14';ctx.fill()}
       ctx.shadowBlur=0;
     }
-    ctx.globalAlpha=1;
-    if(r>26&&r<mw)txt(rg.n,EX+r*0.71+12,EY-r*0.71-8,{size:11,w:700,color:rg.c});
-  });
-  // 震源
-  ctx.strokeStyle='#ff7a7a';ctx.lineWidth=3;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(EX-8,EY-8);ctx.lineTo(EX+8,EY+8);ctx.moveTo(EX+8,EY-8);ctx.lineTo(EX-8,EY+8);ctx.stroke();
-  txt('震源',EX,EY+22,{size:10.5,w:700,color:'#ff9a8a'});
-  // 観測点
+    ctx.restore();
+  }
+  ctx.strokeStyle='#ff8b90';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(EX-10,EY-10);ctx.lineTo(EX+10,EY+10);ctx.moveTo(EX+10,EY-10);ctx.lineTo(EX-10,EY+10);ctx.stroke();
+  txt('震源',EX,EY+31,{size:18,w:700,color:'#ff9a8a',halo:true});
   const sx=EX+dist*KM, sy=EY;
   const shaking=tQ>tP()&&tQ<tS()+22;
-  const jx=shaking?ampAt(tQ)*0.22:0;
+  const jx=shaking?ampAt(tQ)*.22:0;
   ctx.save();ctx.translate(sx+jx,sy);
-  ctx.fillStyle='#28344f';ctx.strokeStyle='rgba(190,210,250,.6)';ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.moveTo(-12,2);ctx.lineTo(-12,-10);ctx.lineTo(0,-20);ctx.lineTo(12,-10);ctx.lineTo(12,2);ctx.closePath();
+  ctx.fillStyle='#294364';ctx.strokeStyle='#b3d5ff';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-15,8);ctx.lineTo(-15,-8);ctx.lineTo(0,-20);ctx.lineTo(15,-8);ctx.lineTo(15,8);ctx.closePath();
   ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ffce7a';ctx.fillRect(-4,-8,8,10);
+  ctx.fillStyle='#ffce7a';ctx.fillRect(-5,-6,10,14);
   ctx.restore();
-  txt('観測点',sx,sy+22,{size:10.5,w:700,color:'#9ff0fb'});
-  // 距離の線
-  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(200,214,240,.35)';ctx.lineWidth=1.1;
-  ctx.beginPath();ctx.moveTo(EX,EY+34);ctx.lineTo(sx,sy+34);ctx.stroke();ctx.setLineDash([]);
-  txt(dist+' km',(EX+sx)/2,EY+46,{size:10,color:'#8893ad',mono:true});
+  stationTarget(sx,sy-4);
+  txt('観測点',sx,sy+31,{size:18,w:700,color:'#c6f4ff',halo:true});
+  ctx.setLineDash([5,5]);ctx.strokeStyle='#b6d6faab';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(EX,EY+54);ctx.lineTo(sx,sy+54);ctx.stroke();ctx.setLineDash([]);
+  txt(dist+' km',(EX+sx)/2,EY+75,{size:20,w:700,color:'#ffce87',halo:true});
   ctx.restore();
-  // 時計
-  txt('発生から',mx+mw-66,my+18,{size:9.5,color:'#8893ad',align:'right'});
-  txt(tQ.toFixed(1)+' s',mx+mw-14,my+19,{size:14,w:600,color:'#e8ecf6',align:'right',mono:true});
 
-  /* --- 地震計 --- */
-  const gx=70,gy=288,gw=540,gh=128;
-  ctx.fillStyle='rgba(8,12,24,.65)';rrect(ctx,gx-26,gy-16,gw+52,gh+34,10);ctx.fill();
-  ctx.strokeStyle='rgba(120,150,210,.3)';ctx.lineWidth=1.2;rrect(ctx,gx-26,gy-16,gw+52,gh+34,10);ctx.stroke();
-  txt('観測点の地震計',gx-16,gy-24,{size:10.5,color:'#8893ad',align:'left'});
-  const X=t=>gx+t/TMAX*gw, mid=gy+gh/2+6;
-  ctx.strokeStyle='rgba(120,150,210,.18)';ctx.lineWidth=1;
-  for(let t=0;t<=TMAX;t+=10){
-    ctx.beginPath();ctx.moveTo(X(t),gy+10);ctx.lineTo(X(t),gy+gh);ctx.stroke();
-    txt(t+'s',X(t),gy+gh+10,{size:8.5,color:'#5d6a88',mono:true});
-  }
-  // P/S到着マーカーと初期微動継続時間
-  if(tQ>=tP()){
-    ctx.strokeStyle='rgba(95,211,224,.7)';ctx.setLineDash([3,3]);ctx.lineWidth=1.2;
-    ctx.beginPath();ctx.moveTo(X(tP()),gy+8);ctx.lineTo(X(tP()),gy+gh);ctx.stroke();
-    txt('P到着',X(tP())-2,gy+2,{size:9,color:'#9ff0fb'});
-  }
-  if(tQ>=tS()){
-    ctx.strokeStyle='rgba(245,166,35,.75)';ctx.beginPath();ctx.moveTo(X(tS()),gy+8);ctx.lineTo(X(tS()),gy+gh);ctx.stroke();ctx.setLineDash([]);
-    txt('S到着',X(tS())+3,gy+14,{size:9,color:'#ffce7a'});
-    // 区間
-    ctx.fillStyle='rgba(95,211,224,.08)';
-    ctx.fillRect(X(tP()),gy+12,X(tS())-X(tP()),gh-14);
-    txt('初期微動 '+tDur().toFixed(1)+'s',Math.max(117,(X(tP())+X(tS()))/2),gy+gh-6,{size:9,w:700,color:'#9ff0fb'});
-    txt('主要動',X(TMAX-3),gy+gh-6,{size:9,w:700,color:'#ffce7a'});
+  const gx=67,gy=298,gw=528,gh=104;
+  const progress=tQ<tP()?'到着前':tQ<tS()?'初期微動':tQ<tS()+22?'主要動':'観測後';
+  const active=tQ<tP()?'#b7cce3':tQ<tS()?pColor:tQ<tS()+22?sColor:'#b7cce3';
+  txt('観測点の地震計',mx,268,{size:19,w:600,color:'#d5e4fb',align:'left'});
+  txt(progress,mx+mw,268,{size:20,w:700,color:active,align:'right'});
+  const X=t=>gx+t/TMAX*gw,mid=gy+gh/2;
+  ctx.save();
+  ctx.fillStyle='#0b1728';ctx.fillRect(gx,gy,gw,gh);
+  for(const [a,b,c] of [[tP(),tS(),pColor],[tS(),Math.min(tS()+22,TMAX),sColor]]){
+    ctx.fillStyle=c+'16';ctx.fillRect(X(a),gy,X(b)-X(a),gh);
+    ctx.strokeStyle=c;ctx.lineWidth=2;
+    ctx.setLineDash(tQ<a?[4,6]:[]);
+    ctx.beginPath();ctx.moveTo(X(a),gy);ctx.lineTo(X(a),gy+gh);ctx.stroke();
   }
   ctx.setLineDash([]);
-  // 波形
-  ctx.save();ctx.beginPath();ctx.rect(gx,gy+8,gw,gh);ctx.clip();
-  ctx.strokeStyle='#dffaff';ctx.lineWidth=1.6;
-  ctx.shadowColor='#5fd3e0';ctx.shadowBlur=5;
+  ctx.strokeStyle='#92b5e238';ctx.lineWidth=1;
+  for(let t=0;t<=TMAX;t+=10){
+    ctx.beginPath();ctx.moveTo(X(t),gy);ctx.lineTo(X(t),gy+gh);ctx.stroke();
+    txt(t+' s',X(t),427,{size:17,color:'#b4c6de'});
+  }
+  ctx.beginPath();ctx.moveTo(gx,mid);ctx.lineTo(gx+gw,mid);ctx.stroke();
+  ctx.beginPath();ctx.rect(gx,gy,gw,gh);ctx.clip();
+  ctx.strokeStyle='#e3f9ff';ctx.lineWidth=2.1;ctx.lineJoin='round';
   ctx.beginPath();
   const tEnd=Math.min(tQ,TMAX);
-  for(let t=0;t<=tEnd;t+=0.045){
-    const y=mid-ampAt(t)*2.6;
+  for(let t=0;t<=tEnd;t+=.045){
+    const y=mid-ampAt(t)*2.7;
     t?ctx.lineTo(X(t),y):ctx.moveTo(X(t),y);
   }
-  ctx.stroke();ctx.restore();
+  ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(tEnd),mid-ampAt(tEnd)*2.7,4.8,0,TAU);ctx.fill();
+  ctx.restore();
+}
+function drawGraph(){
+  const {x:gx,y:gy,w:gw,h:gh}=graph;
+  const X=d=>gx+d/120*gw, Y=t=>gy+gh-t/50*gh;
+  arrivals();
+  txt('差 '+tDur().toFixed(1)+' 秒',607,30,{size:22,w:700,color:'#ff9b91',align:'right'});
+  ctx.fillStyle='#0b1728';ctx.fillRect(gx,gy,gw,gh);
+  ctx.strokeStyle='#203754';ctx.lineWidth=1.4;
+  for(let t=0;t<=50;t+=10){
+    ctx.beginPath();ctx.moveTo(gx,Y(t));ctx.lineTo(gx+gw,Y(t));ctx.stroke();
+    txt(t,gx-12,Y(t),{size:17,color:'#b6cae5',align:'right'});
+  }
+  for(let d=0;d<=120;d+=20){
+    ctx.beginPath();ctx.moveTo(X(d),gy);ctx.lineTo(X(d),gy+gh);ctx.stroke();
+    txt(d,X(d),gy+gh+19,{size:17,color:'#b6cae5'});
+  }
+  txt('震源からの距離（km）',gx+gw/2,427,{size:19,color:'#cee2fc'});
+  ctx.save();ctx.translate(gx-53,gy+gh/2);ctx.rotate(-Math.PI/2);
+  txt('地震発生からの時間（秒）',0,0,{size:18,color:'#cee2fc'});ctx.restore();
+  const pad=Math.max(0,(32-Y(120/Vp)+Y(120/Vs))/2);
+  for(const [v,c,n,dy] of [[Vp,pColor,'P波',pad],[Vs,sColor,'S波',-pad]]){
+    ctx.strokeStyle=c;ctx.lineWidth=3.5;
+    ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(120),Y(120/v));ctx.stroke();
+    txt(n,X(120)+65,Y(120/v)+dy,{size:20,w:700,color:c});
+  }
+  ctx.setLineDash([6,6]);ctx.strokeStyle='#9ab2d2';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.moveTo(X(dist),gy);ctx.lineTo(X(dist),gy+gh);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle='#ff9183';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(X(dist),Y(tP()));ctx.lineTo(X(dist),Y(tS()));ctx.stroke();
+  for(const [time,color] of [[tP(),pColor],[tS(),sColor]]){
+    ctx.fillStyle=color;ctx.strokeStyle='#07101f';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(X(dist),Y(time),7,0,TAU);ctx.fill();ctx.stroke();
+  }
+  stationTarget(X(dist),(Y(tP())+Y(tS()))/2);
+  txt(dist+' km',X(dist),63,{size:19,w:700,color:'#ffdc9d'});
+  // Connect the highlighted interval to another station twice or half as far away.
+  const d2=dist<=60?dist*2:dist/2;
+  ctx.setLineDash([4,5]);ctx.strokeStyle='#ff9183a8';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(X(d2),Y(d2/Vp));ctx.lineTo(X(d2),Y(d2/Vs));ctx.stroke();ctx.setLineDash([]);
+  txt(d2+' km のとき',gx+15,gy+29,{size:18,color:'#c5d5ea',align:'left',halo:true});
+  txt('差 '+(d2*(1/Vs-1/Vp)).toFixed(1)+' 秒',gx+15,gy+59,{size:20,w:700,color:'#ffb5ad',align:'left',halo:true});
 }
 
-/* --- 走時グラフモード --- */
-function drawGraph(){
-  const gx=110,gy=58,gw=420,gh=320;
-  const DMAX=120,TMX=50;
-  const X=d=>gx+d/DMAX*gw, Y=t=>gy+gh-t/TMX*gh;
-  ctx.fillStyle='rgba(8,12,24,.5)';rrect(ctx,gx-10,gy-10,gw+24,gh+22,12);ctx.fill();
-  ctx.strokeStyle='rgba(120,150,210,.16)';ctx.lineWidth=1;
-  for(let t=0;t<=TMX;t+=10){
-    ctx.beginPath();ctx.moveTo(gx,Y(t));ctx.lineTo(gx+gw,Y(t));ctx.stroke();
-    txt(t,gx-12,Y(t),{size:9,color:'#5d6a88',align:'right',mono:true});
+const timeControl=document.getElementById('time');
+function setPlaying(value){
+  playing=value;
+  document.getElementById('tgPlay').classList.toggle('on',value);
+}
+function seek(time){
+  setPlaying(false);
+  tQ=time;
+  syncTime();
+}
+function syncTime(){
+  const value=tQ.toFixed(1);
+  if(+timeControl.value!==+value){
+    timeControl.value=value;
+    trackP(timeControl);
   }
-  for(let d=0;d<=DMAX;d+=20){
-    ctx.beginPath();ctx.moveTo(X(d),gy);ctx.lineTo(X(d),gy+gh);ctx.stroke();
-    txt(d,X(d),gy+gh+12,{size:9,color:'#5d6a88',mono:true});
-  }
-  txt('震源からの距離[km]',gx+gw/2,gy+gh+30,{size:10,color:'#8893ad'});
-  ctx.save();ctx.translate(gx-34,gy+gh/2);ctx.rotate(-Math.PI/2);
-  txt('地震発生からの時間[s]',0,0,{size:10,color:'#8893ad'});ctx.restore();
-  // P・S直線
-  [[Vp,'#5fd3e0','P波（はやい）'],[Vs,'#f5a623','S波（おそい）']].forEach(([v,c,n])=>{
-    ctx.strokeStyle=c;ctx.lineWidth=2.4;ctx.shadowColor=c;ctx.shadowBlur=6;
-    const dEnd=Math.min(DMAX,TMX*v);
-    ctx.beginPath();ctx.moveTo(X(0),Y(0));ctx.lineTo(X(dEnd),Y(dEnd/v));ctx.stroke();ctx.shadowBlur=0;
-    txt(n,X(dEnd)-6,Y(dEnd/v)-12,{size:10.5,w:700,color:c,align:'right'});
-  });
-  // 観測点の距離ガイド
-  ctx.setLineDash([4,4]);ctx.strokeStyle='rgba(200,214,240,.45)';ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(X(dist),gy);ctx.lineTo(X(dist),gy+gh);ctx.stroke();ctx.setLineDash([]);
-  // 区間（初期微動継続時間）
-  ctx.strokeStyle='#ff8d7a';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(X(dist),Y(tP()));ctx.lineTo(X(dist),Y(tS()));ctx.stroke();
-  ctx.fillStyle='#9ff0fb';ctx.beginPath();ctx.arc(X(dist),Y(tP()),4,0,TAU);ctx.fill();
-  ctx.fillStyle='#ffce7a';ctx.beginPath();ctx.arc(X(dist),Y(tS()),4,0,TAU);ctx.fill();
-  txt('初期微動継続時間 '+tDur().toFixed(1)+'s',gx+10,gy+22,{size:13,w:700,color:'#ff8d7a',align:'left'});
-  txt(dist+'km',X(dist),gy-10,{size:10,color:'#c8d0e4',mono:true});
-  txt('距離が2倍になると、初期微動継続時間も2倍（比例）',gx+gw/2,gy+gh+48,{size:10.5,color:'#8893ad'});
-  // ミニ比較
-  const d2=Math.min(dist*2,DMAX);
-  if(d2>dist){
-    ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,141,122,.5)';ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(X(d2),Y(d2/Vp));ctx.lineTo(X(d2),Y(d2/Vs));ctx.stroke();ctx.setLineDash([]);
-    if(d2/Vs<=TMX)txt((d2*(1/Vs-1/Vp)).toFixed(1)+'s',X(d2)+8,(Y(d2/Vp)+Y(d2/Vs))/2,{size:9.5,color:'rgba(255,141,122,.8)',align:'left',mono:true});
-  }
+  setT('timev',value+' 秒');
 }
 function drawSim(dt){
-  T+=dt;
   if(mode==='map'){
-    if(playing)tQ=Math.min(tQ+dt*3.2,70);   // 3.2倍速
+    if(playing){
+      tQ=Math.min(tQ+dt*3.2,TMAX);
+      if(tQ>=TMAX)setPlaying(false);
+    }
+    syncTime();
     drawMap();
   }else drawGraph();
 }
@@ -248,7 +283,7 @@ function exHTML(){
   <div class="pt">S波が届く → 大きなゆれ＝<b>主要動</b>。</div>
   <div class="pt">P波到着からS波到着までの時間＝<b>初期微動継続時間</b>。</div>
   <h3>継続時間は距離に比例</h3>
-  <p>遠い場所ほど2つの波の到着の差が開くので、速さがそれぞれ一定のモデルです。初期微動継続時間は<b>震源からの距離に比例</b>します。「距離と時間」モードのグラフで、距離2倍→差も2倍を確かめよう。</p>
+  <p>この図では、P波とS波はそれぞれ一定の速さで進みます。震源から遠いほど到着時刻の差が大きくなり、初期微動継続時間は<b>震源からの距離に比例</b>します。「距離と時間」のグラフで、距離を2倍にすると差も2倍になることを確かめよう。</p>
   <div class="pt">計算は「時間＝距離÷速さ」をP波とS波で別々にやって<b>引き算</b>。</div>
   <div class="pt"><b>緊急地震速報</b>は、先に届くP波を検知して、強いゆれを予測して知らせるしくみ。震源に近いと間に合わない場合があります。</div>
   <div class="note"><b>震度</b>はその場所のゆれの強さ（0〜7の10段階）、<b>マグニチュード</b>は地震そのものの規模。1つの地震でマグニチュードは1つ、震度は場所ごとにちがいます。</div>
@@ -258,17 +293,28 @@ function exHTML(){
 /* ===== コントロール ===== */
 bindSeg('modeSeg',v=>{
   mode=v;
+  document.querySelector('.prompt span').textContent=mode==='map'?
+    '観測点を左右に動かして、P波とS波の到着時刻を比べよう。':
+    '赤い線を横に動かして、距離が2倍になると到着時刻の差がどう変わるか見よう。';
   document.querySelectorAll('.cmap').forEach(el=>el.classList.toggle('hide',mode!=='map'));
   renderPanel();
 });
 bindSlider('dist',v=>v+' km',v=>dist=v);
 bindSlider('vp',v=>v.toFixed(1)+' km/s',v=>Vp=v);
 bindSlider('vs',v=>v.toFixed(1)+' km/s',v=>Vs=v);
-bindToggle('tgPlay',v=>playing=v);
-document.getElementById('btnGo').onclick=()=>{tQ=0;playing=true;const tg=document.getElementById('tgPlay');tg.classList.add('on');};
+bindSlider('time',v=>v.toFixed(1)+' 秒',seek);
+bindToggle('tgPlay',v=>{if(v&&tQ>=TMAX)tQ=0;setPlaying(v)});
+setPlaying(playing);
+if(!playing)seek(tP());
+document.getElementById('btnGo').onclick=()=>{tQ=0;setPlaying(true)};
+document.getElementById('arrivalP').onclick=()=>seek(tP());
+document.getElementById('arrivalS').onclick=()=>seek(tS());
+window.lessonTask='観測点を左右に動かして、P波とS波の到着時刻を比べよう。';
 
 /* ===== 起動 ===== */
-resize();renderPanel();requestAnimationFrame(loop);
+const inMotion=()=>mode==='map' && playing;
+renderPanel();
+runDiagram(cv,drawFrame,inMotion,resize);
 window.observation=()=>'初期微動 '+tDur().toFixed(1)+' 秒';
 </script>
 </body>

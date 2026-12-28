@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -31,20 +33,20 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">1本指ドラッグ＝<b>金星をつかんで動かす</b><br>位置をタップ＝<b>その位置へジャンプ</b></div>
+    <div class="hint">金星をドラッグするか、軌道上の見たい位置を押します。地球から見える金星の形に注目しましょう。</div>
     <button class="panel-toggle" id="ptog">📊 データ</button>
 
     <div class="controls">
-      <div class="seg" id="animSeg">
-        <button data-anim="0" class="on">⏸ 停止</button>
-        <button data-anim="1">▶ 公転</button>
+      <div class="seg" id="animSeg" role="group" aria-label="動き">
+        <button data-anim="0" class="on" data-icon="pause">停止</button>
+        <button data-anim="1" data-icon="play">公転</button>
       </div>
       <div class="sl">
         <label>外合からの日数</label>
         <input type="range" id="day" min="0" max="583.92" step="0.04" value="164">
         <b id="dayVal">0 日</b>
       </div>
-      <div class="quick-actions thirds" id="phaseSteps">
+      <div class="seg" id="phaseSteps" role="group" aria-label="金星の形">
         <button data-phase="0">丸い</button><button data-phase="1">半分</button><button data-phase="2">細い</button>
       </div>
       <button class="cbtn" id="mirror">明け方と比べる</button>
@@ -78,13 +80,17 @@
       </div>
 
       <div class="tabpane" id="tab-explain">
-        <div class="pt"><span class="b">●</span><span>金星は地球より<b>内側</b>を回る「内惑星」。だから月と同じように<b>満ち欠け</b>して見える。光る半分はいつも太陽側。</span></div>
-        <div class="pt"><span class="b">●</span><span>「半分」を選んで、夕方と明け方を切り替えよう。太陽と金星の見かけの角度が最大になる。夕方は東方最大離角、明け方は西方最大離角だよ。</span></div>
-        <div class="pt"><span class="b">●</span><span>月に比べて<b>見かけの直径が大きく変わる</b>。<b>内合</b>に近い＝地球に近い＝大きいけれど細い三日月状。<b>外合</b>に近い＝遠い＝小さいけれど丸い。形と大きさが逆向きに連動する。</span></div>
-        <div class="pt"><span class="b">●</span><span>金星は太陽から大きく離れない（離角は最大でも約<b>46°</b>）。だから<b>真夜中には見えない</b>。見えるのは日の出前か日の入り後の、太陽に近い空だけ。</span></div>
-        <div class="pt"><span class="b">●</span><span>夕方の西の空に見えれば<b>宵の明星</b>、明け方の東の空に見えれば<b>明けの明星</b>。同じ金星が時期で呼び名を変える。</span></div>
-        <div class="pt"><span class="b">●</span><span>この満ち欠けを望遠鏡で確かめた<b>ガリレオ</b>は、「金星は太陽のまわりを回っている」と気づいた。これが地動説の有力な証拠になった。</span></div>
-        <div class="note">確かめ方：公転をONにして、上の図で金星が<b>地球に近づくほど大きく・細く</b>、<b>遠ざかるほど小さく・丸く</b>なることに注目。右の望遠鏡像と見比べよう。</div>
+        <h3>金星の光る側</h3>
+        <p class="pt">金星は地球より<b>内側</b>を回る「内惑星」。だから月と同じように<b>満ち欠け</b>して見える。光る半分はいつも太陽側。</p>
+        <p class="pt">「半分」を選んで、夕方と明け方を切り替えよう。太陽と金星の見かけの角度が最大になる。夕方は東方最大離角、明け方は西方最大離角だよ。</p>
+        <h3>形と大きさの関係</h3>
+        <p class="pt">月に比べて<b>見かけの直径が大きく変わる</b>。<b>内合</b>に近い＝地球に近い＝大きいけれど細い三日月状。<b>外合</b>に近い＝遠い＝小さいけれど丸い。形と大きさが逆向きに連動する。</p>
+        <h3>金星が見える時間</h3>
+        <p class="pt">金星は太陽から大きく離れない（離角は最大でも約<b>46°</b>）。だから<b>真夜中には見えない</b>。見えるのは日の出前か日の入り後の、太陽に近い空だけ。</p>
+        <p class="pt">夕方の西の空に見えれば<b>宵の明星</b>、明け方の東の空に見えれば<b>明けの明星</b>。同じ金星が時期で呼び名を変える。</p>
+        <h3>望遠鏡でわかったこと</h3>
+        <p class="pt">この満ち欠けを望遠鏡で確かめた<b>ガリレオ</b>は、「金星は太陽のまわりを回っている」と気づいた。これが地動説の有力な証拠になった。</p>
+        <div class="note">「公転」を押して、左の図で金星が<b>地球に近づくほど大きく・細く</b>、<b>遠ざかるほど小さく・丸く</b>なることに注目。右の望遠鏡像と見比べよう。</div>
       </div>
 
     </div>
@@ -92,6 +98,7 @@
 </main>
 
 <script src="assets/drag.js"></script>
+<script src="assets/frames.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -373,6 +380,10 @@ function updatePanel(){
 
   $('dayVal').textContent=Math.round(state.day)+' 日';
   $('day').style.setProperty('--p',(state.day/SYNODIC*100)+'%');
+  const fromConjunction=Math.min(state.day,SYNODIC-state.day);
+  $('phaseSteps').querySelectorAll('button').forEach((button,i)=>{
+    button.classList.toggle('on',Math.abs(fromConjunction-phaseDays[i])<.5);
+  });
 
   const mc=$('miniMoon'), mx=mc.getContext('2d');
   mx.clearRect(0,0,58,58);
@@ -467,21 +478,18 @@ function resize(){
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
 }
-window.addEventListener('resize',resize);
 
-let last=performance.now();
-function loop(t){
-  const dt=Math.min((t-last)/1000,0.05); last=t;
+function drawFrame(t,dt){
   if(state.anim){
     state.day+=dt*(SYNODIC/16);
     if(state.day>=SYNODIC) state.day-=SYNODIC;
     syncDay(); updatePanel();
   }
-  draw(); requestAnimationFrame(loop);
+  draw();
 }
 
-resize(); updatePanel(); syncAnim();
-requestAnimationFrame(loop);
+updatePanel(); syncAnim();
+runDiagram(cv,drawFrame,()=>state.anim,resize);
 window.observation=()=>{
   const p=venusPos(state.day);
   const when=elongDeg(p)<9?'太陽の近く':p.x<SUN.x?'夕方・西':'明け方・東';

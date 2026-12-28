@@ -1,7 +1,7 @@
 segment('polarity','左の電極',['− 陰極','＋ 陽極']);
 slider('units','塩化銅の量（模型）',2,6,1,4,' 組');
 slider('step','反応の進み具合',0,4,1,1,' 組');
-play('▶ 電流を流す',()=>{params.step=params.step>=params.units?0:params.step+1;return params.step<params.units},1000);
+play('電流を流す',()=>{params.step=params.step>=params.units?0:params.step+1;return params.step<params.units},1000);
 action('電離したところに戻る',()=>params.step=0);
 start('<h3>イオンの行き先を見よう</h3><p>水に溶けると電離する。CuCl₂ → Cu²⁺ ＋ 2Cl⁻。陰極には銅がつき、陽極には塩素が発生する。</p><p>陰極　Cu²⁺ ＋ 2e⁻ → Cu<br>陽極　2Cl⁻ → Cl₂ ＋ 2e⁻</p><p>炭素電極を用いた主な反応の模型。1組ごとに電子2個分の電気量が移動する。塩素の溶解や水の反応は省略。極を替えると、同じ進み具合の別の実験と比べられる。</p><p>塩素は有毒。実験は画面上で行おう。</p>',({polarity,units})=>{
   document.getElementById('step').max=units;
@@ -22,10 +22,10 @@ start('<h3>イオンの行き先を見よう</h3><p>水に溶けると電離す�
   picture+=txt(300,86,'CuCl₂ → Cu²⁺ ＋ 2Cl⁻',white,18);
   for(let i=0;i<rem;i++){
     const x=polarity?425-i%2*50:175+i%2*50,y=191+Math.floor(i/2)*58;
-    picture+=dot(x,y,22,'#422f2b',cu)+txt(x,y,'Cu²⁺',cu,16);
+    picture+=dot(x,y,23,'#422f2b',cu)+txt(x,y,'Cu²⁺',cu,18);
     for(let j=0;j<2;j++){
       const u=polarity?171+(i%2*2+j)*40:429-(i%2*2+j)*40;
-      picture+=dot(u,y,18,'#243628',cl)+txt(u,y,'Cl⁻',cl,15);
+      picture+=dot(u,y,18,'#243628',cl)+txt(u,y,'Cl⁻',cl,18);
     }
   }
   for(let j=0;j<n;j++){

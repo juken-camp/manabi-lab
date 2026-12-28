@@ -4,11 +4,17 @@
 
 中学生が条件を一つ変え、変化を予想して確かめるための理科32教材と数学10教材。授業では「大画面」で図を見せ、個人学習では条件を変えながら図とデータを比べられる。
 
+## 教材を探す
+
+一覧の上部で分野を選ぶと、その分野の教材へ移動できる。「教材を探す」では、教材名の読みや学年、キーワードを組み合わせて検索できる。「とつれんず」「中2 電流」などを試してみよう。実験中は上部の教材名を押すと同じ検索が開く。解説の末尾から関連する教材にも移動できる。
+
+キーボードでは `/` で検索を開き、上下キーで候補を選んで Enter で移動する。実験の選択肢や「データ」「解説」のタブは左右キーで切り替えられる。Esc で検索、比較や使い方を閉じる。大画面でも Esc で元の表示に戻れる。
+
 ## 変える前と後の図を比べる
 
 教材の上部で「図を記録」を押し、条件を一つ変えてから「図を比較」を押す。例えば「状態変化と粒子」で最初の図を記録し、「氷がとけた瞬間」を選ぶと、どちらも 0 ℃ なのに氷の数が変わる様子を比べられる。左右や上下に小さな矢印のある点は、その方向にドラッグできる。
 
-「今の図を基準にする」で比較の基準を入れ替えられる。記録はそのページを開いている間だけ残り、再読み込みや教材の移動で消える。
+比較画面では、図の下に変わった条件とその値を並べる。条件が同じでも測定値に差があれば、その違いを表示する。「今の図を基準にする」で比較の基準を入れ替えられる。記録はそのページを開いている間だけ残り、再読み込みや教材の移動で消える。
 
 ## 仕組みを図で確かめる
 
@@ -26,6 +32,9 @@
 
 ## タッチ操作
 
+- 「使い方」から実験ごとの操作を確認できる。スライダーの「−」「＋」は値を少しずつ調整するときに使う。スマートフォンでは操作欄の「解説」からも直接、説明に進める。
+- [圧力と浮力](pressure.html)の水圧を測る点、[地震](quake.html)の観測点、[音](sound.html)のモノコードのことじ、[溶解度](solubility.html)のグラフ上の点もドラッグできる。
+- [遺伝](gene.html)では組み合わせのマスを選ぶと、親から子へ受け継いだ遺伝子をたどれる。[方程式の天秤](balance.html)では「1つ戻す」で直前の計算に戻れる。
 - 図の上を縦にスワイプするとページをスクロールできる。図だけのズームや平行移動は設けず、ブラウザのピンチ拡大は残す。
 - スマートフォンの縦画面では図の下の「データ」「操作へ」で移動する。回路の丸いスイッチ、月や金星、力の矢印、図形の点などは図の中から直接操作できる。
 - 太陽系では天体を選んでも視点が変わらない。3D表示では横スワイプで向きを変える。「斜め」「真上」「横」で視点をそろえられる。名前が重なる場合は選択した天体を優先する。
@@ -143,7 +152,12 @@
 
 ## 開発と検証
 
-静的ファイルをそのまま配信する。共通UIは `assets/lab.js` と `assets/lab.css`、追加教材のSVG描画と操作は `assets/simulation.js` と `lessons/` にある。新規追加時は教材定義、一覧の図、HTML、モデルと `tests/science.js` の検証を一緒に更新する。
+静的ファイルをそのまま HTTP で配信する。ビルドや外部フォントは不要。教材を追加するときは、教材定義・読み方・一覧の図・HTML・モデルと `tests/science.js` の検証を一緒に更新する。
+
+- `assets/catalog.js` に教材と分野、`assets/navigation.js` に読み方・検索・関連教材を定義する。アイコンは `assets/icons.svg` を共用する。
+- 一覧は `assets/home.js` と `assets/art.js`、各教材の共通操作は `assets/lab.js` と `assets/lab.css`、図の記録と比較は `assets/comparison.js` が担当する。記録はページ内のメモリだけで扱う。
+- SVG 教材は `assets/simulation.js` と `lessons/` にある。観察欄に操作のヒントを出す教材は、描画関数から `record` を返すと比較画面に観察値を残せる。
+- Canvas 教材の `assets/frames.js` は入力・サイズ変更・図の記録時に再描画し、動きのある間だけ次のフレームを要求する。太陽系は `assets/solar.js` と `assets/planet-art.js` で 3D 表示と平面表示のデータを共有する。
 
 リポジトリ直下で次を実行する。
 
@@ -159,6 +173,9 @@ python -m playwright install chromium
 export CHROMIUM="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
 python tests/browser.py
 python tests/gestures.py
+python tests/compare.py
+python tests/experience.py
+python tests/rendering.py
 python tests/diagrams.py
 python tests/visuals.py
 python tests/mitosis.py
@@ -171,6 +188,10 @@ python tests/quantities.py
 python -m playwright install webkit
 WEBKIT=1 WIDTHS=390 python tests/browser.py
 WEBKIT=1 python tests/visuals.py
+WEBKIT=1 python tests/diagrams.py
+WEBKIT=1 python tests/compare.py
+WEBKIT=1 python tests/experience.py
+WEBKIT=1 python tests/rendering.py
 WEBKIT=1 python tests/mitosis.py
 WEBKIT=1 python tests/observations.py
 WEBKIT=1 python tests/directions.py
@@ -182,6 +203,9 @@ WIDTHS=390 python tests/browser.py https://manabi-lab.vercel.app/
 ```
 
 - 1366×768、390×844、768×1024 で各教材の操作部、モデル検証を実行。844×390、320×568、1920×1080 も含む6画面で一覧・表示のはみ出し・ホイール操作・選択ボタンの幅を確認する。実機の代わりにビューポートとタッチ入力を使う自動テスト。
+- `tests/experience.py` は教材検索と日本語入力、一覧への復帰、数値の微調整、キーボード操作、比較表、天秤の取り消し、遺伝の選択、太陽系の平面表示を確認する。Chromium では白と黒の高コントラスト表示で選択状態と図も検査する。
+- `tests/compare.py` は42教材と数直線8画面で、図の記録・比較・基準の更新・消去と3つの画面サイズの表示を検査する。数直線のタブを順に開き、値を変えたときに比較表の値も変わることを確認する。
+- `tests/rendering.py` は動きを減らす設定で13教材の停止時の描画、条件変更直後の記録、縦横の切り替え、対応する教材での再生と停止を検査する。
 - `tests/diagrams.py` は血液・湿度・金星・太陽のカードの形状や間隔と、各SVG教材の初期値と12通りの操作後の文字の重なり・はみ出しを検査する。
 - `tests/visuals.py` は9種類の画面サイズで、一覧の折り返し、電気回路5種類のスイッチの位置、再表示後の描画を検査する。月の暗部と星の重なり、三平方の定理の正方形も確認する。
 - `tests/mitosis.py` は9画面で各段階の解説が図の直下に収まることを検査する。分離の途中で紡錘糸と染色体が離れないこと、再生・一時停止・再開も確認する。

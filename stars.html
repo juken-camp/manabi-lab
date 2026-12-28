@@ -27,6 +27,7 @@
 <header><a class="home" href="./">← 一覧</a><h1>星の見え方</h1></header>
 <main>
   <div class="stage">
+    <div class="hint">「追いかける星」で星を選びます。「自転と時刻」では時間を、「公転と季節」では月を変えて同じ星を追えます。</div>
     <div class="task"><b id="dateLabel"></b><span id="timeLabel"></span></div>
     <div id="cv">
       <svg id="map" viewBox="-220 -220 440 440" aria-label="北極側から見た図"></svg>
@@ -38,14 +39,14 @@
       <div id="timeGroup">
         <div class="seg" id="times" role="group" aria-label="時刻を選ぶ"><button>夕方<small>18時</small></button><button>真夜中<small>0時</small></button><button>明け方<small>6時</small></button><button>正午<small>12時</small></button></div>
         <div class="sl"><label>時刻</label><input id="hour" type="range" min="-6" max="17" value="0"><b></b></div>
-        <div class="quick-actions thirds"><button id="before">−2時間</button><button id="play" class="warm">▶ 再生</button><button id="after">＋2時間</button></div>
+        <div class="quick-actions thirds"><button id="before">−2時間</button><button id="play" class="warm" data-icon="play">再生</button><button id="after">＋2時間</button></div>
       </div>
       <div id="monthGroup">
         <div class="sl"><label>地球の位置</label><input id="month" type="range" min="-12" max="12" value="0"><b></b></div>
         <div class="quick-actions"><button id="prev">−1か月</button><button id="next">＋1か月</button></div>
       </div>
       <label class="caption">追いかける星<select id="target"></select></label>
-      <button id="reset">↺ はじめに戻す</button>
+      <button id="reset" class="reset" data-icon="reset">はじめに戻す</button>
     </div>
   </div>
   <aside>
@@ -70,7 +71,9 @@
   </aside>
 </main>
 <script src="assets/catalog.js"></script>
+<script src="assets/navigation.js"></script>
 <script src="assets/directions.js"></script>
+<script src="assets/comparison.js"></script>
 <script src="assets/lab.js"></script>
 </body>
 </html>

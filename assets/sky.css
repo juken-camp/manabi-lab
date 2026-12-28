@@ -23,7 +23,7 @@
 .sky-hours button{font-size:clamp(12px,1vw,16px);font-variant-numeric:tabular-nums;padding:5px 0;line-height:1.55}
 .sky-hours span{display:block;font-weight:500;color:var(--cyan-soft)}
 .sky #readings h3{margin-bottom:6px}
-@media(max-width:720px) and (orientation:portrait),(max-width:595px){
+@media(max-width:720px) and (orientation:portrait),(max-width:539px){
   .sky .visual{height:clamp(308px,calc(83vw + 106px),55svh)}
   .sky .controls{gap:7px}
   .sky .tools{min-height:60px}
@@ -33,7 +33,7 @@
   .sky .sl{padding-top:0}
   .sky .sl input{height:36px}
 }
-@media(max-height:520px) and (min-width:596px){
+@media(max-height:520px) and (min-width:540px){
   .sky .task{font-size:13px;padding:4px 10px}
   .sky .tools{min-height:48px}
   .sky .controls{gap:6px}

@@ -7,7 +7,9 @@ from playwright.sync_api import sync_playwright
 base = sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4173/'
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'))
+    browser=(p.webkit.launch(executable_path=p.webkit.executable_path)
+             if os.getenv('WEBKIT') else p.chromium.launch(
+                 executable_path=os.getenv('CHROMIUM','/usr/bin/chromium')))
     page=browser.new_page(viewport=dict(width=393,height=852),has_touch=True,is_mobile=True)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))

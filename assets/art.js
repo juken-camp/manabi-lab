@@ -1,61 +1,133 @@
-// Decorative illustration. Seeded so that stars and bands remain still on revisit.
+// Fixed lighting and a seeded sky keep the feature still on every visit.
 (() => {
-  const c=document.querySelector('#saturn').getContext('2d');
-  let seed=381;
-  function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
-  const tau=2*Math.PI;
-  function disk(x,y,r,col){
-    c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,tau);c.fill();
+  const c = document.querySelector('#saturn').getContext('2d');
+  const tau = 2 * Math.PI;
+  let seed = 381;
+  function rand() {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
   }
-  function light(x,y,r,colors){
-    const g=c.createRadialGradient(x,y,0,x,y,r);
-    colors.forEach((col,i)=>g.addColorStop(i/(colors.length-1),col));
+  function disk(x,y,r,color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x,y,r,0,tau);
+    c.fill();
+  }
+  function light(x,y,r,colors) {
+    const g = c.createRadialGradient(x,y,0,x,y,r);
+    colors.forEach((col,i) => g.addColorStop(i / (colors.length - 1),col));
     return g;
   }
-  disk(960,337,538,light(960,337,538,['#ffd88a50','#c685bd27','#5060d800']));
-  for(let i=0;i<470;i++){
-    const x=rand()*1500,y=rand()*640,r=rand()**5*2.6+.45;
-    c.globalAlpha=(.3+rand()*.7)*Math.min(1,x/390);
-    disk(x,y,r,'#d5f3ff');
-    if(r>2.65){
-      disk(x,y,18,light(x,y,18,['#a5d9ff88','#5388ff00']));
-      c.fillRect(x-.7,y-8,1.4,16);c.fillRect(x-8,y-.7,16,1.4);
-    }
+  function halo(x,y,r,color) {
+    disk(x,y,r,light(x,y,r,[color,'#0c1f4c00']));
   }
-  c.globalAlpha=1;
-  c.save();c.translate(945,320);c.rotate(-.32);
-  for(const r of [595,697,850]){
-    c.beginPath();c.ellipse(0,0,r,r*.51,0,0,tau);c.strokeStyle='#99cafb35';c.lineWidth=1.5;c.stroke();
+  function star(x,y,r) {
+    halo(x,y,9*r,'#8ec7ffbb');
+    c.beginPath();
+    c.moveTo(x,y-6*r);
+    c.quadraticCurveTo(x+.33*r,y,x+5*r,y);
+    c.quadraticCurveTo(x,y+.33*r,x,y+6*r);
+    c.quadraticCurveTo(x-.33*r,y,x-5*r,y);
+    c.quadraticCurveTo(x,y-.33*r,x,y-6*r);
+    c.fillStyle = '#e1faff';
+    c.fill();
+    disk(x,y,r,'#fff');
   }
-  function rings(front){
-    c.save();c.scale(1,.25);
-    for(let i=259;i<=492;i++){
-      if(i>392&&i<407||i>467&&i<470)continue;
-      const a=(i<300?.2:i<392?.95:i<476?.56:.28)*(.55+rand()*.45);
-      c.strokeStyle=i<300?'#c6bddf':i<392?'#ffe4ba':'#f0c68d';
-      c.globalAlpha=a;c.lineWidth=1.8;
-      c.beginPath();c.arc(0,0,i,front?0:Math.PI,front?Math.PI:tau);c.stroke();
+
+  // A narrow band of dust, with brighter stars in the foreground.
+  c.save();
+  c.translate(935,337);
+  c.rotate(-.39);
+  c.scale(1,.46);
+  halo(0,0,830,'#5057c1aa');
+  halo(-260,0,575,'#3dbeec72');
+  halo(290,-40,580,'#995bdb70');
+  c.globalCompositeOperation = 'lighter';
+  for (let i=0; i<72; i++) {
+    const x = rand()*1460-730, y = (rand()+rand()-1)*300;
+    halo(x,y,rand()*120+55, i%3 ? '#88a6ff0c' : '#efc8ff0c');
+  }
+  c.restore();
+  for (let i=0; i<1600; i++) {
+    const x = rand()*1500, y = rand()*640, r = .38+rand()**5*1.9;
+    c.globalAlpha = (.22 + rand()*.75) * Math.min(1,x/410);
+    if (r>2.1) halo(x,y,7*r,'#8dc8ff88');
+    disk(x,y,r,i%5 ? '#cfebff' : '#ffe8c2');
+  }
+  c.globalAlpha = 1;
+  for (const p of [[289,335,3],[526,75,2],[416,497,2.5],[1326,104,3],[1060,589,2.2],[1430,383,1.8],[625,241,1.8]]) star(...p);
+  c.save();
+  c.translate(903,320);
+  c.rotate(-.32);
+  for (const r of [636,780,926]) {
+    c.beginPath();
+    c.ellipse(0,0,r,r*.45,0,0,tau);
+    c.strokeStyle = '#99cafb40';
+    c.lineWidth = 1.4;
+    c.stroke();
+  }
+  halo(-93,-95,436,'#ffd78b5c');
+
+  // Paint the far and near halves separately so the sphere occludes the rings.
+  function rings(front) {
+    c.save();
+    c.scale(1,.268);
+    for (let r=266; r<=522; r++) {
+      if (r>409 && r<424 || r>494 && r<499) continue;
+      const band = r<312 ? .22 : r<409 ? 1 : r<507 ? .71 : .27;
+      c.globalAlpha = band*(.45+rand()*.5+Math.sin(r*.45)*.09);
+      c.strokeStyle = r<312 ? '#abb9ec' : r<363 ? '#f4c698' : r<409 ? '#ffedc9' : '#f5c18f';
+      c.lineWidth = 1.75;
+      c.beginPath();
+      c.arc(0,0,r,front ? 0 : Math.PI,front ? Math.PI : tau);
+      c.stroke();
     }
     c.restore();
   }
   rings(false);
   c.save();
-  disk(0,0,211,'#e2ad78');c.clip();
-  const stripes=['#e8cc9c','#f3d8ac','#f0c995','#fad18f','#e9a769','#d79768','#ca845e','#d99862','#f3c28a','#ffdda1','#ffe2a6','#edb875','#de935e','#c17152','#e49f63','#dfac7c','#bf7f63','#925c52','#d39161','#bd8064'];
-  for(let i=-250;i<222;i++){
-    const y=i+rand()*2;
-    c.strokeStyle=stripes[Math.floor((i+250)/24)];c.globalAlpha=.52+rand()*.48;
-    c.lineWidth=rand()*3+3;
-    c.beginPath();c.moveTo(-230,y);c.quadraticCurveTo(0,y+74,230,y);c.stroke();
+  disk(0,0,228,'#f4c688');
+  c.clip();
+  const stripes = ['#9e7c68','#baa287','#d3b791','#eacfa0','#f8d497','#f4c37f','#dfa16d','#c27a51','#e89f5e','#f6bc78','#ffe6ac','#f6d9a8','#e6ac77','#d5885f','#d57c4f','#cb754c','#ffca82','#ebd5b0','#eab379','#b76d4e','#c09872'];
+  // Curves flatten towards each pole.
+  for (let i=-260; i<242; i+=1.3) {
+    const y = i+rand()*2;
+    c.strokeStyle = stripes[Math.floor((i+260)/24)];
+    c.globalAlpha = .42+rand()*.58;
+    c.lineWidth = rand()*4+2.7;
+    c.beginPath();
+    c.moveTo(-234,y);
+    c.quadraticCurveTo(0,y+92-60*(i/260)**2,234,y);
+    c.stroke();
   }
-  c.globalAlpha=1;
-  disk(0,0,212,light(-120,-128,385,['#fff9dbbc','#ffdfa618','#34203620','#110f2cba','#060a22']));
-  c.strokeStyle='#fff3c348';c.lineWidth=5;c.beginPath();c.arc(0,0,210,2.5,5.75);c.stroke();
+  c.globalAlpha = 1;
+  // Cast shadow and cool reflected light on the night side.
+  c.beginPath();
+  c.ellipse(0,-34,330,90,0,0,Math.PI);
+  c.strokeStyle = '#4a254238';
+  c.lineWidth = 18;
+  c.stroke();
+  disk(0,0,232,light(-125,-159,421,['#fffce6e5','#ffeab048','#ea882510','#391738a3','#130f2de6','#070b21']));
+  disk(0,0,232,light(0,0,230,['#060c1700','#060c1700','#060c1700','#060c1700','#060c1700','#afdefa2e']));
+  c.strokeStyle = '#fff7d09c';
+  c.lineWidth = 5;
+  c.beginPath();
+  c.arc(0,0,227,3.25,5.12);
+  c.stroke();
   c.restore();
   rings(true);
   c.restore();
-  for(const [x,y,r] of [[491,241,25],[1321,476,47],[1170,83,12]]){
-    disk(x,y,r,light(x-r*.6,y-r*.6,r*1.62,['#f7efff','#90a7cd','#32405d','#0d142c']));
+  halo(760,147,116,'#fff1b848');
+
+  for (const [x,y,r] of [[574,173,30],[1274,505,55],[1100,69,12]]) {
+    disk(x,y,r,light(x-r*.58,y-r*.65,r*1.55,['#fff9e7','#afbfdc','#57698a','#121b3b','#060c23']));
+    c.save();
+    c.clip();
+    for (let j=0; j<40; j++) {
+      const a = rand()*tau, d = rand()*r, size = rand()**3*r*.13;
+      disk(x+d*Math.cos(a),y+d*Math.sin(a),size,'#071d432b');
+    }
+    c.restore();
   }
 })();
 
@@ -73,10 +145,12 @@ function illustration(id,c){
   };
   const ball=(x,y,radius,col)=>dot(x,y,radius,col)+dot(x,y,radius,'url(#shine-'+id+')');
   const glow=(x,y,radius)=>dot(x,y,radius,'url(#glow-'+id+')');
+  const water='url(#water-'+id+')';
+  const beam=paths=>`<g class="ray">${paths}</g>`;
   const wave=(cycles,amp)=>'M'+rep(81,i=>(48+i*2.3)+' '+(72-amp*Math.sin(i*Math.PI*cycles/40)).toFixed(1)+' ');
   const beaker=fluid=>line('M84 27H95V101Q95 118 112 118H168Q185 118 185 101V27H196',w,3.5)+
-    line('M100 62H180V101Q180 113 168 113H112Q100 113 100 101Z',fluid,1,fluid+'42')+
-    line('M100 62H180',fluid,3)+line('M96 44H106M96 56H102M96 68H106M96 80H102M96 92H106',w,2);
+    line('M100 62H180V101Q180 113 168 113H112Q100 113 100 101Z',fluid,1,water)+
+    line('M100 62H180',fluid,3)+line('M96 44H106M96 56H102M96 68H106M96 80H102M96 92H106',w,2)+line('M177 36V54M177 71V96',w+'77',2);
   const stars=[[54,52],[78,91],[198,35],[217,83],[188,118],[99,26]].map(([x,y],i)=>dot(x,y,1+i%3*.65,w)).join('');
   // A projected half-lit sphere has a semicircular limb and an elliptical terminator.
   const phase=(x,y,R,rx,col)=>dot(x,y,R,'#1a2942')+ring(x,y,R,R,col+'55')+
@@ -86,7 +160,9 @@ function illustration(id,c){
     heat:()=>rep(2,i=>{
       const x=55+i*98,col=i?a:m;
       return line(`M${x-6} 35h6v70q0 10 10 10h52q10 0 10 -10V35h6`,w,3)+
-        line(`M${x+4} 62h64v43q0 6 -6 6h-52q-6 0 -6 -6Z`,b,1,b+'55')+
+        line(`M${x+4} 62h64v43q0 6 -6 6h-52q-6 0 -6 -6Z`,b,1,water)+
+        rep(3,j=>line(`M${x} ${54+j*12}h${j%2?6:10}`,w,2))+
+        rep(4,j=>ring(x+22+j*9,68+j%2*8,1+j%2,1+j%2,w+'99'))+
         line(`M${x+17} 23v69h5l6 -9 8 18 8 -18 6 9h5V23`,col,4);
     }),
     ratio:()=>line('M47 47h144v21H47Z',m,2,m+'77')+line('M47 88h180v21H47Z',a,2,a+'77')+
@@ -107,7 +183,10 @@ function illustration(id,c){
       line('M129 127Q145 84 195 47M135 111L81 77M158 85L158 63M154 90L182 86',w,3),
     moon:()=>stars+phase(140,73,47,20,'#ffe0a1')+
       dot(172,58,5,'#ddad6f')+dot(167,95,7,'#ebbf80')+dot(179,82,3,'#ddad6f'),
-    sound:()=>line('M43 72H237',w+'66',2)+line(wave(2,34),m,3)+line(wave(4,34),b,3.5),
+    sound:()=>line('M32 72H248',w+'66',1.8)+
+      line('M48 26V118M94 26V118M140 26V118M186 26V118M232 26V118',w+'33',1.5,'none',dash)+
+      beam(line(wave(2,36),m,3.4)+line(wave(4,36),'#86b7ff',3.4))+
+      dot(71,36,4.3,m)+dot(151.5,36,4.3,'#86b7ff'),
     solubility:()=>beaker(c)+rep(6,i=>dot(116+i%3*24,71+(i%2)*8+Math.floor(i/3)*10,3.3,c))+
       line('M113 112L124 98L136 112L152 92L170 112Z','#eadbff',2,'#ac80ee'),
     neutral:()=>beaker(b)+line('M135 24Q119 44 135 47Q151 44 135 24Z',a,2,a)+
@@ -120,18 +199,26 @@ function illustration(id,c){
     weather:()=>line('M106 18C94 39 67 64 67 85A39 39 0 0 0 145 85C145 62 117 40 106 18Z',b,3,'#287db7')+
       line('M82 86Q84 105 101 108','#b0eeff',5)+line('M192 36V94',w,18)+dot(192,100,18,w)+
       line('M192 61V98',r,8)+dot(192,100,12,r)+line('M210 39h10M210 55h6M210 71h10',w,2.5),
-    lens:()=>line('M39 72H241',w+'77',2,'none',dash)+
-      line('M140 17Q181 72 140 127Q99 72 140 17Z',b,3,'#75badd55')+
-      line('M47 38H140L228 106M47 106H140L228 38M47 72H228',a,3)+dot(184,72,5,w)+dot(96,72,4,b),
+    lens:()=>line('M28 72H252',w+'77',2,'none',dash)+
+      line('M140 15Q183 72 140 129Q97 72 140 15Z','#a2e2ff',2.5,'url(#lens-glass)')+
+      line('M135 33Q126 51 125 64','#d7faff',3)+
+      line('M40 36H140L186 72L140 108H40Z','none',0,'#ffe4a51a')+
+      beam(line('M40 36H140L232 108M40 108H140L232 36M40 72H232',a,3))+
+      glow(186,72,25)+dot(186,72,5,'#fffde5')+dot(94,72,4,b),
     battery:()=>line('M68 47V116H212V47',w,3)+line('M73 68H207V111H73Z',b,1,b+'44')+
       line('M140 56V115',w,3,'none',dash)+line('M98 76V31H121M159 31H182V76',w,3)+
       line('M98 56V98','#c8d5e7',13)+line('M182 56V98','#ed9569',13)+line('M121 21H159V41H121Z',a,3,'#574025'),
     gene:()=>rep(15,i=>{const x=59+i*11,y=Math.sin((x-48)*Math.PI/46)*33;return line(`M${x} ${72-y}v${2*y}`,w+'99',2.5)})+
       line(wave(2,33),c,5)+line(wave(2,-33),b,5),
     quake:()=>line('M37 72H243',w+'55',2)+line('M40 72H68L75 65L81 82L88 58L98 86L108 67L119 76L128 24L139 121L151 41L162 93L174 59L185 81L194 68L202 72H240',c,3.6),
-    pressure:()=>line('M53 73H227V123H53Z',b,1,'#194b79')+line('M53 73H227',b,3)+
-      line('M104 47H176V99H104Z',a,3,'#986538')+line('M104 73H176V99H104Z',b,1,b+'55')+
-      dot(140,73,4,w)+arrow(140,73,140,24,m,4)+arrow(140,73,140,122,r,4),
+    pressure:()=>line('M42 73H238V127H42Z',b+'77',1,water)+
+      line('M104 47H176V99H104Z',a,2.5,'#b87742')+
+      line('M104 47H176V99H104Z',a,1,'url(#shine-'+id+')')+
+      line('M104 73H176V99H104Z',b,1,b+'88')+
+      line('M42 73H238','#8edfff',2.7)+
+      line('M52 80h26m6 0h6m104 5h26m-20-6h31','#9ce2ff99',1.5)+
+      rep(5,i=>ring(63+i*38,106+i%2*7,2+i%2,2+i%2,'#a3e7ff88'))+
+      arrow(140,73,140,22,m,4)+arrow(140,73,140,124,r,4)+dot(140,73,4,w),
     stars:()=>glow(64,78,33)+ball(64,78,16,a)+
       line('M88 78H123',a,2,'none',dash)+ball(145,78,22,b)+
       line('M145 56A22 22 0 0 1 145 100Z','#122849',1,'#122849')+
@@ -175,9 +262,12 @@ function illustration(id,c){
     },
     light:()=>{
       const t=Math.atan2(72,48),dx=46*Math.tan(Math.asin(Math.sin(t)/1.33));
-      return line('M45 74H235V120H45Z',b+'44',1,b+'22')+line('M45 74H235',b,3)+
-        line('M140 16V130',w+'99',2,'none',dash)+arrow(68,26,140,74,a,3.5)+arrow(140,74,212,26,a,3.5)+
-        arrow(140,74,140+dx,120,m,3.5)+dot(140,74,5,w);
+      return line('M33 74H247V129H33Z',b+'44',1,water)+line('M33 74H247','#87d9ff',2.5)+
+        line('M44 82h23m6 0h8m125 6h28','#acf0ff80',1.5)+
+        line('M115 57.33A30 30 0 0 1 165 57.33L140 74Z',a+'66',1.5,a+'22')+
+        line('M140 14V130',w+'aa',2,'none',dash)+
+        beam(arrow(68,26,140,74,a,3.5)+arrow(140,74,212,26,a,3.5)+arrow(140,74,140+dx,120,m,3.5))+
+        glow(140,74,21)+dot(140,74,5,w);
     },
     venus:()=>{
       // Apparent radius is inversely proportional to distance. The middle
@@ -231,6 +321,7 @@ function illustration(id,c){
       line('M147 114Q196 -34 245 114',m,3.5)+dot(196,40,6,a),
     chance:()=>rep(10,i=>ball(70+i%5*35,53+Math.floor(i/5)*38,14,i<3?r:b)),
     graph:()=>line('M49 106H231M140 14V128',w+'88',2.5)+
+      rep(9,i=>line(`M${60+i*20} 103v6`,w+'aa',1.5))+
       line('M72 23Q140 189 208 23',c,4)+dot(140,106,5,a),
     balance:()=>line('M140 37V120M108 120H172M60 49H220',c,4)+
       line('M86 49L55 92H117ZM194 49L163 92H225Z',w,2)+dot(140,49,7,a)+
@@ -238,7 +329,9 @@ function illustration(id,c){
     number:()=>line('M43 104H237',w,2.5)+rep(9,i=>line('M'+(52+22*i)+' 97v14',c,3))+
       line('M140 38H206V104H140Z',b,3,b+'33')+line('M140 104H206',m,4)+dot(74,104,5,r)+dot(206,104,7,a)
   };
-  const defs=`<radialGradient id="shine-${id}" cx=".3" cy=".22" r=".82"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#05152a" stop-opacity=".45"/></radialGradient>
+  const defs=`${id==='lens'?'<linearGradient id="lens-glass"><stop stop-color="#84ceff" stop-opacity=".85"/><stop offset=".35" stop-color="#52b4ff" stop-opacity=".25"/><stop offset=".78" stop-color="#6288ff" stop-opacity=".55"/><stop offset="1" stop-color="#b8faff"/></linearGradient>':''}
+    <linearGradient id="water-${id}" x1="0" x2="0" y2="1"><stop stop-color="#358fee" stop-opacity=".7"/><stop offset="1" stop-color="#2465b1" stop-opacity=".15"/></linearGradient>
+    <radialGradient id="shine-${id}" cx=".3" cy=".22" r=".82"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#05152a" stop-opacity=".45"/></radialGradient>
     <radialGradient id="glow-${id}"><stop stop-color="#ffd566" stop-opacity=".8"/><stop offset="1" stop-color="#f7931c" stop-opacity="0"/></radialGradient>`;
   return `<svg aria-hidden="true" viewBox="0 0 280 145"><defs>${defs}</defs>${cards[id]()}</svg>`;
 }

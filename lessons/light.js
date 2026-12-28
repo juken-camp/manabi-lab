@@ -58,5 +58,6 @@ start(`<h3>角度の基準は法線</h3>
     ['入ってくる光と法線の間','はね返る光と法線の間','通り抜けた光と法線の間'][focus];
   const rows=[['入射角',angle+'°'],['反射角',angle+'°'],['屈折角',out===null?'なし':round(out)+'°']];
   cv.setAttribute('aria-description',rows.map(row=>row.join(' ')).join('。'));
-  return {picture,summary,rows,note:angle===0?'まっすぐ入ると曲がらずに進むよ。反射光は入射光と同じ道を戻るよ。':out===null?'入射角を小さくして、屈折光が現れるところを探そう。':side?'水から空気に出ると、屈折角は入射角より大きいね。':'空気から水に入ると、屈折角は入射角より小さいね。'};
+  const record='入射角 '+rows[0][1]+' ・ '+(out===null?'全反射':'屈折角 '+rows[2][1]);
+  return {picture,summary,record,rows,note:angle===0?'まっすぐ入ると曲がらずに進むよ。反射光は入射光と同じ道を戻るよ。':out===null?'入射角を小さくして、屈折光が現れるところを探そう。':side?'水から空気に出ると、屈折角は入射角より大きいね。':'空気から水に入ると、屈折角は入射角より小さいね。'};
 });

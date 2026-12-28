@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -30,30 +32,31 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint"><b>振動数</b>で音の高さ、<b>大きさ</b>で振幅が変わる<br><b>音を鳴らす</b>で実際の音も聞ける（音量注意）</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
     <div class="controls">
-      <div class="seg" id="modeSeg">
-        <button data-m="wave" class="on">波形</button>
-        <button data-m="comp">くらべる</button>
-        <button data-m="mono">モノコード</button>
+      <div class="seg" id="modeSeg" role="group" aria-label="実験">
+        <button data-m="wave" data-help="「波を動かす」を切ると、波を止めて数えられます。「音を鳴らす」で、波の数と音の高さを結びつけてみましょう。" class="on">波形</button>
+        <button data-m="comp" data-help="端末の音量を下げてから、AとBを交互に鳴らします。Aの条件は固定です。Bの振動数をAに合わせてみましょう。">くらべる</button>
+        <button data-m="mono" data-help="端末の音量を下げてから、弦を支える金色の台を左右に動かします。「弦をはじく」を押すと短い音が出ます。">モノコード</button>
       </div>
       <div class="sl cw"><label>振動数</label><input type="range" id="fq" min="200" max="1000" step="20" value="400"><b id="fqv">400 Hz</b></div>
       <div class="sl cw"><label>大きさ</label><input type="range" id="am" min="10" max="100" step="5" value="60"><b id="amv">60 %</b></div>
-      <div class="toggle cw" id="tgSnd"><span>音を鳴らす 🔊</span><span class="sw"></span></div>
-      <div class="toggle cc hide" id="tgSndA"><span>Aの音も鳴らす</span><span class="sw"></span></div>
+      <div class="toggle cw" id="waveMotion"><span>波を動かす</span><span class="sw"></span></div>
+      <p class="note caption" id="soundStatus" role="status" hidden>音声を再生できません。波や弦の動きは図で確認できます。</p>
+      <div class="toggle cw" id="tgSnd"><span>音を鳴らす</span><span class="sw"></span></div>
+      <div class="toggle cc hide" id="tgSndA"><span>Aの音を鳴らす</span><span class="sw"></span></div>
       <div class="sl cm hide"><label>弦の長さ</label><input type="range" id="ln" min="30" max="100" step="5" value="100"><b id="lnv">100 %</b></div>
-      <div class="seg cm hide" id="tenSeg">
+      <div class="seg cm hide" id="tenSeg" role="group" aria-label="弦の張り">
         <button data-m="0">ゆるい</button>
         <button data-m="1" class="on">ふつう</button>
         <button data-m="2">強くはる</button>
       </div>
-      <div class="seg cm hide" id="thSeg">
+      <div class="seg cm hide" id="thSeg" role="group" aria-label="弦の太さ">
         <button data-m="thin" class="on">細い弦</button>
         <button data-m="thick">太い弦</button>
       </div>
-      <button class="cbtn warm cm hide" id="btnPluck">♪ 弦をはじく</button>
+      <button class="cbtn warm cm hide" id="btnPluck" data-icon="music">弦をはじく</button>
     </div>
   </div>
 
@@ -67,7 +70,9 @@
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script src="assets/engine.js"></script>
+<script src="assets/drag.js"></script>
 <script>
 /* ================== ここから単元固有 ================== */
 /* ===== 音のせいしつ ===== */
@@ -78,18 +83,30 @@ const FA=400, AA=50;                                   // くらべる用 基準
 
 function monoF(){return Math.round(220*(100/strL)*TENF[ten]*(thick?0.7:1));}
 
-/* --- WebAudio（実音）。検証環境には無いので存在ガード必須 --- */
+/* 音声が使えない端末でも、波形と弦の実験は続けられる。 */
 let AU=null, oscB=null,gB=null, oscA=null,gA=null, sndOn=false, sndAOn=false;
+let activePluck=null;
+const AudioDriver=window.AudioContext||window.webkitAudioContext;
+const soundStatus=document.getElementById('soundStatus');
+function soundUnavailable(){
+  silence();
+  soundStatus.hidden=false;
+}
 function ensureAU(){
-  if(AU)return AU;
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return null;
-  AU=new AC();return AU;
+  if(!AudioDriver)return null;
+  try {
+    if(!AU||AU.state==='closed')AU=new AudioDriver();
+    soundStatus.hidden=true;
+    if(AU.state==='suspended'||AU.state==='interrupted')AU.resume().catch(soundUnavailable);
+    return AU;
+  }catch{
+    soundUnavailable();
+    return null;
+  }
 }
 function setOsc(on,freq,vol,which){
-  if(!on&&!AU)return;
-  const a=ensureAU();if(!a)return;
-  if(a.state==='suspended')a.resume();
+  const a=on?ensureAU():AU;
+  if(!a||a.state==='closed')return;
   let o=which==='A'?oscA:oscB, g=which==='A'?gA:gB;
   if(on&&!o){
     o=a.createOscillator();g=a.createGain();
@@ -107,10 +124,23 @@ function refreshSound(){
   setOsc(sndOn,fq,0.12*am/100,'B');
   setOsc(mode==='comp'&&sndAOn,FA,0.12*AA/100,'A');
 }
+function stopPluck(){
+  if(!activePluck)return;
+  const {o,g}=activePluck;
+  const now=o.context.currentTime;
+  const volume=g.gain.value;
+  g.gain.cancelScheduledValues(now);
+  g.gain.setValueAtTime(volume,now);
+  g.gain.setTargetAtTime(0,now,.008);
+  o.stop(now+.04);
+  activePluck=null;
+}
 function pluckSound(){
   const a=ensureAU();if(!a)return;
-  if(a.state==='suspended')a.resume();
+  stopPluck();
   const o=a.createOscillator(),g=a.createGain();
+  activePluck={o,g};
+  o.onended=()=>{if(activePluck?.o===o)activePluck=null;};
   o.type='triangle';o.frequency.value=monoF();
   o.connect(g);g.connect(a.destination);
   g.gain.setValueAtTime(0.16,a.currentTime);
@@ -127,7 +157,7 @@ function scopeBox(x,y,w,h,title){
   ctx.strokeStyle='rgba(120,150,210,.12)';ctx.lineWidth=1;
   for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(x+w*i/8,y+4);ctx.lineTo(x+w*i/8,y+h-4);ctx.stroke();}
   ctx.beginPath();ctx.moveTo(x+4,y+h/2);ctx.lineTo(x+w-4,y+h/2);ctx.stroke();
-  if(title)txt(title,x+8,y-11,{size:10.5,color:'#8893ad',align:'left'});
+  if(title)txt(title,x,y-20,{size:18,color:'#b3c8e6',align:'left'});
 }
 function trace(x,y,w,h,freq,amp,col,glow){
   const per=freq/100;                        // 表示する波の数
@@ -196,19 +226,29 @@ function drawWaveMode(){
   txt(`0.01秒で ${fq/100} 回  →  1秒で ${fq} 回`,350,415,{size:21,w:700,color:'#c7def7'});
 }
 function drawCompMode(){
-  scopeBox(150,66,450,128,'');
-  trace(150,66,450,128,FA,AA,'#ffce7a',true);
-  txt('A',128,130,{size:16,w:700,color:'#ffce7a',mono:true});
-  txt(`${FA}Hz / ${AA}%（基準）`,604,60,{size:10,color:'#8893ad',align:'right'});
-  scopeBox(150,226,450,128,'');
-  trace(150,226,450,128,fq,am,'#9ff0fb',true);
-  txt('B',128,290,{size:16,w:700,color:'#9ff0fb',mono:true});
-  txt(`${fq}Hz / ${am}%`,604,220,{size:10,color:'#8893ad',align:'right'});
-  const hi=fq>FA?'Aより高い音':fq<FA?'Aより低い音':'Aと同じ高さ';
-  const big=am>AA?'Aより大きい音':am<AA?'Aより小さい音':'Aと同じ大きさ';
-  txt(`B は ${hi}（波の数 ${fq>FA?'多い':fq<FA?'少ない':'同じ'}） ・ ${big}（振幅 ${am>AA?'大きい':am<AA?'小さい':'同じ'}）`,375,392,{size:11.5,w:700,color:'#e8ecf6'});
-  txt('同じ時間はばで見たときの「波の数＝高さ」「波の高さ＝大きさ」',375,416,{size:10,color:'#8893ad'});
+  const examples=[
+    [FA,AA,'基準の音 A','#ffce7a',sndAOn],
+    [fq,am,'比べる音 B','#9ff0fb',sndOn]
+  ];
+  examples.forEach(([frequency,amplitude,title,color,on],i)=>{
+    const y=45+i*163;
+    txt(title,61,y,{size:21,w:700,color,align:'left'});
+    if(on)txt('再生中',192,y,{size:17,color,align:'left'});
+    txt(frequency+' Hz',453,y,{size:21,color,w:700,align:'right'});
+    txt('大きさ '+amplitude+'%',600,y,{size:18,color:'#c3d4e9',align:'right'});
+    scopeBox(61,y+23,539,113,'');
+    trace(61,y+23,539,113,frequency,amplitude,color,true);
+  });
+  const pitch=fq>FA?'高い音':fq<FA?'低い音':'同じ高さ';
+  const volume=am>AA?'大きい音':am<AA?'小さい音':'同じ大きさ';
+  txt('B の波の数は '+(fq>FA?'多い':fq<FA?'少ない':'同じ')+'  →  '+pitch,330,378,{size:20,w:600,color:'#d6e8ff'});
+  txt('B の振幅は '+(am>AA?'大きい':am<AA?'小さい':'同じ')+'  →  '+volume,330,413,{size:20,w:600,color:'#d6e8ff'});
 }
+const placeBridge=dragHandle(cv,event=>{
+  const length=document.getElementById('ln');
+  length.value=clamp(Math.round((ptrV(event).x-110)/23)*5,30,100);
+  length.dispatchEvent(new Event('input'));
+},()=>{});
 function drawMonoMode(dt){
   if(pluck>0){pluckT+=dt;pluck=Math.max(0,1-pluckT*0.8);}
   const x0=110,x1=570,sy=210;
@@ -223,7 +263,8 @@ function drawMonoMode(dt){
   rrect(ctx,x0-6,sy-2,8,24,2);ctx.fill();rrect(ctx,x1-2,sy-2,8,24,2);ctx.fill();
   ctx.beginPath();ctx.moveTo(bp,sy);ctx.lineTo(bp-9,sy+22);ctx.lineTo(bp+9,sy+22);ctx.closePath();
   ctx.fillStyle='#e0c9a0';ctx.fill();
-  txt('ことじ',bp,sy+34,{size:9.5,color:'#c8b08a'});
+  txt('ことじ',bp,sy+49,{size:18,color:'#ffdcaa',w:600});
+  placeBridge(VST.ox+bp*VST.s,VST.oy+(sy+10)*VST.s);
   // 弦（振動部分：定常波）
   const f=monoF(), lw=thick?3.4:1.8;
   const A=pluck*22*(strL/100*0.7+0.3);
@@ -253,16 +294,25 @@ function drawMonoMode(dt){
   // ことじの右側（鳴らない部分）
   ctx.strokeStyle='rgba(200,214,240,.3)';ctx.lineWidth=lw;
   ctx.beginPath();ctx.moveTo(bp,sy+10);ctx.lineTo(x1,sy+10);ctx.stroke();
-  // 情報
-  txt('モノコード：弦の長さ・張り・太さで音の高さが変わる',340,64,{size:11.5,color:'#c8d0e4'});
-  txt(`いまの振動数（目安）`,340,110,{size:11,color:'#8893ad'});
-  txt(`${f} Hz`,340,140,{size:26,w:600,color:'#ffce7a',mono:true});
-  txt(`短い・強くはる・細い → 高い音`,340,168,{size:10.5,color:'#8893ad'});
-  scopeBox(150,300,420,108,'波形（高さのちがいを見る）');
-  trace(150,300,420,108,f,70*pluck,'#9ff0fb',pluck>0.05);
+  // Distinguish the bridge from the fixed end without playing sound on drag.
+  ctx.fillStyle='#221c12';ctx.strokeStyle='#ffcb7d';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(bp,sy+10,12,0,TAU);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(bp,sy+10,6,0,TAU);ctx.fillStyle='#ffcb7d';ctx.fill();
+  for(const [dir,show] of [[-1,strL>30],[1,strL<100]]){
+    if(!show)continue;
+    ctx.beginPath();ctx.moveTo(bp+18*dir,sy+4);ctx.lineTo(bp+24*dir,sy+10);
+    ctx.lineTo(bp+18*dir,sy+16);ctx.stroke();
+  }
+  txt('振動数の目安',330,48,{size:19,color:'#cad8eb'});
+  txt(f+' Hz',330,91,{size:35,w:700,color:'#ffce7a'});
+  txt('弦を短く、強く張り、細くすると高い音になる',330,131,{size:19,color:'#d2e3fa'});
+  txt('弦の長さ '+strL+'%',330,173,{size:20,color:'#aceeff',w:600});
+  scopeBox(81,326,498,98,'弦の振動');
+  trace(81,326,498,98,f,70*pluck,'#9ff0fb',pluck>0.05);
 }
 function drawSim(dt){
-  T+=dt;
+  if(mode==='mono'||waves)T+=dt;
+  if(mode!=='mono')placeBridge(null);
   if(mode==='wave')drawWaveMode();
   else if(mode==='comp')drawCompMode();
   else drawMonoMode(dt);
@@ -312,31 +362,63 @@ function exHTML(){
 
 /* ===== コントロール ===== */
 function silence(){
+  stopPluck();
   sndOn=sndAOn=false;
   for(const id of ['tgSnd','tgSndA'])document.getElementById(id).classList.remove('on');
   refreshSound();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();});
 window.addEventListener('pagehide',silence);
+// A modal hides the sound switches. Never leave a tone running behind it.
+document.addEventListener('focusin',e=>{
+  if((sndOn||sndAOn||activePluck)&&e.target.closest('dialog'))silence();
+});
 function showCls(){
   document.querySelectorAll('.cw').forEach(el=>el.classList.toggle('hide',mode==='mono'));
   document.querySelectorAll('.cc').forEach(el=>el.classList.toggle('hide',mode!=='comp'));
   document.querySelectorAll('.cm').forEach(el=>el.classList.toggle('hide',mode!=='mono'));
 }
-bindSeg('modeSeg',v=>{mode=v;silence();showCls();refreshSound();renderPanel();});
+bindSeg('modeSeg',v=>{
+  mode=v;
+  silence();showCls();renderPanel();
+  document.querySelector('.prompt span').textContent={
+    wave:window.lessonTask||'振動数だけを変えて波の数を比べよう。音量は小さめに。',
+    comp:AudioDriver?'B の振動数と大きさを変え、A の音と聞き比べよう。':'B の振動数と大きさを変え、A の波形と比べよう。',
+    mono:'金色のことじを動かし、弦をはじいて音の高さを比べよう。'
+  }[mode];
+  document.querySelector('#tgSnd span').textContent=mode==='comp'?'Bの音を鳴らす':'音を鳴らす';
+  document.querySelector('label[for="fq"]').textContent=mode==='comp'?'B の振動数':'振動数';
+  document.querySelector('label[for="am"]').textContent=mode==='comp'?'B の大きさ':'大きさ';
+});
 bindSlider('fq',v=>v+' Hz',v=>{fq=v;refreshSound();});
 bindSlider('am',v=>v+' %',v=>{am=v;refreshSound();});
+let waves=!reducedMotion.matches;
+document.getElementById('waveMotion').classList.toggle('on',waves);
+bindToggle('waveMotion',v=>{waves=v});
 bindToggle('tgSnd',v=>{sndOn=v;refreshSound();});
 bindToggle('tgSndA',v=>{sndAOn=v;refreshSound();});
 bindSlider('ln',v=>v+' %',v=>{strL=v;});
 bindSeg('tenSeg',v=>{ten=+v;});
 bindSeg('thSeg',v=>{thick=v==='thick';});
 document.getElementById('btnPluck').onclick=()=>{pluck=1;pluckT=0;pluckSound();};
+if(!AudioDriver){
+  window.lessonTask='振動数だけを変えて、同じ時間に入る波の数を比べよう。';
+  soundStatus.hidden=false;
+  for(const id of ['tgSnd','tgSndA'])document.getElementById(id).hidden=true;
+  const help=[
+    '波を止めてから、同じ横幅に波がいくつ入るか数えてみましょう。',
+    'Aの条件は固定です。Bの振動数を変え、Aと同じ数の波を作ってみましょう。',
+    '金色の台を左右に動かします。「弦をはじく」を押して、弦が振動する様子を観察しましょう。'
+  ];
+  document.querySelectorAll('#modeSeg button').forEach((button,i)=>button.dataset.help=help[i]);
+}
 showCls();
 
 /* ===== 起動 ===== */
-resize();renderPanel();requestAnimationFrame(loop);
-window.observation=()=>(mode==='mono'?monoF():fq)+' Hz';
+const inMotion=()=>mode==='mono' ? pluck>0 : waves;
+renderPanel();
+runDiagram(cv,drawFrame,inMotion,resize);
+window.observation=()=>mode==='mono'?monoF()+' Hz':mode==='comp'?'A '+FA+' Hz ・ B '+fq+' Hz':fq+' Hz ・ 大きさ '+am+'%';
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-.relation-nav{display:flex;gap:4px;padding:4px;background:#060c18;border:1px solid var(--line);border-radius:14px;width:min(50%,540px)}
+.relation-nav{display:flex;gap:4px;padding:4px;background:#060c18;border:1px solid var(--line);border-radius:14px;width:min(45%,540px)}
 .relation-nav button{min-width:0;flex:1;padding:5px 2px;background:none;border-color:transparent;color:var(--dim);font-size:.94em}
 .relation-nav button[aria-pressed=true]{background:#193947;color:var(--cyan);border-color:#30756d}
 body.basic-view{height:auto;min-height:100dvh}
@@ -36,6 +36,12 @@ body.basic-view{height:auto;min-height:100dvh}
  .wide .rel-example{font-size:2vw}
  .wide .rel-equation,.wide .rel-wheel button{font-size:1.4vw}
 }
+@media(min-width:950px){
+ header:has(.relation-nav) h1{flex-shrink:0}
+}
+@media(min-width:950px) and (max-width:1140px) and (orientation:landscape) {
+ body:not(.wide):has(.relation-nav) .visual{height:calc(100dvh - 96px)}
+}
 @media(max-width:949px){
  header:has(.relation-nav){flex-wrap:wrap;padding:7px 10px;gap:6px}
  .relation-nav{width:100%;order:5}
@@ -52,25 +58,47 @@ body.basic-view{height:auto;min-height:100dvh}
  .rel-inputs{margin-top:12px}
  .rel-inputs input{margin:0}
 }
-@media(max-width:949px) and (min-width:596px) and (orientation:landscape){
- body:not(.wide) .visual{height:calc(100dvh - 128px)}
+@media(max-width:949px) and (min-width:540px) and (orientation:landscape){
+ header:has(.relation-nav){flex-wrap:nowrap;padding:4px 7px;gap:5px}
+ header:has(.relation-nav) h1{flex-shrink:0}
+ .lesson-picker{padding-inline:2px;font-size:clamp(14px,2.15vw,17px);gap:5px}
+ .lesson-picker .icon:first-child{display:none}
+ .relation-nav{width:auto;flex:1;order:0;gap:2px;padding:2px}
+ .relation-nav button{flex:1 0 auto;font-size:clamp(12px,1.7vw,14px);min-height:39px;padding:3px 2px}
+ body:not(.basic-view,.wide) .visual{height:calc(100dvh - 80px)}
  #relations{grid-template-columns:1fr 1fr;width:98%;align-items:start}
  .rel-graph{position:sticky;top:6px}
  .rel-example,.rel-equation,.rel-wheel button{font-size:clamp(12px,1.78vw,16px)}
  .rel-hint{font-size:14px}
 }
-@media(max-width:595px),(max-width:720px) and (orientation:portrait){
+@media(min-width:540px) and (max-width:949px) and (max-height:520px) and (orientation:landscape){
+ body:not(.basic-view,.wide) .visual{height:calc(100dvh - 68px)}
+}
+@media(min-width:540px) and (max-width:745px) and (orientation:landscape){
+ header:has(.relation-nav) .home span{display:none}
+ header:has(.relation-nav) .home{width:42px}
+ header:has(.relation-nav) #wide{font-size:0;gap:0;padding:5px;width:44px}
+}
+@media(min-width:540px) and (max-width:638px) and (orientation:landscape){
+ header:has(.relation-nav) #compare{font-size:0;gap:0;padding:5px;width:44px}
+}
+@media(max-width:539px),(max-width:720px) and (orientation:portrait){
  .rel-graph{position:sticky;top:0;z-index:2}
 }
-@media(max-height:500px) and (max-width:595px){.rel-graph{position:static}}
+@media(max-height:500px) and (max-width:539px){.rel-graph{position:static}}
 .rel-range{grid-column:1/-1;display:flex;align-items:center;gap:10px}
-.rel-range button{padding:0;width:42px;flex:none;font-size:20px;background:#14253b}
+.rel-range button{display:grid;place-items:center;padding:0;width:42px;flex:none;background:#192d46}
+.rel-range .icon{width:17px;height:17px;color:#d5e8ff}
+.rel-range button:active:enabled{background:#315375}
+@media(hover:hover) {
+ .rel-range button:hover:enabled,.rel-wheel button[aria-pressed=false]:hover{background:#273f5d}
+}
 .rel-range input{min-width:0}
 .rel-range button:disabled{opacity:.32}
 .rel-inputs .sl{row-gap:2px;padding:5px 0}
 .rel-inputs .sl label,.rel-inputs .sl b{padding-inline:4px}
 .rel-bottom{margin-top:7px}
-.basic-view.wide .relation-nav{display:none}
+.wide .relation-nav{display:none}
 @media(min-width:721px) and (max-width:949px) and (orientation:portrait){
  .basic-view.wide #relations{width:98%}
  .basic-view.wide .rel-graph{position:sticky;top:0;z-index:2}

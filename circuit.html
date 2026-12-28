@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="assets/lab.css">
 <link rel="stylesheet" href="assets/relations.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body class="circuit">
@@ -35,10 +37,10 @@
       <div><dt id="currentLabel">全体の電流</dt><dd id="currentValue"></dd></div>
       <div><dt id="resistanceLabel">抵抗</dt><dd id="resistanceValue"></dd></div>
     </dl>
-    <div class="hint"><b>直列・並列</b>でつなぎ方を変更。図の下に全体の電流と合成抵抗を表示<br>図の丸い<b>スイッチ</b>を押すと、電流が止まったり流れたりします</div>
+    <div class="hint">回路図の丸いスイッチを押すと、電流を流したり止めたりできます。電球の抵抗を同じ値にそろえて比べてみましょう。</div>
 
     <div class="controls">
-      <div class="seg wiring" id="modeSeg">
+      <div class="seg wiring" id="modeSeg" role="group" aria-label="つなぎ方">
         <button data-m="single" class="on">基本</button>
         <button data-m="series">直列</button>
         <button data-m="parallel">並列</button>
@@ -62,6 +64,7 @@
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script>
 /* ===== 状態 ===== */
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
@@ -282,10 +285,8 @@ cv.addEventListener('pointerup',e=>{
   }
   switchPoint.start=null;
 });
-let last=performance.now();
-function loop(t){
-  const dt=Math.min((t-last)/1000,0.05);last=t;
-  if(!syncCanvasSize()){requestAnimationFrame(loop);return;}
+function drawFrame(t,dt){
+  if(!syncCanvasSize())return;
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,cw,ch);
   /* 背景：設計図ふうのドットグリッド＋ビネット */
@@ -337,7 +338,6 @@ function loop(t){
   component(c.battery,drawBattery);
   component(c.sw,drawSwitch);
   ctx.restore();
-  requestAnimationFrame(loop);
 }
 /* ===== コントロール ===== */
 document.querySelectorAll('#modeSeg button').forEach(b=>b.onclick=()=>{
@@ -368,7 +368,7 @@ document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{
 function renderPanel(){
   const body=document.getElementById('panelbody');
   if(activeTab==='meter') body.innerHTML=meterHTML(build());
-  else if(activeTab==='ex') body.innerHTML=exHTML();
+  else if(activeTab==='ex') body.innerHTML=exHTML()+relatedLessons();
 }
 function fmtA(x){return String(Math.round(x*1000)/1000);}
 function meterHTML(c){
@@ -426,7 +426,8 @@ function updateMeter(c){
 const controls=document.querySelector('.controls');
 controls.addEventListener('click',()=>updateReadings(build()));
 for(const slider of [voltEl,r1El,r2El])slider.addEventListener('input',()=>updateReadings(build()));
-renderPanel();updateReadings(build());requestAnimationFrame(loop);
+renderPanel();updateReadings(build());
+runDiagram(cv,drawFrame,()=>closed && V>0 && !reducedMotion.matches);
 </script>
 <script defer src="assets/relations.js"></script>
 </body>

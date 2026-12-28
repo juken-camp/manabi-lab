@@ -12,7 +12,7 @@ controls.append(periods);
 for(const [label,t] of [['降る前',()=>Math.floor(-10*model.hi/params.speed)/10-.5],['通過中',()=>0],['通過後',()=>Math.ceil(-10*model.lo/params.speed)/10+1]]){
   periods.append(action(label,()=>params.time=clamp(round(t()),-10,10)));
 }
-play('▶ 前線を進める',()=>{
+play('前線を進める',()=>{
   if(params.time>=10)params.time=-10;
   else params.time=round(params.time+.1);
   return params.time<10;
@@ -82,17 +82,18 @@ start('<h3>家の真上を見よう</h3><p>図は横から見た空。地面で�
     (t<0?'前線は家の左 ':'前線は家の右 ')+round(Math.abs(dist))+' km';
   let picture=txt(22,27,heading,white,20,'start');
   picture+=txt(578,27,(k?'温暖前線':'寒冷前線')+'　→',k?pink:blue,19,'end')+sky(k,f,lo,hi,scale);
-  const X=s=>300+s*23,Y=c=>318-(c-20)*6;
+  // Leave room for both the 20℃ label and the handle at the left end.
+  const perHour=22,X=s=>300+s*perHour,Y=c=>318-(c-20)*6;
   const start=X(-hi/v),end=X(-lo/v);
-  picture+=txt(42,250,'雨',blue,19)+box(70,241,460,18,'#1a304b',5)+box(start,241,end-start,18,blue,4);
-  picture+=txt(42,295,'気温',pink,18)+txt(42,322,'20℃',dim,16);
-  picture+=line(70,318,530,318,grey,1)+line(300,260,300,359,dim,1.5,dash);
+  picture+=txt(32,250,'雨',blue,19)+box(X(-10),241,20*perHour,18,'#1a304b',5)+box(start,241,end-start,18,blue,4);
+  picture+=txt(32,295,'気温',pink,18)+txt(32,322,'20℃',dim,18);
+  picture+=line(X(-10),318,X(10),318,grey,1)+line(300,260,300,359,dim,1.5,dash);
   picture+=box(start,268,end-start,94,'#6dbdff21',2);
   picture+=path('M'+[-10,-(k?45:13)/v,(k?45:13)/v,10].map(s=>X(s)+' '+Y(temp(s))).join('L'),pink,4);
   for(const i of [-10,-5,0,5,10]){
-    picture+=txt(X(i),380,i===0?'通過':Math.abs(i)+'時間'+(i>0?'後':'前'),i===0?white:dim,17);
+    picture+=txt(X(i),380,i===0?'通過':Math.abs(i)+'時間'+(i>0?'後':'前'),i===0?white:dim,18);
   }
-  picture+=line(X(t),231,X(t),360,gold,2,dash)+grip(X(t),Y(tempNow),'time',x=>params.time=clamp(round((x-300)/23),-10,10));
+  picture+=line(X(t),231,X(t),360,gold,2,dash)+grip(X(t),Y(tempNow),'time',x=>params.time=clamp(round((x-300)/perHour),-10,10));
   const mm=Math.round(duration*60);
   const amount=rain?k?'弱い雨':'強い雨':'雨なし';
   const durationLabel=(mm>=60?Math.floor(mm/60)+'時間':'')+(mm%60?mm%60+'分':'');

@@ -123,7 +123,7 @@ start('<h3>金色の点を追おう</h3><p>「肺循環」「体循環」を押�
     if(active)b.setAttribute('aria-current','step');
     else b.removeAttribute('aria-current');
   });
-  runButton.textContent=running?'Ⅱ 停止':'▶ 流す';
+  setPlayback(runButton,running,running?'停止':'流す');
   cv.querySelectorAll('[data-stop]').forEach((el,j)=>el.classList.toggle('active',j===i));
   document.querySelector('.summary').dataset.note=note;
   positionCells();

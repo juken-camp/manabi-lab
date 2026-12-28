@@ -264,7 +264,7 @@ const sky=(()=>{
   }
   function stop(){
     clearInterval(timer);timer=null;
-    $('play').textContent='▶ 再生';
+    setPlayback($('play'),false,'再生');
   }
   function change(patch,auto=false,center=false){
     stop();Object.assign(state,patch);
@@ -328,7 +328,7 @@ const sky=(()=>{
   $('nextMonth').onclick=()=>shiftMonth(1);
   $('play').onclick=()=>{
     if(timer!==null)return stop();
-    $('play').textContent='Ⅱ 停止';
+    setPlayback($('play'),true,'停止');
     timer=setInterval(()=>{
       state.ms=Math.min(max,state.ms+step);
       if(state.ms===max)stop();

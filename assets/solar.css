@@ -1,0 +1,50 @@
+#cv.horizontal {cursor:grab}
+#cv.horizontal:active {cursor:grabbing}
+.planet-marker {
+  --radius:14px;position:absolute;top:calc(-1 * var(--radius));left:calc(-1 * var(--radius));
+  width:calc(2 * var(--radius));height:calc(2 * var(--radius));pointer-events:none;
+  border:2px solid var(--cyan);border-radius:50%;box-shadow:0 0 9px #60ffe866;
+}
+.planet-name {
+  position:absolute;top:0;left:0;pointer-events:none;user-select:none;
+  color:#edf5ff;font-weight:600;line-height:1.25;white-space:nowrap;
+  text-shadow:0 1px 3px #02050c,0 0 5px #02050c,0 0 5px #02050c;
+}
+.planet-name.chosen {color:var(--cyan)}
+.time-steps {display:flex;gap:8px}
+.time-steps button {flex:1;padding-inline:4px;font-size:.9em}
+.time-steps .icon,#chipX .icon {width:16px;height:16px;vertical-align:-2px;margin-right:6px}
+#facts {font-variant-numeric:tabular-nums}
+.orbit-head,#chipX {
+  display:flex;gap:7px;align-items:center;min-height:44px;
+  margin-top:-5px;margin-bottom:5px;
+}
+.orbit-head {font-size:1.07em}
+.orbit-head .icon {color:var(--cyan)}
+.orbit-head small {margin-left:auto;font-size:.82em;font-weight:500}
+.planet-row {
+  display:flex;align-items:center;gap:10px;
+  background:none;text-align:left;width:100%;min-height:52px;padding:6px;
+  border-color:transparent;border-bottom-color:var(--line);border-radius:0;
+}
+.planet-row canvas {width:2.34em;height:2.34em}
+.planet-row span {margin-left:auto;font-size:.95em;color:var(--cyan-soft)}
+.planet-row .icon {width:16px;height:16px;color:var(--dim)}
+.planet-row:focus-visible,.planet-row:hover {border-radius:9px}
+#chipX {background:none;border:0;padding:0 8px;color:var(--dim);font-size:.94em}
+#chipX .icon {transform:rotate(180deg);margin:0}
+#chipX:hover {background:#1a304b;color:white}
+.planet-title {
+  display:flex;align-items:center;gap:12px;border-radius:12px;padding:14px 10px;margin-bottom:8px;
+  background:radial-gradient(ellipse 60% 90% at left top,#182e47,transparent),var(--inset);
+}
+.planet-title canvas {width:30%;height:auto}
+.planet-title h2 {font-size:1.32em;color:var(--text)}
+.planet-title small {font-size:.62em;font-weight:500;letter-spacing:.07em;margin-left:8px}
+#cType {font-size:.93em;color:var(--dim)}
+#cRows .v {font-size:1em}
+#cRows .meter:first-child .v {color:var(--cyan-soft)}
+#cFact {margin-top:12px}
+@media(min-width:1141px) and (max-height:740px) {
+  .planet-row {min-height:45px;padding:3px 6px}
+}

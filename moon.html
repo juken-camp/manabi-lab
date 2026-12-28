@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -31,20 +33,20 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">1本指ドラッグ＝<b>月をつかんで動かす</b><br>位置をタップ＝<b>その月へジャンプ</b></div>
+    <div class="hint">月をドラッグするか、軌道上の見たい位置を押します。新月・上弦・満月・下弦のボタンでも位置を選べます。</div>
     <button class="panel-toggle" id="ptog">📊 データ</button>
 
     <div class="controls">
-      <div class="seg" id="animSeg">
-        <button data-anim="0" class="on">⏸ 停止</button>
-        <button data-anim="1">▶ 公転</button>
+      <div class="seg" id="animSeg" role="group" aria-label="動き">
+        <button data-anim="0" class="on" data-icon="pause">停止</button>
+        <button data-anim="1" data-icon="play">公転</button>
       </div>
       <div class="sl">
         <label>月齢</label>
         <input type="range" id="age" min="0" max="29.53" step="0.01" value="4">
         <b id="ageVal">0.0</b>
       </div>
-      <div class="seg" id="phaseSteps">
+      <div class="seg" id="phaseSteps" role="group" aria-label="月の形">
         <button>新月</button><button>上弦</button><button>満月</button><button>下弦</button>
       </div>
       <div class="toggle on" id="rayTog"><span>太陽の光</span><span class="sw"></span></div>
@@ -79,12 +81,15 @@
 
       <!-- EXPLAIN -->
       <div class="tabpane" id="tab-explain">
-        <div class="pt"><span class="b">●</span><span>月食を除くと、月のほぼ<b>半分</b>は太陽に照らされている。この図は月の軌道の傾きを省略。上の宇宙視点を見ると、光る側はいつも太陽の方を向いている。</span></div>
-        <div class="pt"><span class="b">●</span><span>変わるのは<b>見る角度</b>だけ。地球から「光る面」をどれだけ正面に見られるかで、新月→三日月→満月…と形が変わる。</span></div>
-        <div class="pt"><span class="b">●</span><span><b>新月</b>＝月が太陽と同じ方向。光る面が向こう側で、地球からは見えない。<b>満月</b>＝月が太陽の反対側。光る面を真正面から見る。</span></div>
-        <div class="pt"><span class="b">●</span><span><b>上弦の月</b>は夕方に南の空、右半分が光る。<b>下弦の月</b>は明け方に南の空、左半分が光る。光っている側はいつも<b>太陽のある方</b>。</span></div>
-        <div class="pt"><span class="b">●</span><span>満ち欠けが一周するのは約<b>29.5日</b>。これが「ひと月（month＝moon）」の由来。月齢スライダーを動かして、宇宙視点と地上の月を見比べてみよう。</span></div>
-        <div class="note">確かめ方：公転アニメをONにして、上の図の「光る半分」が動いても<b>ずっと太陽を向き続ける</b>ことに注目。形が変わるのは月ではなく、見るこちら側。</div>
+        <h3>月の形が変わるのはなぜ？</h3>
+        <p class="pt">月食を除くと、月のほぼ<b>半分</b>は太陽に照らされている。この図は月の軌道の傾きを省略。宇宙から見た図では、光る側はいつも太陽の方を向いている。</p>
+        <p class="pt">変わるのは<b>見る角度</b>だけ。地球から「光る面」をどれだけ正面に見られるかで、新月→三日月→満月…と形が変わる。</p>
+        <h3>太陽との位置関係</h3>
+        <p class="pt"><b>新月</b>＝月が太陽と同じ方向。光る面が向こう側で、地球からは見えない。<b>満月</b>＝月が太陽の反対側。光る面を真正面から見る。</p>
+        <p class="pt"><b>上弦の月</b>は夕方に南の空、右半分が光る。<b>下弦の月</b>は明け方に南の空、左半分が光る。光っている側はいつも<b>太陽のある方</b>。</p>
+        <h3>ひとめぐりの日数</h3>
+        <p class="pt">満ち欠けが一周するのは約<b>29.5日</b>。これが「ひと月（month＝moon）」の由来。月齢スライダーを動かして、宇宙視点と地上の月を見比べてみよう。</p>
+        <div class="note">「公転」を押して、上の図の「光る半分」が動いても<b>ずっと太陽を向き続ける</b>ことに注目。形が変わるのは月ではなく、見るこちら側。</div>
       </div>
 
     </div>
@@ -92,6 +97,7 @@
 </main>
 
 <script src="assets/drag.js"></script>
+<script src="assets/frames.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -426,7 +432,11 @@ function updatePanel(){
   const a=ageFrac();
   const [nm,yomi]=phaseName(state.age);
   const [tm,dir]=phaseTime(state.age);
-  el('ageVal').textContent = state.age.toFixed(1);
+  document.querySelectorAll('#phaseSteps button').forEach((button,i)=>{
+    const d=Math.abs(ageFrac()-i/4);
+    button.classList.toggle('on',Math.min(d,1-d)*SYN<.05);
+  });
+  el('ageVal').textContent = state.age.toFixed(1)+' 日';
   el('age').style.setProperty('--p', (state.age/SYN*100)+'%');
 
   // ミニムーン（ヘッダ）
@@ -529,23 +539,19 @@ function resize(){
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
 }
-window.addEventListener('resize',resize);
 
-let last=performance.now();
-function loop(t){
-  const dt=Math.min((t-last)/1000,0.05); last=t;
+function drawFrame(t,dt){
   if(state.anim){
     state.age += dt*(SYN/14);   // 約14秒で一周
     if(state.age>=SYN) state.age-=SYN;
     syncAge(); updatePanel();
   }
   draw();
-  requestAnimationFrame(loop);
 }
 
 /* init */
-resize(); updatePanel(); syncAnimSeg();
-requestAnimationFrame(loop);
+updatePanel(); syncAnimSeg();
+runDiagram(cv,drawFrame,()=>state.anim,resize);
 window.observation=()=>phaseName(state.age)[0]+'　光る部分 '+Math.round(litFrac(ageFrac())*100)+'%';
 </script>
 </body>

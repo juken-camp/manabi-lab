@@ -27,6 +27,7 @@
 <header><a class="home" href="./">← 一覧</a><h1>星空と星の動き</h1></header>
 <main>
   <div class="stage">
+    <div class="hint">「観察の例」から季節や星座を選べます。「星を探す」で星を決めて、1時間ずつ動かしてみましょう。</div>
     <div class="task"><b id="stamp"></b><span id="light"></span></div>
     <canvas id="cv" aria-describedby="skyStatus"></canvas>
     <span class="summary" id="skyStatus"></span>
@@ -35,7 +36,7 @@
         <button>北</button><button>東</button><button>南</button><button>西</button><button>全天</button>
       </div>
       <div class="sl"><label>時刻（日本時間）</label><input id="clock" type="range" min="0" max="1435" step="5"><b id="clockValue"></b></div>
-      <div class="quick-actions thirds"><button id="earlier">−1時間</button><button id="play" class="warm">▶ 再生</button><button id="later">＋1時間</button></div>
+      <div class="quick-actions thirds"><button id="earlier">−1時間</button><button id="play" class="warm" data-icon="play">再生</button><button id="later">＋1時間</button></div>
       <div class="sky-fields">
         <label>観察日<input id="date" type="date" min="2000-01-01" max="2050-12-31"></label>
         <label>場所<select id="city"></select></label>
@@ -46,7 +47,7 @@
       <div class="quick-actions"><button id="prevMonth">−1か月</button><button id="nextMonth">＋1か月</button></div>
       <div class="toggle on" id="links">星を結ぶ線<span class="sw"></span></div>
       <div class="toggle" id="trail">前後3時間の通り道<span class="sw"></span></div>
-      <button id="reset">↺ はじめに戻す</button>
+      <button id="reset" class="reset" data-icon="reset">はじめに戻す</button>
     </div>
   </div>
   <aside>
@@ -72,10 +73,12 @@
   </aside>
 </main>
 <script src="assets/catalog.js"></script>
+<script src="assets/navigation.js"></script>
 <script src="vendor/astronomy.browser.min.js"></script>
 <script src="assets/stars.js"></script>
 <script src="assets/sky-model.js"></script>
 <script src="assets/sky.js"></script>
+<script src="assets/comparison.js"></script>
 <script src="assets/lab.js"></script>
 </body>
 </html>

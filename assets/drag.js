@@ -15,14 +15,17 @@ function dragHandle(canvas, move, start, end=()=>{}) {
     if(e.pointerId!==pointer)return;
     if(down){
       if(Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<4)return;
+      start(down);
       down=null;
-      start();
     }
     move(e);
   });
   const release=e=>{if(e.pointerId===pointer){if(!down)end();pointer=null;down=null;}};
   for(const type of ['pointercancel','pointerup','lostpointercapture'])zone.addEventListener(type,release);
+  let lastX,lastY;
   return (x,y)=>{
+    if(x===lastX && y===lastY && zone.hidden===(x==null))return;
+    lastX=x;lastY=y;
     zone.hidden=x==null;
     if(!zone.hidden)zone.style.transform='translate('+(x-21)+'px,'+(y-21)+'px)';
   };

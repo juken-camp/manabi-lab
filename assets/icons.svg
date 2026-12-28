@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="physics" viewBox="0 0 24 24">
+    <path d="M2 12h4l3.5-9 5 18 3.5-9h4"/>
+  </symbol>
+  <symbol id="chemistry" viewBox="0 0 24 24">
+    <path d="M8 3h8m-6 0v6L3.7 19a1.4 1.4 0 0 0 1.2 2h14.2a1.4 1.4 0 0 0 1.2-2L14 9V3M7 14c4-3 6 3 10 0"/>
+    <circle cx="10" cy="17.5" r=".5"/>
+  </symbol>
+  <symbol id="biology" viewBox="0 0 24 24">
+    <path d="M6 18C-2 5 16 6 20 3c2 14-5 19-14 15Zm-3 3L15 10m-5 5v-4m2 2h4"/>
+  </symbol>
+  <symbol id="earth" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8"/>
+    <path d="M19 8c5-.5 4 2-1 5s-14 7-16 5c-1-1 0-2.6 2-4"/>
+    <path d="m2 7 .5-1.5L4 5l-1.5-.5L2 3"/>
+  </symbol>
+  <symbol id="math" viewBox="0 0 24 24">
+    <path d="m2.5 18 13-14 6 16H2.5zM10 10l2 2M7 13l1.3 1.3M13 7l1.3 1.3m3 9h-6l4-4Z"/>
+  </symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q.8 7.2 8 8-7.2.8-8 8-.8-7.2-8-8 7.2-.8 8-8ZM19 2v5m-2.5-2.5h5M19 17v4m-2-2h4"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24">
+    <path d="m7 6 1.7-2.5h6.6L17 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/>
+    <circle cx="12" cy="12.7" r="4"/>
+  </symbol>
+  <symbol id="compare" viewBox="0 0 24 24">
+    <path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M16 5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4M12 3v18"/>
+  </symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9h6V4m6 0v5h6m0 6h-6v5m-6 0v-5H3"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24">
+    <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/>
+    <circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
+  </symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 3v17h17M9 15v-4m5 4V5m5 10V8"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24">
+    <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/>
+  </symbol>
+  <symbol id="hint" viewBox="0 0 24 24">
+    <path d="M9 17c0-4-4-4-4-8a7 7 0 0 1 14 0c0 4-4 4-4 8zM10 21h4"/>
+  </symbol>
+  <symbol id="help" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9.5"/><path d="M9 9c0-3.5 6-3.5 6-.2 0 2.5-3 2.5-3 5M12 17h.01"/>
+  </symbol>
+  <symbol id="target" viewBox="0 0 24 24">
+    <path d="M20.8 10A9 9 0 1 1 14 3.2M17 12a5 5 0 1 1-5-5m0 5 6-6m0 0v-3l3-1-1 3z"/>
+  </symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M3 10h5M3 10V5m0 5a9 9 0 1 1 1 7"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.5q0-2 2-1L21 11q1.5 1 0 2L8 20.5q-2 1-2-1z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.3" d="M7.5 5v14m9-14v14"/></symbol>
+  <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10M6.5 5a9 9 0 1 0 11 0"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 13h7l-1 9 10-12h-7z"/></symbol>
+  <symbol id="snow" viewBox="0 0 24 24">
+    <path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 3l3 3 3-3m-6 18 3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/>
+  </symbol>
+  <symbol id="music" viewBox="0 0 24 24">
+    <path d="M9 17V5l11-2v12"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>
+  </symbol>
+  <symbol id="trash" viewBox="0 0 24 24">
+    <path d="M3 6h18M9 6V3h6v3m-9 0 1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13m-8 4v7m4-7v7"/>
+  </symbol>
+</svg>

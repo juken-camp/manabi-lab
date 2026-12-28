@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -31,15 +33,15 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">スイッチをタップ＝<b>回路を入/切</b><br>「電極の中」で<b>電子の受け渡しを見る</b></div>
+    <div class="hint">図のスイッチを押すと回路がつながります。「電極の中」を選ぶと、亜鉛板と銅板での電子の受け渡しを見られます。</div>
     <button class="panel-toggle" id="ptog">📊 データ</button>
 
     <div class="controls">
-      <div class="seg" id="swSeg">
-        <button data-on="0" class="on">⏼ 切</button>
-        <button data-on="1">⚡ 入</button>
+      <div class="seg" id="swSeg" role="group" aria-label="スイッチ">
+        <button data-on="0" class="on" data-icon="power">切</button>
+        <button data-on="1" data-icon="bolt">入</button>
       </div>
-      <div class="seg" id="viewSeg">
+      <div class="seg" id="viewSeg" role="group" aria-label="表示">
         <button data-view="macro" class="on">全体</button>
         <button data-view="micro">電極の中</button>
       </div>
@@ -76,22 +78,28 @@
       </div>
 
       <div class="tabpane" id="tab-explain">
+        <h3>電子とイオンの見分け方</h3>
+
         <div class="legend"><span class="dotc" style="background:#ffe066"></span>電子 e⁻（導線の中を流れる）</div>
         <div class="legend"><span class="dotc" style="background:#cfd6e6"></span>Zn²⁺（亜鉛イオン・陽イオン）</div>
         <div class="legend"><span class="dotc" style="background:#57a6e6"></span>Cu²⁺（銅イオン・陽イオン）</div>
         <div class="legend"><span class="dotc" style="background:#ff8fa3"></span>SO₄²⁻（硫酸イオン・陰イオン）</div>
-        <div class="pt"><span class="b">●</span><span>電池は<b>化学変化のエネルギー</b>を電気エネルギーに変える装置。2種類の金属を電解液にひたして導線でつなぐと電流がとり出せる。</span></div>
-        <div class="pt"><span class="b">●</span><span>イオンへのなりやすさ（<b>イオン化傾向</b>）は <b>Zn &gt; Cu</b>。なりやすい亜鉛が電子を残して Zn²⁺ となってとけ出すので、亜鉛が<b>−極</b>になる。</span></div>
-        <div class="pt"><span class="b">●</span><span><b>−極（亜鉛）</b>：Zn → Zn²⁺ + 2e⁻（<b>酸化</b>）。残った電子が導線を通って銅へ。これが電流のもと（電流の向きは電子と逆）。</span></div>
-        <div class="pt"><span class="b">●</span><span><b>＋極（銅）</b>：溶液中の Cu²⁺ が電子を受けとり Cu²⁺ + 2e⁻ → Cu（<b>還元</b>）。銅が表面につき、青色がうすくなる。</span></div>
-        <div class="pt"><span class="b">●</span><span>溶液の中では<b>イオンが移動</b>して電気を運ぶ。陽イオンは＋極側へ、陰イオンは−極側へ。<b>素焼き板</b>は2つの水溶液が急に混ざるのを抑えつつイオンを通す。</span></div>
-        <div class="note">確かめ方：スイッチを入/切して、流れる⇄止まるを見よう。「電極の中」では、亜鉛が Zn²⁺ になってとけ出し、銅イオンが電子を受けとって銅になる原子レベルの出入りが見られる。</div>
+        <h3>電池が電流を生むしくみ</h3>
+        <p class="pt">電池は<b>化学変化のエネルギー</b>を電気エネルギーに変える装置。2種類の金属を電解液にひたして導線でつなぐと電流がとり出せる。</p>
+        <p class="pt">イオンへのなりやすさ（<b>イオン化傾向</b>）は <b>Zn &gt; Cu</b>。なりやすい亜鉛が電子を残して Zn²⁺ となってとけ出すので、亜鉛が<b>−極</b>になる。</p>
+        <h3>2つの電極で起こる反応</h3>
+        <p class="pt"><b>−極（亜鉛）</b>：Zn → Zn²⁺ + 2e⁻（<b>酸化</b>）。残った電子が導線を通って銅へ。これが電流のもと（電流の向きは電子と逆）。</p>
+        <p class="pt"><b>＋極（銅）</b>：溶液中の Cu²⁺ が電子を受けとり Cu²⁺ + 2e⁻ → Cu（<b>還元</b>）。銅が表面につき、青色がうすくなる。</p>
+        <h3>溶液と素焼き板の役割</h3>
+        <p class="pt">溶液の中では<b>イオンが移動</b>して電気を運ぶ。陽イオンは＋極側へ、陰イオンは−極側へ。<b>素焼き板</b>は2つの水溶液が急に混ざるのを抑えつつイオンを通す。</p>
+        <div class="note">スイッチを切り替えて、流れる⇄止まるを見よう。「電極の中」では、亜鉛が Zn²⁺ になってとけ出し、銅イオンが電子を受けとって銅になる原子レベルの出入りが見られる。</div>
       </div>
 
     </div>
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -117,8 +125,8 @@ const znX=196, cuX=444;                    // 電極の中心x（左右に離す
 const plateTop=196, plateBot=380;          // 電極の上端・下端
 /* 導線の経路（電子はこの上を 亜鉛→銅 へ流れる） */
 const WIRE=[ {x:znX,y:plateTop}, {x:znX,y:108}, {x:cuX,y:108}, {x:cuX,y:plateTop} ];
-const SW={x:262,y:108,w:30,h:24};          // スイッチ位置
-const BULB={x:350,y:108,r:13};             // 豆電球
+const SW={x:262,y:108,w:42,h:30};          // スイッチ位置
+const BULB={x:376,y:108,r:17};             // 豆電球
 
 /* 導線の累積長 */
 let wireLen=[], wireTotal=0;
@@ -138,11 +146,15 @@ let ions=[];
 function rand(a,b){ return a+Math.random()*(b-a); }
 function initIons(){
   ions=[];
-  // 左：ZnSO4（Zn²⁺ と SO4²⁻）／右：CuSO4（Cu²⁺ と SO4²⁻）
-  for(let i=0;i<6;i++) ions.push({t:'znIon',x:rand(beakerL+22,divX-18),y:rand(surfY+18,botY-26)});
-  for(let i=0;i<6;i++) ions.push({t:'so4', x:rand(beakerL+22,divX-18),y:rand(surfY+18,botY-26)});
-  for(let i=0;i<6;i++) ions.push({t:'cuIon',x:rand(divX+18,beakerR-22),y:rand(surfY+18,botY-26)});
-  for(let i=0;i<6;i++) ions.push({t:'so4', x:rand(divX+18,beakerR-22),y:rand(surfY+18,botY-26)});
+  // Keep the charges legible on first load, away from each other and both plates.
+  for(let side=0;side<2;side++){
+    for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+      const t=(row+col+side)%2?'so4':side?'cuIon':'znIon';
+      const x=side*250+[100,152,235,286][col]+rand(-8,8);
+      const y=266+row*50+rand(-9,9);
+      ions.push({t,x,y});
+    }
+  }
   for(const io of ions){ io.vx=rand(-6,6); io.vy=rand(-5,5); io.ph=rand(0,TAU); }
 }
 initIons();
@@ -157,11 +169,23 @@ function stepIons(dt){
     io.vx*=0.96; io.vy*=0.96;
     io.x += io.vx*dt*6; io.y += io.vy*dt*6;
     // 境界（自分の側の中だけで動く：素焼き板で仕切られている表現）
-    const xmin = left? beakerL+14 : divX+12, xmax = left? divX-12 : beakerR-14;
+    const plate=left?znX:cuX;
+    const near=io.x<plate;
+    const xmin=near?(left?beakerL+16:divX+18):plate+23;
+    const xmax=near?plate-23:(left?divX-18:beakerR-16);
     if(io.x<xmin){io.x=xmin;io.vx=Math.abs(io.vx);}
     if(io.x>xmax){io.x=xmax;io.vx=-Math.abs(io.vx);}
-    if(io.y<surfY+14){io.y=surfY+14;io.vy=Math.abs(io.vy);}
-    if(io.y>botY-12){io.y=botY-12;io.vy=-Math.abs(io.vy);}
+    if(io.y<surfY+16){io.y=surfY+16;io.vy=Math.abs(io.vy);}
+    if(io.y>botY-16){io.y=botY-16;io.vy=-Math.abs(io.vy);}
+  }
+  // Separate projected circles without changing the number of particles.
+  for(let i=0;i<ions.length;i++)for(let j=0;j<i;j++){
+    const a=ions[i],b=ions[j],x=a.x-b.x,y=a.y-b.y;
+    const d=Math.hypot(x,y);
+    if(d<28 && d>0){
+      const k=(28-d)/(2*d);
+      a.x+=x*k; a.y+=y*k; b.x-=x*k; b.y-=y*k;
+    }
   }
 }
 
@@ -169,38 +193,31 @@ function stepIons(dt){
    汎用描画
    ============================================================ */
 function txt(s,x,y,size,col,align,weight){
-  ctx.save(); ctx.font=(weight||'600')+' '+(size||'12px')+" 'Zen Kaku Gothic New',sans-serif";
-  ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillStyle=col||'#e8ecf6'; ctx.fillText(s,x,y); ctx.restore();
-}
-function mono(s,x,y,size,col,align){
-  ctx.save(); ctx.font='600 '+(size||'11px')+" 'JetBrains Mono',monospace";
-  ctx.textAlign=align||'center'; ctx.textBaseline='middle'; ctx.fillStyle=col||'#e8ecf6'; ctx.fillText(s,x,y); ctx.restore();
+  ctx.save();
+  ctx.font=(weight||600)+' '+size+' "Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif';
+  ctx.textAlign=align||'center';ctx.textBaseline='middle';
+  ctx.fillStyle=col||'#e8ecf6';ctx.fillText(s,x,y);ctx.restore();
 }
 function ionDot(x,y,col,sign,label){
-  ctx.save(); ctx.shadowColor=col; ctx.shadowBlur=10; ctx.fillStyle=col;
-  ctx.beginPath(); ctx.arc(x,y,8,0,TAU); ctx.fill(); ctx.shadowBlur=0;
-  // つやのハイライト
-  const hg=ctx.createRadialGradient(x-2.8,y-3.2,0.5,x-2.8,y-3.2,7);
-  hg.addColorStop(0,'rgba(255,255,255,0.85)'); hg.addColorStop(0.35,'rgba(255,255,255,0.18)'); hg.addColorStop(1,'rgba(255,255,255,0)');
-  ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(x,y,8,0,TAU); ctx.fill();
-  // 下側の落ち影
-  ctx.fillStyle='rgba(6,8,20,0.22)';
-  ctx.beginPath(); ctx.arc(x+1.6,y+2.4,6.4,0.25,Math.PI-0.25); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=0.8;
-  ctx.beginPath(); ctx.arc(x,y,8,0,TAU); ctx.stroke();
-  ctx.fillStyle='rgba(10,12,20,0.85)'; ctx.font="700 9px 'JetBrains Mono'"; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(sign,x,y-0.5);
-  if(label){ ctx.fillStyle=col; ctx.font="600 8px 'JetBrains Mono'"; ctx.fillText(label,x,y+13); }
+  const r=label?15:11;
+  ctx.save();
+  const g=ctx.createRadialGradient(x-r*.38,y-r*.47,0,x,y,r);
+  g.addColorStop(0,'#fff');g.addColorStop(.48,col);g.addColorStop(.75,col);g.addColorStop(1,col+'aa');
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.stroke();
+  ctx.strokeStyle='#0a1628';ctx.lineCap='round';ctx.lineWidth=2.6;
+  ctx.beginPath();ctx.moveTo(x-r*.47,y);ctx.lineTo(x+r*.47,y);
+  if(sign==='＋'){ctx.moveTo(x,y-r*.47);ctx.lineTo(x,y+r*.47)}
+  ctx.stroke();
+  if(label)txt(label,x,y+28,'18px',col);
   ctx.restore();
 }
 function eDot(x,y){
-  ctx.save(); ctx.shadowColor=COL.e; ctx.shadowBlur=11;
-  const g=ctx.createRadialGradient(x-1.2,y-1.2,0.3,x,y,4.6);
-  g.addColorStop(0,'#fffbe8'); g.addColorStop(0.5,COL.e); g.addColorStop(1,'#caa11c');
-  ctx.fillStyle=g;
-  ctx.beginPath(); ctx.arc(x,y,4.4,0,TAU); ctx.fill();
-  ctx.shadowBlur=0; ctx.fillStyle='#3a2e00'; ctx.font="700 7px 'JetBrains Mono'"; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('−',x,y); ctx.restore();
+  ctx.save();ctx.shadowColor=COL.e;ctx.shadowBlur=5;
+  ctx.fillStyle=COL.e;ctx.beginPath();ctx.arc(x,y,6.7,0,TAU);ctx.fill();
+  ctx.shadowBlur=0;ctx.fillStyle='#543509';ctx.fillRect(x-4,y-1,8,2);
+  ctx.restore();
 }
 function arrow(x1,y1,x2,y2,col){
   ctx.save(); ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2;
@@ -211,26 +228,12 @@ function arrow(x1,y1,x2,y2,col){
   ctx.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4)); ctx.closePath(); ctx.fill(); ctx.restore();
 }
 
-/* イオンの色・符号の凡例（小さく隅に。ラベルを各イオンに付けない代わり） */
 function ionLegend(){
-  const lx=16, ly=64, gap=20, w=150, h=gap*2+30;
-  ctx.save();
-  ctx.fillStyle='rgba(6,9,18,0.5)';
-  ctx.beginPath();
-  const x0=lx-9,y0=ly-14,r=8;
-  ctx.moveTo(x0+r,y0); ctx.arcTo(x0+w,y0,x0+w,y0+h,r); ctx.arcTo(x0+w,y0+h,x0,y0+h,r);
-  ctx.arcTo(x0,y0+h,x0,y0,r); ctx.arcTo(x0,y0,x0+w,y0,r); ctx.closePath();
-  ctx.fill(); ctx.strokeStyle='rgba(120,150,210,.18)'; ctx.lineWidth=1; ctx.stroke();
-  const items=[[COL.znIon,'＋','Zn²⁺'],[COL.cuIon,'＋','Cu²⁺'],[COL.so4,'－','SO₄²⁻']];
-  items.forEach((it,i)=>{
-    const y=ly+i*gap;
-    ctx.fillStyle=it[0]; ctx.beginPath(); ctx.arc(lx,y,6,0,TAU); ctx.fill();
-    ctx.fillStyle='rgba(10,12,20,.85)'; ctx.font="700 8px 'JetBrains Mono'";
-    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(it[1],lx,y);
-    ctx.fillStyle='#c8d0e4'; ctx.font="600 11px 'JetBrains Mono'";
-    ctx.textAlign='left'; ctx.fillText(it[2],lx+13,y);
+  [[COL.znIon,'＋','Zn²⁺'],[COL.cuIon,'＋','Cu²⁺'],[COL.so4,'－','SO₄²⁻']].forEach(([color,charge,name],i)=>{
+    const y=61+i*33;
+    ionDot(73,y,color,charge);
+    txt(name,94,y,'20px',color,'left');
   });
-  ctx.restore();
 }
 
 /* ============================================================
@@ -305,8 +308,8 @@ function drawMacro(){
   ctx.beginPath(); ctx.moveTo(beakerL,surfY-26); ctx.lineTo(beakerL-6,surfY-29); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(beakerR,surfY-26); ctx.lineTo(beakerR+6,surfY-29); ctx.stroke();
   ctx.restore();
-  txt('硫酸亜鉛水溶液 ZnSO₄', (beakerL+divX)/2, botY+16, '10px', 'rgba(180,190,210,.7)');
-  txt('硫酸銅水溶液 CuSO₄', (divX+beakerR)/2, botY+16, '10px', 'rgba(120,180,235,.85)');
+  txt('硫酸亜鉛水溶液 ZnSO₄',znX,botY+19,'18px','#d6e4f7');
+  txt('硫酸銅水溶液 CuSO₄',cuX,botY+19,'18px','#98cfff');
 
   /* 素焼き板（セラミックの小孔） */
   ctx.save();
@@ -317,7 +320,7 @@ function drawMacro(){
   ctx.fillStyle='rgba(90,76,58,0.55)';
   for(let yy=surfY+6; yy<botY-4; yy+=10){ ctx.beginPath(); ctx.arc(divX,yy,1.1,0,TAU); ctx.fill(); }
   ctx.restore();
-  txt('素焼き板', divX, surfY-14, '9px', 'rgba(214,200,176,.85)');
+  txt('素焼き板',divX,surfY-19,'18px','#dfd4be');
 
   /* イオン（ラベルは付けず色＋符号で表す。重なって読めなくなるのを防ぐ） */
   if(state.showIon){
@@ -357,19 +360,18 @@ function drawMacro(){
     for(let d=(tNow*150)%gap; d<wireTotal; d+=gap){ const p=wireAt(d); eDot(p.x,p.y); }
   }
 
-  /* 何が起きているか：①→②→③ の順で番号をふって見せる */
   if(state.on){
-    arrow(znX+14,152, cuX-14,152, COL.e);
-    txt('② 電子 e⁻ が導線を流れる（−極 → ＋極）', (znX+cuX)/2, 138, '11px', COL.e);
-    arrow(cuX-14,76, znX+14,76, '#d6c2ff');
-    txt('電流の向きは電子と逆（＋極 → −極）', (znX+cuX)/2, 62, '10px', 'rgba(214,194,255,.9)');
-    txt('① 亜鉛がとけ出して Zn²⁺ に（酸化）', znX, botY+34, '10px', 'rgba(255,150,160,.95)');
-    txt('③ Cu²⁺ が銅にもどって付着（還元）', cuX, botY+34, '10px', 'rgba(130,225,165,.95)');
+    arrow(cuX-10,69,znX+10,69,'#d6c2ff');
+    txt('電流の向き',320,50,'20px','#d6c2ff');
+    arrow(znX+12,169,cuX-12,169,COL.e);
+    txt('② 電子 e⁻ の向き',320,149,'20px',COL.e);
+    txt('① 亜鉛がとける（酸化）',znX,botY+44,'18px','#ff9ba9');
+    txt('③ 銅がつく（還元）',cuX,botY+44,'18px','#8af0c1');
   }else{
-    txt('スイッチをタップすると回路がつながる', 320, 171, '12px', 'rgba(232,236,246,.92)');
-    arrow(SW.x,150, SW.x,SW.y+16, 'rgba(214,194,255,.85)');
-    txt('−極になる側（とける）', znX, botY+34, '9px', 'rgba(255,140,150,.8)');
-    txt('＋極になる側（銅がつく）', cuX, botY+34, '9px', 'rgba(120,210,150,.85)');
+    txt('スイッチをタップ',320,162,'19px','#b1fff0');
+    arrow(SW.x,148,SW.x,SW.y+18,'#78f1dd');
+    txt('負極・亜鉛がとける側',znX,botY+44,'18px','#ff9ba9');
+    txt('正極・銅がつく側',cuX,botY+44,'18px','#8af0c1');
   }
 }
 
@@ -409,12 +411,8 @@ function drawPlate(x, c1, c2, name, sign, signCol){
   ctx.fillStyle='rgba(0,0,12,0.22)';
   ctx.beginPath(); ctx.ellipse(x,plateBot+2,w*0.8,3,0,0,TAU); ctx.fill();
   ctx.restore();
-  // 極ラベル
-  ctx.save();
-  ctx.fillStyle=signCol; ctx.font="700 16px 'JetBrains Mono'"; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(sign, x+(isZn?-24:24), plateTop-10);
-  ctx.restore();
-  txt(name, x+(isZn?-48:48), plateTop-10, '11px', '#e8ecf6');
+  txt(sign,x+(isZn?-26:26),plateTop-12,'26px',signCol);
+  txt(name,x+(isZn?-82:74),plateTop-12,'21px',signCol);
 }
 
 function drawBulb(){
@@ -450,6 +448,10 @@ function drawBulb(){
 }
 function drawSwitch(){
   ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(SW.x-34,SW.y-28,68,47,16);
+  ctx.fillStyle='#61f2d216';ctx.fill();
+  ctx.strokeStyle=state.on?'#61f2d260':'#62e1ce';ctx.lineWidth=2;ctx.stroke();
   // 台座
   ctx.fillStyle='rgba(120,132,158,0.25)';
   ctx.fillRect(SW.x-SW.w/2-6,SW.y+4,SW.w+12,3);
@@ -472,75 +474,54 @@ function drawSwitch(){
   else ctx.lineTo(SW.x+SW.w/2-5,SW.y-16);
   ctx.stroke(); ctx.globalAlpha=1;
   ctx.restore();
-  txt('スイッチ', SW.x, SW.y-26, '9px', 'rgba(190,195,210,.8)');
+  if(!state.on)txt('スイッチ',SW.x,59,'19px','#a3ffee');
 }
 
 /* ============================================================
    拡大ビュー（電極の中：原子・イオン・電子の出入り）
    ============================================================ */
-function microPanel(x0,w,title,color,sub){
+function microPanel(x,metal,title,reaction,formula,color){
   ctx.save();
-  ctx.strokeStyle='rgba(120,150,210,.25)'; ctx.lineWidth=1; ctx.fillStyle='rgba(255,255,255,.015)';
-  ctx.beginPath(); ctx.rect(x0,70,w,300); ctx.fill(); ctx.stroke(); ctx.restore();
-  txt(title, x0+w/2, 56, '13px', color);
+  ctx.fillStyle=color+'0a';ctx.strokeStyle=color+'45';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.roundRect(x-128,80,256,284,14);ctx.fill();ctx.stroke();
+  txt(title,x,57,'22px',color);
+  txt(reaction,x,390,'20px',metal===COL.zn?'#ff9ba9':'#8af0c1');
+  txt(formula,x,420,'22px',color);
+  ctx.restore();
+}
+function metalAtom(x,y,color){
+  const g=ctx.createRadialGradient(x-4,y-4,0,x,y,11);
+  g.addColorStop(0,'#fff');g.addColorStop(.48,color);g.addColorStop(1,color+'99');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,10.8,0,TAU);ctx.fill();
 }
 function drawMicro(){
-  const onf = state.on?1:0;
-  const ph = (tNow*0.6)%1;     // 0..1 ループ
-
-  /* ===== 左：亜鉛板（−極） 酸化 ===== */
-  microPanel(70,230,'亜鉛板（−極）・酸化','#dfe6ee','Zn → Zn²⁺ + 2e⁻');
-  const zL=92;                                  // 金属面x
-  // 金属の塊（原子格子）
-  ctx.save(); ctx.fillStyle='rgba(185,194,204,0.5)'; ctx.fillRect(70,90,zL-70,260); ctx.restore();
-  for(let r=0;r<8;r++)for(let c=0;c<2;c++){
-    const ax=76+c*9, ay=100+r*32+ (c?6:0);
-    metalAtom(ax,ay,COL.zn,'Zn');
+  const phase=state.on?tNow*.36%1:0;
+  microPanel(181,COL.zn,'亜鉛板 Zn（−極）','酸化','Zn → Zn²⁺ + 2e⁻','#dfe6ee');
+  microPanel(459,COL.cu,'銅板 Cu（＋極）','還元','Cu²⁺ + 2e⁻ → Cu','#ffd8c0');
+  for(let r=0;r<9;r++)for(let c=0;c<2;c++){
+    const y=145+r*23+c*10;
+    metalAtom(72+c*20,y,COL.zn);
+    metalAtom(568-c*20,y,COL.cu);
   }
-  // とけ出す Zn²⁺（液側へ）
-  if(state.on){
-    for(let i=0;i<3;i++){
-      const p=(ph + i/3)%1;
-      const x=zL+6 + p*120, y=150+i*60;
-      if(state.showIon)ionDot(x,y,COL.znIon,'＋', p>0.3?'Zn²⁺':'');
+  // Show the same three ions at a readable scale, separately from the lattice.
+  for(let i=0;i<3;i++){
+    const f=state.on?(phase+i/3)%1:[.22,.62,.34][i],y=154+i*68;
+    if(state.showIon){
+      ionDot(132+f*132,y,COL.znIon,'＋','Zn²⁺');
+      if(f<.93)ionDot(372+f*138,y,COL.cuIon,'＋','Cu²⁺');
     }
-    // 残った電子が金属内を上へ→導線へ
-    if(state.showE)for(let i=0;i<6;i++){
-      const p=(ph + i/6)%1; eDot(zL-8, 350 - p*250);
+    if(state.on && f>=.93)metalAtom(525,y,COL.cu);
+  }
+  if(state.on && state.showE){
+    for(let i=0;i<6;i++){
+      const f=(phase+i/6)%1;
+      eDot(82,340-f*215);eDot(558,125+f*215);
     }
-    if(state.showE)arrow(zL-8,84, zL-8,64, COL.e); txt('導線へ', zL-8, 50, '9px', COL.e);
+    arrow(82,125,82,95,COL.e);arrow(558,95,558,125,COL.e);
+    txt('電子は導線へ',188,104,'18px',COL.e);
+    txt('導線から電子',452,104,'18px',COL.e);
   }
-  txt('Zn → Zn²⁺ + 2e⁻', 70+230/2, 410, '12px', '#dfe6ee');
-
-  /* ===== 右：銅板（＋極） 還元 ===== */
-  microPanel(340,230,'銅板（＋極）・還元','#ffd8c0','Cu²⁺ + 2e⁻ → Cu');
-  const cR=548;                                 // 金属面x
-  ctx.save(); ctx.fillStyle='rgba(217,138,90,0.5)'; ctx.fillRect(cR,90,570-cR,260); ctx.restore();
-  for(let r=0;r<8;r++)for(let c=0;c<2;c++){
-    const ax=552+c*9, ay=100+r*32+(c?6:0);
-    metalAtom(ax,ay,COL.cu,'Cu');
-  }
-  if(state.on){
-    // 近づく Cu²⁺
-    for(let i=0;i<3;i++){
-      const p=(ph + i/3)%1;
-      const x=360 + p*(cR-372), y=150+i*60;
-      if(state.showIon)ionDot(x,y,COL.cuIon,'＋', p<0.7?'Cu²⁺':'');
-      if(p>0.85) metalAtom(cR-6, y, COL.cu, ''); // 付着
-    }
-    // 導線から来る電子（上→金属面）
-    if(state.showE)for(let i=0;i<6;i++){ const p=(ph + i/6)%1; eDot(cR+8, 80 + p*250); }
-    if(state.showE)arrow(cR+8,50, cR+8,72, COL.e); txt('導線から', cR+8, 47, '9px', COL.e);
-  }
-  txt('Cu²⁺ + 2e⁻ → Cu', 340+230/2, 410, '12px', '#ffd8c0');
-
-  if(!state.on) txt('スイッチ「切」：反応は進まない', VW/2, 432, '12px', 'rgba(180,190,210,.8)');
-}
-function metalAtom(x,y,col,lbl){
-  ctx.save(); ctx.fillStyle=col; ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.lineWidth=.8;
-  ctx.beginPath(); ctx.arc(x,y,6,0,TAU); ctx.fill(); ctx.stroke();
-  if(lbl){ ctx.fillStyle='rgba(10,12,20,.7)'; ctx.font="600 6px 'JetBrains Mono'"; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(lbl,x,y); }
-  ctx.restore();
+  if(!state.on)txt('スイッチが切れているので反応は進まない',320,446,'17px','#b1c6da');
 }
 
 /* ============================================================
@@ -590,13 +571,21 @@ function updatePanel(){
    ============================================================ */
 function toV(ev){ const r=cv.getBoundingClientRect();
   return { x:((ev.clientX-r.left)-ox)/scale, y:((ev.clientY-r.top)-oy)/scale }; }
+function onSwitch(v){
+  return Math.abs(v.x-SW.x)*scale<=Math.max(24,35*scale) &&
+    Math.abs(v.y-SW.y+5)*scale<=Math.max(24,25*scale);
+}
 let swDown=null;
+cv.addEventListener('pointermove',ev=>{
+  const v=toV(ev);
+  cv.style.cursor=state.view==='macro'&&onSwitch(v)?'pointer':'';
+});
 cv.addEventListener('pointercancel',()=>swDown=null);
 cv.addEventListener('pointerdown',ev=>{
   swDown=null;
   if(state.view!=='macro'||!ev.isPrimary||ev.button!==0)return;
   const v=toV(ev);
-  if(Math.hypot(v.x-SW.x,v.y-SW.y)*scale<24){ swDown={id:ev.pointerId,x:ev.clientX,y:ev.clientY}; }
+  if(onSwitch(v)){ swDown={id:ev.pointerId,x:ev.clientX,y:ev.clientY}; }
 });
 cv.addEventListener('pointerup',ev=>{
   if(swDown?.id===ev.pointerId && Math.hypot(ev.clientX-swDown.x, ev.clientY-swDown.y)<10){ setOn(!state.on); }
@@ -628,28 +617,24 @@ $('pclose').addEventListener('click',()=>$('aside').classList.remove('open'));
    ============================================================ */
 /* 描画の設計キャンバスは VW×VH。ただし上下左右に余白があるので、
    実際に中身がある範囲(下のFIT)だけを画面にフィットさせて大きく見せる */
-const FIT={x:0, y:40, w:615, h:408};   // 中身のある範囲（電池の絵＋凡例＋ラベル）
+const FIT={x:40,y:26,w:560,h:438};   // 中身のある範囲（電池の絵＋凡例＋ラベル）
 function resize(){
   const st=cv.parentElement.getBoundingClientRect();
   DPR=Math.min(window.devicePixelRatio||1,2);
   cv.width=st.width*DPR; cv.height=st.height*DPR;
-  // 左の操作パネルのぶんを空ける
   const availW=st.width;
   scale=Math.min(availW/FIT.w, st.height/FIT.h);
   ox=(availW-FIT.w*scale)/2 - FIT.x*scale;
   oy=(st.height-FIT.h*scale)/2 - FIT.y*scale;
 }
-window.addEventListener('resize',resize);
 
-let last=performance.now();
-function loop(t){
-  const dt=Math.min((t-last)/1000,0.05); last=t; tNow=t/1000;
-  stepIons(dt);
+function drawFrame(t,dt){ tNow=t/1000;
+  if(dt>0)stepIons(dt);
   if(state.on) state.blue=Math.max(0.25, state.blue - dt*0.01);  // CuSO4の青がゆっくりうすく
-  draw(); requestAnimationFrame(loop);
+  draw();
 }
-resize(); updatePanel();
-requestAnimationFrame(loop);
+updatePanel();
+runDiagram(cv,drawFrame,()=>state.on,resize);
 window.observation=()=>state.on?'電子　Zn → Cu':'電流なし';
 </script>
 </body>

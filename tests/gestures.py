@@ -79,6 +79,26 @@ with sync_playwright() as p:
         assert page.evaluate(expr)!=before,lesson+' grip'
         assert page.evaluate('scrollY')==0,lesson+' scrolled during drag'
         print(lesson,'handle pass',flush=True)
+    for lesson, mode, slider, dx, dy in [
+        ('pressure', 2, 'dp', 0, -44), ('sound', 3, 'ln', -82, 0),
+        ('quake', 1, 'dist', 50, 0), ('quake', 2, 'dist', 50, 0),
+        ('solubility', None, 'tp', -45, 0)
+    ]:
+        load(lesson)
+        if mode:
+            page.tap(f'#modeSeg button:nth-child({mode})')
+        handle = page.locator('.drag-zone:visible').first
+        handle.wait_for()
+        page.wait_for_timeout(150)
+        pos = handle.bounding_box()
+        control = page.locator('#' + slider)
+        before = float(control.input_value())
+        y = page.evaluate('scrollY')
+        swipe(pos['x'] + 21, pos['y'] + 21, dx, dy)
+        assert (float(control.input_value()) - before) * (dx or dy) > 0, lesson
+        assert page.evaluate('scrollY') == y, lesson + ' grip scroll'
+        print(lesson, mode, 'drag and slider pass', flush=True)
+
     # A single touchMove can change the model even if the browser then
     # cancels the drag. Check the full gesture, including pointerup.
     for lesson in ('circle','front','graph','induction','light','mass','motion','moving',

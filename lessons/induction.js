@@ -7,7 +7,7 @@ function travel(dir,button){
   if(interval!==null&&playButton===button){stop();still();return}
   stop();
   playButton=button;
-  button.textContent='Ⅱ 止める';
+  setPlayback(button,true,'止める');
   interval=setInterval(()=>{
     params.position=clamp(params.position+dir*(params.speed?3:1),0,100);
     refresh();

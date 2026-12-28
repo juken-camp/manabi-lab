@@ -103,12 +103,12 @@
         <div class="rel-head">求めたいものを円から選ぼう</div>
         <div class="rel-pair">
           <div class="rel-wheel" role="group" aria-label="求めるもの">
-            ${names.map((name,i)=>`<button style="--tone:${colors[i]}" aria-label="${name}を求める"><strong>${letters?letters[i]:name}</strong>${letters?name:units[i]}</button>`).join('')}
+            ${names.map((name,i)=>`<button style="--tone:${colors[i]}" data-quantity="${name}" aria-label="${letters?letters[i]+name:name+units[i]}を求める"><strong>${letters?letters[i]:name}</strong>${letters?name:units[i]}</button>`).join('')}
           </div>
           <div class="rel-equation" aria-live="polite"></div>
         </div>
         <div class="rel-inputs"></div>
-        <div class="rel-bottom"><span>計算しやすい数で練習</span><button>↺ はじめに戻す</button></div>
+        <div class="rel-bottom"><span>計算しやすい数で練習</span><button class="reset">${labIcon('reset')}はじめに戻す</button></div>
         ${note?`<p>${note}</p>`:''}
       </div>`;
     const buttons=[...q('.rel-wheel').children];
@@ -126,9 +126,9 @@
         <label for="rel-${i}">${names[i]}</label>
         <b style="color:${colors[i]}"></b>
         <div class="rel-range">
-          <button aria-label="${names[i]}を減らす">−</button>
+          <button aria-label="${names[i]}を減らす">${labIcon('minus')}</button>
           <input id="rel-${i}" type="range" min="0" step="1">
-          <button aria-label="${names[i]}を増やす">＋</button>
+          <button aria-label="${names[i]}を増やす">${labIcon('plus')}</button>
         </div>
       </div>`).join('');
       update();

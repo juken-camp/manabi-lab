@@ -4,7 +4,7 @@ const pigments=[pink,blue,mint,gold,'#c4a0ff','#fc9d6d'];
 const byId=id=>document.getElementById(id);
 slider('phase','分裂のステップ',1,5,1,1);
 const previous=action('← 前へ',()=>params.phase=Math.max(1,params.phase-1));
-play('▶ 再生',()=>{params.phase++;return params.phase<5},3400);
+play('再生',()=>{params.phase++;return params.phase<5},3400);
 const advance=action('次へ →',()=>params.phase=Math.min(5,params.phase+1));
 const navigation=document.createElement('div');
 navigation.className='quick-actions';
@@ -27,8 +27,8 @@ fields.push(()=>{
   advance.disabled=phase===5;
   byId('phase').nextElementSibling.textContent=phase+' / 5';
   byId('phase').setAttribute('aria-valuetext',phase+' / 5　'+steps[phase-1]);
-  playButton.dataset.label=phase===5?'▶ もう一度':'▶ 再生';
-  if(interval===null)playButton.textContent=playButton.dataset.label;
+  playButton.dataset.label=phase===5?'もう一度':'再生';
+  if(interval===null)setPlayback(playButton,false,playButton.dataset.label);
 });
 
 function heading(index,title,cells){
@@ -49,7 +49,8 @@ function growth(rounds){
     if(row)picture+=times(count,j=>line(X(row-1,Math.floor(j/2)),Y(row-1)+12,X(row,j),y-12,'#6388a6',2));
     picture+=times(count,j=>dot(X(row,j),y,11,'#133750',color)+dot(X(row,j),y,4,color));
   }
-  return {picture,summary:'すべての細胞が分裂するたびに、\n細胞の数は2倍になるよ。',
+  const record=rounds+' 回後 ・ 細胞 '+cells+' 個';
+  return {picture,record,summary:'すべての細胞が分裂するたびに、\n細胞の数は2倍になるよ。',
     rows:Array.from({length:rounds+1},(_,i)=>[i?i+'回後':'最初',2**i+' 個']),
     note:'1個の細胞から始めて、すべてがいっせいに分裂すると仮定した図だよ。実際の体では細胞ごとに分裂する時期が違う。'};
 }
@@ -158,7 +159,8 @@ function division(phase,n){
     '分かれた瞬間から、左右それぞれを別の染色体と数える。まだ細胞が分かれる前なので、合計は一時的に'+2*n+'本になるよ。',
     '左右に核ができ、細胞も2個に分かれた。どちらにも、もとの細胞と同じ遺伝情報が受け継がれるよ。'
   ];
-  return {picture,summary,rows:[['もとの染色体',n+' 本'],['今の細胞の数',cells+' 個'],
+  const record=steps[phase-1]+' ・ 細胞 '+cells+' 個';
+  return {picture,record,summary,rows:[['もとの染色体',n+' 本'],['今の細胞の数',cells+' 個'],
     ['細胞1個の染色体',model.perCell+' 本'],['DNA分子の合計（核由来）',dna+' 個']],
     note:notes[phase-1]};
 }

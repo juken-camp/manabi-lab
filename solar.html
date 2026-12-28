@@ -21,7 +21,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
+<link rel="stylesheet" href="assets/solar.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
+<script defer src="vendor/three.min.js"></script>
+<script defer src="assets/planet-art.js"></script>
+<script defer src="assets/frames.js"></script>
+<script defer src="assets/solar.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -31,353 +38,46 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint" id="hint">横にスワイプ＝<b>向きを変える</b><br>天体をタップ＝<b>データを見る</b></div>
+    <div class="hint" id="hint">図を左右にドラッグすると見る向きが変わります。天体や名前を選ぶと、その天体の特徴を読めます。</div>
     <div class="controls" id="controls">
       <div class="seg" id="views" role="group" aria-label="見る方向">
         <button class="on" data-pitch="0.62">斜め</button>
         <button data-pitch="1.57079">真上</button>
         <button data-pitch="0.1">横</button>
       </div>
-      <div class="seg" id="playSeg">
-        <button data-play="1" class="on">▶ 公転</button>
-        <button data-play="0">⏸ 停止</button>
+      <div class="seg" id="playSeg" role="group" aria-label="動き">
+        <button data-play="1" class="on" data-icon="play">公転</button>
+        <button data-play="0" data-icon="pause">停止</button>
       </div>
       <div class="sl"><label>速さ</label><input type="range" id="spd" min="0" max="60" step="1" value="10"><b id="spdv">10日/秒</b></div>
+      <div class="time-steps">
+        <button id="nextYear">1年進める</button>
+        <button id="startTime" data-icon="reset">0日に戻す</button>
+      </div>
       <div class="toggle on" id="orbTog"><span>軌道線</span><span class="sw"></span></div>
       <div class="toggle on" id="lblTog"><span>名前</span><span class="sw"></span></div>
     </div>
-
-
-    <div class="chip" id="chip">
-      <button type="button" class="cx" id="chipX" aria-label="閉じる">×</button>
-      <div class="head"><span class="pname" id="cName"></span><span class="pen" id="cEn"></span><span class="ptype" id="cType"></span></div>
-      <div class="rows" id="cRows"></div>
-      <div class="fact" id="cFact"></div>
-    </div>
   </div>
+  <aside aria-label="天体データ">
+    <div class="panelbody" id="facts">
+      <section id="periods">
+        <h2 class="orbit-head">惑星の公転周期<small>太陽に近い順</small></h2>
+        <div id="planetList"></div>
+      </section>
+      <section id="chip" hidden>
+        <button type="button" id="chipX">公転周期の一覧へ</button>
+        <div class="planet-title">
+          <div>
+            <h2><span id="cName"></span><small id="cEn" lang="en"></small></h2>
+            <span id="cType"></span>
+          </div>
+        </div>
+        <div id="cRows"></div>
+        <p class="fact" id="cFact"></p>
+      </section>
+      <p class="note">公転周期は太陽のまわりを1周する時間です。図では軌道を円とし、天体の大きさや距離を見やすく調整しています。<span id="au" hidden>1 AU は地球と太陽の平均距離です。</span></p>
+    </div>
+  </aside>
 </main>
-
-<script src="vendor/three.min.js"></script>
-<script>
-"use strict";
-/* ============================================================
-   太陽系 3D / まなびラボ v2
-   太陽中心の固定視点。横ドラッグで方位を変更
-   ============================================================ */
-const TAU=Math.PI*2;
-const cv=document.getElementById('cv');
-const stage=document.querySelector('.stage');
-
-/* ---------- 惑星データ（表示用の距離・大きさは見やすく圧縮） ---------- */
-const PLANETS=[
- {jp:'水星',en:'MERCURY',type:'地球型（岩石）',col:0xb8ada0, orb:9,  size:0.55, period:88,    au:0.39, dia:'4,879 km',
-  fact:'太陽にいちばん近い惑星。大気がほとんどなく、昼は約400℃・夜は約−170℃と温度差がはげしい。'},
- {jp:'金星',en:'VENUS',  type:'地球型（岩石）',col:0xe8c97a, orb:12.5,size:0.85, period:224.7, au:0.72, dia:'12,104 km',
-  fact:'厚い二酸化炭素の大気の温室効果で表面は約460℃。地球から見ると月のように満ち欠けして見える。'},
- {jp:'地球',en:'EARTH',  type:'地球型（岩石）',col:0x5f9fe0, orb:16, size:0.9,  period:365.25,au:1.00, dia:'12,756 km',
-  fact:'液体の水と生命が確認されている、いまのところ唯一の惑星。1回の公転がちょうど1年。'},
- {jp:'火星',en:'MARS',   type:'地球型（岩石）',col:0xd97a52, orb:20, size:0.7,  period:687,   au:1.52, dia:'6,792 km',
-  fact:'赤く見えるのは表面の酸化鉄（さび）の色。太陽系最大の火山オリンポス山がある。'},
- {jp:'木星',en:'JUPITER',type:'木星型（ガス）',col:0xd9a878, orb:31, size:3.0,  period:4333,  au:5.20, dia:'142,984 km',
-  fact:'太陽系最大の惑星。おもに水素とヘリウムのガスでできていて、大赤斑という巨大なうずがある。'},
- {jp:'土星',en:'SATURN', type:'木星型（ガス）',col:0xe6cf9a, orb:42, size:2.5,  period:10759, au:9.58, dia:'120,536 km',
-  fact:'氷の粒でできた巨大な環をもつ。平均密度は水より小さく、「水に浮く」とたとえられる。'},
- {jp:'天王星',en:'URANUS',type:'木星型（巨大氷）',col:0x9fdce0, orb:53, size:1.6, period:30687, au:19.2, dia:'51,118 km',
-  fact:'自転軸が横倒しになっていて、ころがるように公転している。メタンの大気で青緑色に見える。'},
- {jp:'海王星',en:'NEPTUNE',type:'木星型（巨大氷）',col:0x5f7fe0, orb:64, size:1.55,period:60190, au:30.1, dia:'49,528 km',
-  fact:'太陽系のいちばん外側の惑星。計算によって存在が予言され、その場所で発見された。'},
-];
-const SUN={jp:'太陽',en:'SUN',type:'恒星',col:0xffd76e,size:4.2,dia:'1,392,700 km',
-  fact:'みずから光る恒星。太陽系の質量のほとんど（約99.8%）は太陽がしめている。惑星はそのまわりを公転する。'};
-
-/* ---------- 状態 ---------- */
-const state={ playing:true, speed:10, simDays:0, orbits:true, labels:true, selected:-2 }; // -2:なし / -1:太陽 / 0..7:惑星
-
-/* ---------- three.js セットアップ ---------- */
-const chooser=document.createElement('select');
-chooser.setAttribute('aria-label','天体を選択');
-chooser.innerHTML='<option value="-2">天体を選ぶ</option>'+[SUN,...PLANETS].map((p,i)=>'<option value="'+(i-1)+'">'+p.jp+'</option>').join('');
-document.querySelector('#playSeg').before(chooser);
-chooser.onchange=()=>select(+chooser.value);
-const chip=document.getElementById('chip');
-document.getElementById('chipX').onclick=()=>select(-2);
-function select(idx){
-  chooser.value=idx;
-  showBody(idx);
-}
-// 選択しても視点は固定。小さな惑星は画面上の中心までの距離で選べる。
-const marker=document.createElement('span');
-marker.className='planet-marker';
-marker.hidden=true;
-stage.append(marker);
-// 画面上の文字サイズを保ち、他の名前や天体に重なるラベルは省く。
-const labels=[SUN,...PLANETS].map((p,i)=>{
-  const label=document.createElement('span');
-  label.textContent=p.jp;
-  label.className='planet-name';
-  stage.append(label);
-  return {label,i};
-});
-let projected=[];
-function showNames(points){
-  projected=points;
-  const selected=state.selected+1;
-  marker.hidden=selected===-1;
-  if(!marker.hidden){
-    const p=points[selected];
-    marker.style.transform='translate('+p.x+'px,'+p.y+'px)';
-  }
-  const placed=[];
-  const w=cv.clientWidth,h=cv.clientHeight;
-  const size=Math.min(18,Math.max(12,Math.round(Math.min(w,h)/38)));
-  const gap=Math.max(10,Math.min(w,h)/26);
-  for(const item of labels.slice().sort((a,b)=>(b.i===selected)-(a.i===selected)||b.i-a.i)){
-    const {label,i}=item;
-    const chosen=i===selected;
-    const p=points[i];
-    const half=label.textContent.length*size/2+3;
-    const dy=chosen?Math.max(26,gap+12):gap+size/2;
-    const x=Math.max(half,Math.min(w-half,p.x));
-    const y=p.y-dy<size?p.y+dy:p.y-dy;
-    const overlaps=!chosen&&(placed.some(b=>Math.abs(b.x-x)<half+b.half&&Math.abs(b.y-y)<size+5)||
-      points.some((q,j)=>i!==j&&Math.abs(q.x-x)<half+5&&Math.abs(q.y-y)<size/2+6));
-    item.box=null;
-    label.hidden=!state.labels||overlaps;
-    if(label.hidden)continue;
-    const box={x,y,half};
-    placed.push(box);
-    item.box=box;
-    label.style.fontSize=size+'px';
-    label.style.color=chosen?'var(--cyan)':'';
-    label.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
-  }
-}
-function pick(x,y){
-  const hit=labels.find(({box})=>box&&Math.abs(box.x-x)<box.half&&Math.abs(box.y-y)<10);
-  let nearest=19,index=-2;
-  projected.forEach((p,i)=>{
-    const d=Math.hypot(x-p.x,y-p.y);
-    if(d<nearest){nearest=d;index=i-1;}
-  });
-  if(hit&&nearest>8)select(hit.i-1);
-  else if(index!==-2)select(index);
-}
-const playSeg=document.getElementById('playSeg');
-playSeg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
-  state.playing=b.dataset.play==='1';
-  playSeg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',(x.dataset.play==='1')===state.playing));
-}));
-const spd=document.getElementById('spd');
-function syncSpd(){ spd.style.setProperty('--p',(spd.value/60*100)+'%');
-  document.getElementById('spdv').textContent=spd.value+'日/秒'; }
-spd.addEventListener('input',()=>{ state.speed=+spd.value; syncSpd(); });
-syncSpd();
-for(const [id,key] of [['orbTog','orbits'],['lblTog','labels']]){
-  const button=document.getElementById(id);
-  button.onclick=()=>state[key]=button.classList.toggle('on');
-}
-
-if(!window.THREE||!(cv.getContext('webgl2',{antialias:true})||cv.getContext('webgl',{antialias:true}))){
-  flatOrbits();
-}else{
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false});
-renderer.setClearColor(0x04050b,1);
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(48,1,0.1,2000);
-
-/* カメラ（自前オービット） */
-const DEF={yaw:-0.65,pitch:0.62,dist:168};
-const cam={...DEF};
-function applyCamera(){
-  const radius=cam.dist*Math.cos(cam.pitch);
-  camera.position.set(radius*Math.cos(cam.yaw),cam.dist*Math.sin(cam.pitch),radius*Math.sin(cam.yaw));
-  camera.lookAt(0,0,0);
-}
-
-/* ライト */
-scene.add(new THREE.AmbientLight(0x33384a,0.9));
-const sunLight=new THREE.PointLight(0xfff1d0,1.5,0,2);
-scene.add(sunLight);
-
-/* 星空 */
-(function stars(){
-  const N=1500, pos=new Float32Array(N*3);
-  for(let i=0;i<N;i++){
-    const r=420+Math.random()*380, th=Math.random()*TAU, ph=Math.acos(2*Math.random()-1);
-    pos[i*3]=r*Math.sin(ph)*Math.cos(th); pos[i*3+1]=r*Math.cos(ph); pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);
-  }
-  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xaab4d4,size:1.1,sizeAttenuation:false,transparent:true,opacity:.8})));
-})();
-
-/* テクスチャ（発光スプライト）をcanvasで作る */
-function glowTexture(inner,outer){
-  const c=document.createElement('canvas'); c.width=c.height=128;
-  const x=c.getContext('2d');
-  const g=x.createRadialGradient(64,64,2,64,64,62);
-  g.addColorStop(0,inner); g.addColorStop(0.35,outer); g.addColorStop(1,'rgba(0,0,0,0)');
-  x.fillStyle=g; x.fillRect(0,0,128,128);
-  return new THREE.CanvasTexture(c);
-}
-/* 太陽 */
-const sunGroup=new THREE.Group(); scene.add(sunGroup);
-const sunMesh=new THREE.Mesh(new THREE.SphereGeometry(SUN.size,40,40),
-  new THREE.MeshBasicMaterial({color:SUN.col}));
-sunGroup.add(sunMesh);
-const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({
-  map:glowTexture('rgba(255,236,170,0.95)','rgba(245,166,35,0.35)'),
-  transparent:true,depthWrite:false}));
-sunGlow.scale.set(SUN.size*5.2,SUN.size*5.2,1);
-sunGroup.add(sunGlow);
-
-/* 惑星 */
-const planetObjs=[], orbitLines=[];
-PLANETS.forEach((p,i)=>{
-  const grp=new THREE.Group(); scene.add(grp);
-  const mesh=new THREE.Mesh(new THREE.SphereGeometry(p.size,28,28),
-    new THREE.MeshLambertMaterial({color:p.col}));
-  grp.add(mesh);
-  let ring=null;
-  if(p.en==='SATURN'){
-    ring=new THREE.Mesh(new THREE.RingGeometry(p.size*1.35,p.size*2.1,48),
-      new THREE.MeshBasicMaterial({color:0xd9c28e,side:THREE.DoubleSide,transparent:true,opacity:0.55}));
-    ring.rotation.x=Math.PI/2-0.35; grp.add(ring);
-  }
-  /* 軌道線 */
-  const N=128, pos=new Float32Array(N*3);
-  for(let k=0;k<N;k++){ const a=k/N*TAU; pos[k*3]=Math.cos(a)*p.orb; pos[k*3+1]=0; pos[k*3+2]=Math.sin(a)*p.orb; }
-  const og=new THREE.BufferGeometry(); og.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  const ol=new THREE.LineLoop(og,new THREE.LineBasicMaterial({color:0x6a78a0,transparent:true,opacity:0.32}));
-  scene.add(ol); orbitLines.push(ol);
-  planetObjs.push({grp,mesh,phase:[1.6,3.1,4.6,0.2,2.1,5.3,0.7,3.7][i]});
-});
-
-/* ---------- 配置更新 ---------- */
-function planetPos(i,out){
-  const p=PLANETS[i], a=planetObjs[i].phase + (state.simDays/p.period)*TAU;
-  out.set(Math.cos(a)*p.orb, 0, -Math.sin(a)*p.orb);
-  return out;
-}
-const _v=new THREE.Vector3();
-function updatePositions(){
-  for(let i=0;i<PLANETS.length;i++){
-    planetPos(i,_v);
-    planetObjs[i].grp.position.copy(_v);
-    planetObjs[i].mesh.rotation.y += 0.003*(state.playing?1:0);
-  }
-}
-
-const bodies=[sunGroup,...planetObjs.map(p=>p.grp)];
-function project(body){
-  _v.copy(body.position).project(camera);
-  return {x:(1+_v.x)*cv.clientWidth/2,y:(1-_v.y)*cv.clientHeight/2};
-}
-const views=document.querySelectorAll('[data-pitch]');
-for(const b of views)b.onclick=()=>{
-  cam.pitch=Number(b.dataset.pitch);
-  cam.yaw=DEF.yaw;
-  views.forEach(v=>v.classList.toggle('on',v===b));
-};
-cv.classList.add('horizontal');
-let turn=null;
-cv.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0){turn=null;return;}
-  turn={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:cam.yaw,rotating:false};
-  cv.setPointerCapture(e.pointerId);
-});
-cv.addEventListener('pointermove',e=>{
-  if(turn?.id!==e.pointerId)return;
-  const dx=e.clientX-turn.x,dy=e.clientY-turn.y;
-  if(!turn.rotating){
-    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>7){turn=null;return;}
-    if(Math.abs(dx)<7)return;
-    turn.rotating=true;
-  }
-  cam.yaw=turn.yaw+dx*0.008;
-});
-cv.addEventListener('pointerup',e=>{
-  if(turn?.id===e.pointerId&&!turn.rotating&&Math.hypot(e.clientX-turn.x,e.clientY-turn.y)<7)
-    pick(e.offsetX,e.offsetY);
-  turn=null;
-});
-cv.addEventListener('pointercancel',()=>turn=null);
-
-/* ---------- ループ＆リサイズ ---------- */
-function resize(){
-  const r=stage.getBoundingClientRect();
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(r.width,r.height,false);
-  camera.aspect=r.width/r.height;
-  camera.zoom=Math.min(1,camera.aspect);
-  camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(stage);
-resize();
-
-cv.addEventListener("snapshot",()=>renderer.render(scene,camera));
-let last=performance.now();
-function loop(t){
-  const dt=Math.min((t-last)/1000,0.05); last=t;
-  if(state.playing) state.simDays += state.speed*dt;
-  updatePositions();
-  applyCamera();
-  orbitLines.forEach(line=>line.visible=state.orbits);
-  renderer.render(scene,camera);
-  showNames(bodies.map(project));
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
-}
-function showBody(idx){
-  state.selected=idx;
-  if(idx===-2){ chip.classList.remove('show'); return; }
-  const d= idx===-1 ? SUN : PLANETS[idx];
-  document.getElementById('cName').textContent=d.jp;
-  document.getElementById('cEn').textContent=d.en;
-  document.getElementById('cType').textContent=d.type;
-  let rows='';
-  if(idx>=0){
-    const yr=(d.period/365.25);
-    rows+='<span>公転周期 <b>'+(d.period<1000? d.period+'日' : Math.round(d.period).toLocaleString()+'日')+'（'+(yr<1?yr.toFixed(2):yr.toFixed(1))+'年）</b></span>';
-    rows+='<span>太陽から <b>'+d.au.toFixed(2)+' AU</b></span>';
-  }
-  rows+='<span>直径 <b>'+d.dia+'</b></span>';
-  document.getElementById('cRows').innerHTML=rows;
-  document.getElementById('cFact').textContent=d.fact;
-  chip.classList.add('show');
-}
-
-// WebGL が無効な教室端末では同じ公転周期で俯瞰図を表示する。
-function flatOrbits(){
-  const c=cv.getContext('2d');
-  const ctl=document.querySelector('.controls');
-  ctl.insertAdjacentHTML('beforeend','<p class="note">この端末では上から見た平面図を表示中です。</p>');
-  document.querySelector('#views').remove();
-  document.querySelector('#hint').textContent='天体をタップしてデータを見よう。';
-  let last=performance.now();
-  cv.onclick=e=>pick(e.offsetX,e.offsetY);
-  function draw(now){
-    const w=cv.clientWidth,h=cv.clientHeight;
-    if(cv.width!==2*w||cv.height!==2*h){cv.width=w*2;cv.height=h*2;}
-    c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,w,h);
-    if(state.playing)state.simDays+=Math.min(0.05,(now-last)/1000)*state.speed;
-    last=now;
-    const points=[];
-    const circle=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,TAU);};
-    [SUN,...PLANETS].forEach((p,k)=>{
-      const r=k*Math.min(w,h)/19,a=k?2.4*k+state.simDays/p.period*TAU:0;
-      if(k&&state.orbits){circle(w/2,h/2,r);c.strokeStyle='#263b56';c.stroke();}
-      const x=w/2+r*Math.cos(a),y=h/2-r*Math.sin(a);
-      points.push({x,y});
-      circle(x,y,p.size*2+3);c.fillStyle='#'+p.col.toString(16);c.fill();
-    });
-    showNames(points);
-    requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-}
-window.observation=()=>state.selected===-2?'経過 '+Math.floor(state.simDays)+' 日':state.selected===-1?'太陽':PLANETS[state.selected].jp+'　公転 '+PLANETS[state.selected].period.toLocaleString('ja-JP')+' 日';
-</script>
 </body>
 </html>

@@ -15,7 +15,7 @@ fields.push(()=>{
 params.elapsed=null;
 function showResult(){params.elapsed=null}
 controls.addEventListener('input',showResult,true);
-play('▶ 同時に加熱してみる',()=>{
+play('同時に加熱してみる',()=>{
   const end=Math.max(params.timeA,params.timeB);
   params.elapsed=(params.elapsed??0)+2;
   if(params.elapsed>=end){showResult();return false}
@@ -29,9 +29,9 @@ playButton.onclick=()=>{
 };
 fields.push(()=>{
   playButton.disabled=!(params.timeA||params.timeB);
-  if(interval===null)playButton.textContent=params.elapsed===null?playButton.dataset.label:'▶ 加熱を再開';
+  if(interval===null)setPlayback(playButton,false,params.elapsed===null?playButton.dataset.label:'加熱を再開');
 });
-action('同じ電力量で、B の水を2倍に',()=>{
+action('同じ電力量でBの水を2倍に',()=>{
   Object.assign(params,{sample:1,powerA:60,timeA:120,massA:100,powerB:30,timeB:240,massB:200,elapsed:null});
 });
 
@@ -68,7 +68,7 @@ function sampleDiagram(s,index){
   v+=txt(center,210,power+' W × '+seconds+' 秒',c,21);
   for(const p of [0,30,60]){
     v+=line(left,Y(p),X(360),Y(p),grey,1.5);
-    if(p)v+=txt(left-21,Y(p),p+'W',dim,17,'end');
+    if(p)v+=txt(left-21,Y(p),p+'W',dim,18,'end');
   }
   for(const t of [0,180,360]){
     v+=line(X(t),Y(60),X(t),bottom,grey,1.5);

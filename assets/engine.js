@@ -2,18 +2,16 @@
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let DPR=1, cw=0, ch=0;
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2);const r=cv.getBoundingClientRect();cw=r.width;ch=r.height;cv.width=Math.max(1,cw*DPR);cv.height=Math.max(1,ch*DPR);}
-window.addEventListener('resize',resize);
-let lastW=0,lastH=0;
-function resizeIfNeeded(){const r=cv.getBoundingClientRect();if(r.width!==lastW||r.height!==lastH){lastW=r.width;lastH=r.height;resize();}}
-
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
-const FJP=(s,w)=>`${w||400} ${s}px 'Zen Kaku Gothic New','Noto Sans CJK JP',sans-serif`;
-const FMO=(s,w)=>`${w||400} ${s}px 'JetBrains Mono','Noto Sans CJK JP',monospace`;
+const FJP=(s,w)=>`${w||400} ${s}px 'Hiragino Sans','Yu Gothic','Noto Sans CJK JP',sans-serif`;
+const FMO=(s,w)=>`${w||400} ${s}px 'Hiragino Sans','Yu Gothic','Noto Sans CJK JP',monospace`;
 function txt(t,x,y,o){o=o||{};ctx.save();ctx.font=o.mono?FMO(o.size||12,o.w):FJP(o.size||12,o.w);
   ctx.fillStyle=o.color||'#e8ecf6';ctx.textAlign=o.align||'center';ctx.textBaseline=o.base||'middle';
-  if(o.alpha!=null)ctx.globalAlpha=o.alpha;ctx.fillText(t,x,y);ctx.restore();}
+  if(o.alpha!=null)ctx.globalAlpha=o.alpha;
+  if(o.halo){ctx.lineJoin='round';ctx.lineWidth=6;ctx.strokeStyle='#081425';ctx.strokeText(t,x,y)}
+  ctx.fillText(t,x,y);ctx.restore();}
 function rrect(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
   c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function arrow(x1,y1,x2,y2,o){o=o||{};const col=o.color||'#5fd3e0',w=o.w||3,hs=o.head||9;
@@ -44,10 +42,8 @@ var drawBackdrop=function(){
 let VST={s:1,ox:0,oy:0};
 function ptrV(e){const r=cv.getBoundingClientRect();
   return {x:(e.clientX-r.left-VST.ox)/VST.s, y:(e.clientY-r.top-VST.oy)/VST.s};}
-let lastRead=-100,last=performance.now();
-function loop(t){
-  const dt=Math.min((t-last)/1000,0.05);last=t;
-  resizeIfNeeded();
+let lastRead=-100;
+function drawFrame(t,dt){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,cw,ch);
   drawBackdrop(dt);
@@ -59,8 +55,7 @@ function loop(t){
   ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
   drawSim(dt);
   ctx.restore();
-  if(activeTab==='data' && t-lastRead>60){updateData();lastRead=t;}
-  requestAnimationFrame(loop);
+  if(activeTab==='data' && (!dt || t-lastRead>60 || !inMotion())){updateData();lastRead=t;}
 }
 
 /* ===== コントロール部品ヘルパ ===== */
@@ -86,7 +81,7 @@ document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{
 function renderPanel(){
   const body=document.getElementById('panelbody');
   if(activeTab==='data')body.innerHTML=dataHTML();
-  else if(activeTab==='ex')body.innerHTML=exHTML();
+  else if(activeTab==='ex')body.innerHTML=exHTML()+relatedLessons();
 }
 function setT(id,val){const el=document.getElementById(id);if(el&&el.textContent!==String(val))el.textContent=val;}
 function setW(id,pct){const el=document.getElementById(id);if(el)el.style.width=clamp(pct,0,100).toFixed(0)+'%';}

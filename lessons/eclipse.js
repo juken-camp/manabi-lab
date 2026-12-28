@@ -5,7 +5,7 @@ segment('disc','月の見かけの大きさ',['小さめ','大きめ'],1);
 action('中心を重ねる',()=>{params.travel=0;params.offset=0});
 action('一部だけ重ねる',()=>{params.travel=0;params.offset=params.type?42:16});
 action('大きくずらす',()=>{params.travel=0;params.offset=95});
-play('▶ 月を通過させる',()=>{
+play('月を通過させる',()=>{
   params.travel=params.travel>=100?-100:Math.min(100,params.travel+1);
   return params.travel<100;
 },50);

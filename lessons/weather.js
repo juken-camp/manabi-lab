@@ -1,6 +1,6 @@
 slider('temp','気温',0,40,0.1,25,' ℃');
 slider('water','水の総量',5,30,0.1,17.3,' g');
-play('▶ 空気を冷やす',()=>{params.temp=params.temp===0?40:Math.max(0,round(params.temp-1));return params.temp>0},270);
+play('空気を冷やす',()=>{params.temp=params.temp===0?40:Math.max(0,round(params.temp-1));return params.temp>0},270);
 // Saturated water vapour density in g/m³. Interpolate the reference table at 5 °C intervals.
 const table=[4.8,6.8,9.4,12.8,17.3,23.0,30.4,39.6,51.1];
 function saturation(t){const i=Math.min(7,Math.floor(t/5));return table[i]+(t-5*i)/5*(table[i+1]-table[i])}
@@ -14,21 +14,21 @@ start('<h3>空気1 m³の中を見よう</h3><p>湿度（%）＝水蒸気量 ÷ 
   const label=liquid>1e-6?'水滴ができた':humidity>=99.999?'湿度 100%　飽和':'すべて水蒸気';
   let picture=txt(20,30,label,mint,23,'start')+txt(574,30,'露点　約 '+round(dew)+' ℃',gold,21,'end');
   picture+=box(23,69,154,248,'#102842',15,grey);
-  picture+=txt(100,90,'水蒸気',blue,19)+txt(100,117,round(vap,2)+' g',white,22);
+  picture+=txt(100,88,'水蒸気',blue,19)+txt(100,119,round(vap,2)+' g',white,22);
   // The symbols represent amounts, not actual molecules or droplet sizes.
   picture+=times(Math.ceil(vap-1e-8),i=>{
     const cell=i*13%30;
-    return dot(45+cell%6*22,139+Math.floor(cell/6)*13,4*Math.sqrt(Math.min(1,vap-i)),blue);
+    return dot(45+cell%6*22,143+Math.floor(cell/6)*13,4*Math.sqrt(Math.min(1,vap-i)),blue);
   });
-  picture+=line(37,218,163,218,grey)+txt(100,239,'水滴',mint,19)+txt(100,267,round(liquid,2)+' g',white,22);
+  picture+=line(37,218,163,218,grey)+txt(100,237,'水滴',mint,19)+txt(100,267,round(liquid,2)+' g',white,22);
   const drops=Math.ceil(liquid/5);
   picture+=times(drops,i=>path('M0 -11C-2 -6 -8 -1 -8 3A8 8 0 0 0 8 3C8 -1 2 -6 0 -11Z',mint,1,mint,
     `transform="translate(${100+(i-(drops-1)/2)*23} 295) scale(${Math.sqrt(Math.min(1,liquid/5-i))})"`));
   picture+=txt(100,353,'空気 1 m³',dim,20);
-  picture+=line(207,76,239,76,blue,4)+txt(249,76,'飽和量（g）',blue,17,'start');
-  picture+=line(407,76,439,76,gold,3,dash)+txt(450,76,'総量（g）',gold,17,'start');
-  for(let t=0;t<=40;t+=10)picture+=txt(X(t),339,t,dim,17);
-  for(let m=0;m<=50;m+=10)picture+=txt(226,Y(m),m,dim,17,'end')+line(246,Y(m),558,Y(m),grey,1);
+  picture+=line(207,76,239,76,blue,4)+txt(249,76,'飽和量（g）',blue,18,'start');
+  picture+=line(407,76,439,76,gold,3,dash)+txt(450,76,'総量（g）',gold,18,'start');
+  for(let t=0;t<=40;t+=10)picture+=txt(X(t),342,t,dim,18);
+  for(let m=0;m<=50;m+=10)picture+=txt(216,Y(m),m,dim,18,'end')+line(246,Y(m),558,Y(m),grey,1);
   picture+=path('M'+table.map((v,i)=>X(i*5)+' '+Y(v)).join('L'),blue,4);
   picture+=line(X(0),Y(water),X(40),Y(water),gold,3,dash);
   picture+=line(X(temp),Y(vap),X(temp),315,mint,2,dash);

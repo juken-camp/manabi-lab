@@ -1,222 +1,327 @@
 (() => {
-  const $=s=>document.querySelector(s);
-  const id=location.pathname.split('/').pop().replace(/\.html$/,'');
-  const lesson=Lessons.find(l=>l.id===id);
-  const {title,task}=lesson;
-  const stage=$('.stage'), controls=$('.controls'), main=$('main'), header=$('header');
-  const back=header.querySelector('.home');
-  back.setAttribute('aria-label','教材一覧へ');
-  back.href='./#lesson-'+id;
-  back.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 2 8l5 5M2 8h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>一覧</span>';
-  header.insertAdjacentHTML('beforeend','<button id="wide" aria-pressed="false">大画面</button>');
+  const $ = selector => document.querySelector(selector);
+  const id = location.pathname
+    .split('/')
+    .pop()
+    .replace(/\.html$/, '');
+  const { title, task, field } = Lessons.find(lesson => lesson.id === id);
+  const subject = Subjects.find(subject => subject.name === field);
+  const stage = $('.stage'),
+    controls = $('.controls'),
+    main = $('main'),
+    header = $('header');
+  const visual = $('#cv');
+  document.body.dataset.lesson = id;
+  document.body.style.setProperty('--accent', subject.color);
+  const back = header.querySelector('.home');
+  back.setAttribute('aria-label', '教材一覧へ');
+  back.href = './#lesson-' + id;
+  back.innerHTML = labIcon('arrow') + '<span>一覧</span>';
+  const heading = $('h1');
+  heading.innerHTML = `<button class="lesson-picker" aria-label="${title}　教材を探す" title="教材を探す">
+    ${labIcon(subject.id)}<span>${title}</span>${labIcon('chevron')}</button>`;
+  setupFinder($('.lesson-picker'), id);
+  header.insertAdjacentHTML(
+    'beforeend',
+    `
+    <button id="wide" aria-pressed="false" title="大画面">${labIcon('expand')}大画面</button>
+    <button id="settings" aria-expanded="false">${labIcon('sliders')}条件を変える</button>`
+  );
+
   main.prepend(controls);
-  const visual=$('#cv');
-  visual.setAttribute('aria-label',title+'のシミュレーション');
-  const pane=document.createElement('section');
-  pane.className='visual';
-  main.insertBefore(pane,stage);
-  const guide=stage.querySelector('.task');
-  if(guide)pane.append(guide);
-  else pane.innerHTML='<div class="task"><b>やってみよう</b>'+(window.lessonTask||task)+'</div>';
-  pane.append(stage);
-  const tools=document.createElement('div');
-  tools.className='tools';
-  pane.append(tools);
-  if($('.hint')){
-    const help=$('.hint');
-    tools.insertAdjacentHTML('beforeend','<button id="help">使い方</button>');
-    $('#help').setAttribute('aria-label','使い方');
-    $('#help').onclick=()=>openDialog('使い方',help.innerHTML);
+  for (const el of controls.querySelectorAll('[data-icon]')) {
+    if (!el.querySelector('svg')) el.insertAdjacentHTML('afterbegin', labIcon(el.dataset.icon));
   }
-  if($('.summary'))tools.append($('.summary'));
-  if(window.observation){
-    const output=document.createElement('span');
-    output.className='reading';
+  controls.setAttribute('aria-labelledby', 'control-title');
+  controls.setAttribute('role', 'region');
+  controls.insertAdjacentHTML(
+    'afterbegin',
+    `
+    <div class="control-head">
+      <h2 id="control-title">${labIcon('sliders')}操作</h2>
+      <button id="help" aria-haspopup="dialog">${labIcon('help')}使い方</button>
+    </div>`
+  );
+  visual.setAttribute('aria-label', title + 'のシミュレーション');
+  const pane = document.createElement('section');
+  pane.className = 'visual';
+  pane.setAttribute('aria-label', '実験の図');
+  main.insertBefore(pane, stage);
+  const guide = stage.querySelector('.task');
+  if (guide) pane.append(guide);
+  else
+    pane.innerHTML = `<div class="task prompt"><b>${labIcon('target')}やってみよう</b><span>${window.lessonTask || task}</span></div>`;
+  pane.append(stage);
+  const tools = document.createElement('div');
+  tools.className = 'tools';
+  pane.append(tools);
+  if ($('.summary')) tools.append($('.summary'));
+  if (window.observation) {
+    const output = document.createElement('span');
+    output.className = 'reading';
     tools.append(output);
-    const update=()=>{
-      if(document.hidden)return;
-      const result=window.observation();
-      if(output.textContent!==result)output.textContent=result;
+    const update = () => {
+      if (document.hidden) return;
+      const result = window.observation();
+      if (output.textContent !== result) output.textContent = result;
     };
     update();
-    setInterval(update,150);
+    visual.addEventListener('diagramdraw', update);
   }
-  if(id==='solar'){
-    const side=document.createElement('aside');
-    side.innerHTML='<div class="panelbody"><h2>天体データ</h2><div id="facts"></div><p class="note">天体を選ぶと特徴を表示します。距離と大きさは見やすく調整しています。円軌道上で公転周期を比べるモデルです。1 AU は地球と太陽の平均距離です。</p></div>';
-    main.append(side);
-    $('#facts').append($('#chip'));
+  // Keep native document scrolling on phones. Shortcuts move keyboard focus too.
+  const sidePanel = $('aside');
+  if (!sidePanel.hasAttribute('aria-label')) sidePanel.setAttribute('aria-label', '観察データと解説');
+  const explanationBody = sidePanel.querySelector('#explanation,#tab-explain,#facts');
+  if (explanationBody) explanationBody.insertAdjacentHTML('beforeend', relatedLessons(id));
+  const tabs = [...sidePanel.querySelectorAll('.tabbar button')];
+  const dataTab = tabs[0],
+    explanation = tabs[1];
+  // Let keyboard users scroll a long readout. Short panels and the stacked
+  // phone layout don't need another stop in the tab order.
+  const panelBody = sidePanel.querySelector('.panelbody');
+  function syncScrollable(element, label) {
+    const scrollable =
+      getComputedStyle(element).overflowY === 'auto' && element.scrollHeight > element.clientHeight + 1;
+    if (scrollable) {
+      element.tabIndex = 0;
+      element.setAttribute('role', 'region');
+      element.setAttribute('aria-label', label);
+    } else {
+      for (const name of ['tabindex', 'role', 'aria-label']) element.removeAttribute(name);
+    }
   }
-  // On a narrow screen jump between the two panels without changing the diagram.
-  const sidePanel=$('aside');
-  const jump=document.createElement('button');
-  jump.id='jump';
+  function syncPanelAccess() {
+    const selected = tabs.find(el => el.classList.contains('on'));
+    syncScrollable(panelBody, selected?.textContent || sidePanel.getAttribute('aria-label'));
+  }
+  // Canvas lessons rebuild the panel when the tab or experiment changes.
+  // Watch the current children without retaining the old diagrams.
+  const panelObserver = new ResizeObserver(syncPanelAccess);
+  function watchPanel() {
+    panelObserver.disconnect();
+    panelObserver.observe(panelBody);
+    for (const content of panelBody.children) panelObserver.observe(content);
+  }
+  watchPanel();
+  new MutationObserver(watchPanel).observe(panelBody, { childList: true });
+  for (const button of tabs) {
+    button.insertAdjacentHTML('afterbegin', labIcon(button === dataTab ? 'chart' : 'book'));
+    button.addEventListener('click', () => ($('.panelbody').scrollTop = 0));
+  }
+  const jump = document.createElement('button');
+  jump.id = 'jump';
   tools.append(jump);
-  const inData=()=>sidePanel.getBoundingClientRect().top<=pane.getBoundingClientRect().bottom+18 ||
-    (scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-2);
-  const jumpLabel=()=>{
-    if(!jump.offsetWidth)return;
-    const label=inData()?'操作へ ↑':id==='solar'?'天体データ ↓':'データ ↓';
-    if(jump.textContent!==label)jump.textContent=label;
-  };
-  jump.onclick=()=>{
-    const target=inData()?controls:sidePanel;
-    target.tabIndex=-1;
-    target.focus({preventScroll:true});
-    window.scrollTo(0,target===controls?0:scrollY+target.getBoundingClientRect().top-pane.offsetHeight-10);
-  };
-  addEventListener('scroll',jumpLabel,{passive:true});
-  addEventListener('resize',jumpLabel);
+  const inData = () =>
+    sidePanel.getBoundingClientRect().top <= pane.getBoundingClientRect().bottom + 18 ||
+    (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
+  function jumpLabel() {
+    if (!jump.offsetWidth) return;
+    const goUp = inData();
+    const label = goUp ? '操作へ' : id === 'solar' ? '天体データ' : 'データ';
+    if (jump.textContent === label) return;
+    jump.classList.toggle('up', goUp);
+    jump.innerHTML = label + labIcon('arrow');
+  }
+  function goTo(target, tab) {
+    if (tab) tab.click();
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    window.scrollTo(
+      0,
+      target === controls ? 0 : scrollY + target.getBoundingClientRect().top - pane.offsetHeight - 10
+    );
+    jumpLabel();
+  }
+  jump.onclick = () => (inData() ? goTo(controls) : goTo(sidePanel, dataTab));
+  if (explanation) {
+    $('.control-head').insertAdjacentHTML(
+      'beforeend',
+      `<button id="read-more">${labIcon('book')}解説</button>`
+    );
+    $('#read-more').onclick = () => goTo(sidePanel, explanation);
+  }
+  addEventListener('scroll', jumpLabel, { passive: true });
+  addEventListener('resize', jumpLabel);
   new ResizeObserver(jumpLabel).observe(main);
   jumpLabel();
-  const wide=$('#wide');
-  wide.insertAdjacentHTML('afterend','<button id="settings" aria-expanded="false">条件を変える</button>');
-  const settings=$('#settings');
-  function expose(on){
-    document.body.classList.toggle('adjust',on);
-    settings.setAttribute('aria-expanded',on);
-    settings.textContent=on?'条件を隠す':'条件を変える';
+
+  const wide = $('#wide'),
+    settings = $('#settings');
+  function expose(on) {
+    document.body.classList.toggle('adjust', on);
+    settings.setAttribute('aria-expanded', on);
+    settings.innerHTML = labIcon('sliders') + (on ? '条件を隠す' : '条件を変える');
   }
-  settings.onclick=()=>expose(!document.body.classList.contains('adjust'));
-  function setWide(on){
+  settings.onclick = () => expose(!document.body.classList.contains('adjust'));
+  function setWide(on) {
     expose(false);
-    document.body.classList.toggle('wide',on);
-    wide.textContent=on?'戻す':'大画面';
-    wide.setAttribute('aria-pressed',on);
-    if(on)window.scrollTo(0,0);
+    document.body.classList.toggle('wide', on);
+    wide.innerHTML = on ? labIcon('shrink') + '戻す' : labIcon('expand') + '大画面';
+    wide.setAttribute('aria-pressed', on);
+    wide.title = on ? '元の表示に戻す' : '大画面';
+    if (on) window.scrollTo(0, 0);
   }
-  const compact=matchMedia('(max-width:720px) and (orientation:portrait), (max-width:595px)');
-  compact.addEventListener('change',()=>{if(compact.matches)setWide(false)});
-  wide.onclick=()=>setWide(!document.body.classList.contains('wide'));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)setWide(false)});
-  const dialog=document.createElement('dialog');
-  dialog.setAttribute('aria-labelledby','dialogTitle');
+  const compact = matchMedia('(max-width:720px) and (orientation:portrait), (max-width:539px)');
+  compact.addEventListener('change', () => {
+    if (compact.matches) setWide(false);
+  });
+  wide.onclick = () => setWide(!document.body.classList.contains('wide'));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !$('dialog[open]') && document.body.classList.contains('wide')) {
+      setWide(false);
+      wide.focus();
+    }
+  });
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'lesson-dialog';
+  dialog.setAttribute('aria-labelledby', 'dialogTitle');
   document.body.append(dialog);
-  function openDialog(heading,body){
-    dialog.innerHTML='<form method="dialog"><button aria-label="閉じる">×</button></form><h2 id="dialogTitle">'+heading+'</h2>'+body;
+  const dialogObserver = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      if (dialog.open && target.isConnected) syncScrollable(target, $('#dialogTitle').textContent);
+    }
+  });
+  function openDialog(heading, body) {
+    dialogObserver.disconnect();
+    dialog.innerHTML = `<div class="dialog-head"><h2 id="dialogTitle">${heading}</h2>
+      <form method="dialog"><button class="dismiss" aria-label="閉じる">${labIcon('close')}</button></form></div>${body}`;
     dialog.showModal();
+    dialogObserver.observe(dialog.querySelector('.instructions,.comparison'));
   }
-  // Keep two independent frames. SVG fills and clip paths use local IDs,
-  // so each copy needs its own tree, separate from the running experiment.
-  const compare=document.createElement('button');
-  compare.id='compare';
-  compare.textContent='図を記録';
-  wide.before(compare);
-  const notice=document.createElement('div');
-  notice.className='record-notice';
-  notice.setAttribute('role','status');
-  header.after(notice);
-  let saved,noticeTimer;
-  function frame(){
-    const basic=document.body.classList.contains('basic-view');
-    const source=basic?$('.rel-graph svg'):visual;
-    const {width,height}=source.getBoundingClientRect();
-    const host=document.createElement('div');
-    host.className='still';
-    host.style.aspectRatio=width+'/'+height;
-    host.inert=true;
-    const root=host.attachShadow({mode:'closed'});
-    const copy=source.cloneNode(true);
-    const style=document.createElement('style');
-    style.textContent='*{animation:none!important;pointer-events:none} svg text{font-weight:600}';
-    root.append(style);
-    if(source instanceof HTMLCanvasElement){
-      source.dispatchEvent(new Event('snapshot'));
-      const context=copy.getContext('2d');
-      context.drawImage(source,0,0);
-      // Planet names and the selection ring live outside the WebGL canvas.
-      if(id==='solar'){
-        const bounds=source.getBoundingClientRect();
-        context.scale(copy.width/width,copy.height/height);
-        context.textAlign='center';
-        context.textBaseline='middle';
-        for(const el of stage.querySelectorAll('.planet-name:not([hidden]),.planet-marker:not([hidden])')){
-          const box=el.getBoundingClientRect(),css=getComputedStyle(el);
-          const x=box.left-bounds.left+box.width/2,y=box.top-bounds.top+box.height/2;
-          if(el.classList.contains('planet-marker')){
-            context.strokeStyle=css.borderColor;
-            context.lineWidth=2;
-            context.beginPath();context.arc(x,y,box.width/2,0,2*Math.PI);context.stroke();
-          }else{
-            context.fillStyle=css.color;
-            context.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
-            context.fillText(el.textContent,x,y);
-          }
-        }
-      }
-    }
-    if(id==='stars'){
-      root.append($('link[href$="stars.css"]').cloneNode());
-      const wrapper=document.createElement('div');
-      wrapper.className='stars';
-      wrapper.style.height='100%';
-      wrapper.append(copy);
-      root.append(wrapper);
-    }else root.append(copy);
-    copy.style.cssText='width:100%;height:100%;display:'+(id==='stars'?'flex':'block');
-    const summary=basic?$('.rel-example').innerText:
-      window.observation?.()||$('.summary')?.innerText||'';
-    const stamp=['stars','sky'].includes(id)?$('.task').innerText+'　':'';
-    return {host,summary:stamp+summary.replace(/\s+/g,' ')};
-  }
-  function record(){
-    saved=frame();
-    compare.textContent='図を比較';
-    compare.classList.add('recorded');
-    notice.textContent='条件を変えて「図を比較」を押そう';
-    clearTimeout(noticeTimer);
-    noticeTimer=setTimeout(()=>notice.textContent='',3200);
-  }
-  compare.onclick=()=>{
-    if(!saved)return record();
-    notice.textContent='';
-    const current=frame();
-    openDialog('図を見比べよう','<div class="frames"></div><div class="frame-actions"><button>記録を消す</button><button>今の図を基準にする</button></div>');
-    for(const [name,item] of [['記録した図',saved],['今の図',current]]){
-      const fig=document.createElement('figure');
-      const caption=document.createElement('figcaption');
-      caption.textContent=item.summary;
-      const heading=document.createElement('b');
-      heading.textContent=name;
-      fig.append(heading,item.host,caption);
-      $('.frames').append(fig);
-    }
-    $('.frame-actions button').onclick=()=>{
-      saved=null;
-      compare.textContent='図を記録';
-      compare.classList.remove('recorded');
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
       dialog.close();
-    };
-    $('.frame-actions button:last-child').onclick=()=>{
-      saved=current;
-      dialog.close();
-    };
+  });
+  $('#help').onclick = () => {
+    const mode = controls.querySelector('.seg button.on[data-help]');
+    const hint = mode?.dataset.help || $('.hint')?.innerHTML;
+    const drag = !hint && (visual.querySelector('[data-grip]') || $('.drag-zone:not([hidden])'));
+    const hasSlider = [...controls.querySelectorAll('.sl')].some(row => row.offsetWidth);
+    openDialog(
+      '使い方',
+      `<div class="instructions">
+      <h3>${labIcon('target')}${mode ? mode.textContent : title}</h3>
+      <p>${$('.prompt span')?.textContent || task}</p>
+      ${hint ? '<p>' + hint + '</p>' : drag ? '<p>図の中の点をドラッグして条件を変えられます。</p>' : ''}
+      ${hasSlider ? '<p>「−」「＋」で値を少しずつ変えられます。</p>' : ''}
+      <h3>${labIcon('compare')}変化を見比べる</h3>
+      <p>「図を記録」を押し、条件を変えてから「図を比較」を押します。教材の移動や再読み込みで記録は消えます。</p>
+    </div>`
+    );
   };
-  dialog.addEventListener('close',()=>dialog.replaceChildren());
-  for(const sl of document.querySelectorAll('.sl')){
-    const range=sl.querySelector('input'),label=sl.querySelector('label');
-    if(range&&label)label.htmlFor=range.id;
+
+  setupComparison({ id, visual, stage, controls, dialog, openDialog });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    dialogObserver.disconnect();
+    dialog.replaceChildren();
+  });
+
+  // Leave label, input and displayed value adjacent for lesson-specific formatting.
+  function addSteppers(sl) {
+    const range = sl.querySelector('input[type=range]'),
+      label = sl.querySelector('label');
+    const value = sl.querySelector('b');
+    if (!range || !label || !value) return;
+    label.htmlFor = range.id;
+    const hasValueText = range.hasAttribute('aria-valuetext');
+    const less = document.createElement('button'),
+      more = document.createElement('button');
+    for (const [button, dir] of [
+      [less, -1],
+      [more, 1],
+    ]) {
+      button.className = 'nudge';
+      button.type = 'button';
+      button.innerHTML = labIcon(dir < 0 ? 'minus' : 'plus');
+      button.onclick = () => {
+        // A gesture can be continuous. Step at the precision of the readout.
+        if (range.step === 'any') range.value = (Number(range.value) + dir * 0.1).toFixed(2);
+        else range.stepUp(dir * ({ age: 10, day: 25 }[range.id] || 1));
+        range.dispatchEvent(new Event('input', { bubbles: true }));
+        range.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+    }
+    sl.prepend(less);
+    sl.append(more);
+    function update() {
+      const text = label.textContent;
+      if (!hasValueText && range.getAttribute('aria-valuetext') !== value.textContent)
+        range.setAttribute('aria-valuetext', value.textContent);
+      if (less.getAttribute('aria-label') !== text + 'を減らす') {
+        less.setAttribute('aria-label', text + 'を減らす');
+        more.setAttribute('aria-label', text + 'を増やす');
+      }
+      less.disabled = range.disabled || +range.value <= +range.min;
+      more.disabled = range.disabled || +range.value >= +range.max;
+    }
+    const observer = new MutationObserver(update);
+    observer.observe(value, { childList: true, subtree: true, characterData: true });
+    observer.observe(label, { childList: true });
+    observer.observe(range, { attributes: true, attributeFilter: ['min', 'max', 'disabled'] });
+    update();
   }
-  for(const t of document.querySelectorAll('.toggle')){
-    t.tabIndex=0;
-    t.setAttribute('role','switch');
-    t.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t.click()}};
-  }
-  function sync(){
-    for(const b of document.querySelectorAll('.seg button,.tabbar button,.toggle')){
-      b.setAttribute(b.matches('.toggle')?'aria-checked':'aria-pressed',b.classList.contains('on'));
+  controls.querySelectorAll('.sl').forEach(addSteppers);
+  for (const group of controls.querySelectorAll('.seg')) {
+    const caption = group.previousElementSibling;
+    if (caption?.matches('.caption')) {
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', caption.textContent);
     }
   }
-  const obs=new MutationObserver(sync);
-  for(const el of [controls,$('.tabbar')])if(el)obs.observe(el,{subtree:true,attributes:true,attributeFilter:['class']});
-  sync();
-  document.querySelectorAll('.tabbar button').forEach(b=>b.addEventListener('click',()=>$('.panelbody').scrollTop=0));
-  new ResizeObserver(()=>{if(typeof resize==='function')resize()}).observe(stage);
-  if(id==='lens'){
-    controls.insertAdjacentHTML('beforeend','<div class="seg" id="focusSteps"><button>焦点の内側</button><button>焦点</button><button>2倍</button></div>');
-    document.querySelectorAll('#focusSteps button').forEach((b,i)=>b.onclick=()=>{
-      $('#aDist').value=Number($('#fLen').value)*[0.6,1,2][i];
-      $('#aDist').dispatchEvent(new Event('input'));
-    });
+  for (const toggle of controls.querySelectorAll('.toggle')) {
+    toggle.tabIndex = 0;
+    toggle.setAttribute('role', 'switch');
+    toggle.onkeydown = event => {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        toggle.click();
+      }
+    };
   }
+  const selection = '.seg button,.tabbar button,.toggle';
+  // Arrow keys change one choice in place. Keep ordinary Tab navigation
+  // and the native keyboard behavior of range inputs and select menus.
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.isComposing) return;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    if (!event.target.matches('button')) return;
+    const group = event.target.closest('.seg,.tabbar,.relation-nav,.rel-wheel');
+    if (!group) return;
+    const options = [...group.querySelectorAll('button:enabled')].filter(button => button.offsetWidth);
+    const at = options.indexOf(event.target);
+    if (at < 0 || options.length < 2) return;
+    const offset = event.key === 'ArrowLeft' ? -1 : 1;
+    const index =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? options.length - 1
+          : (at + offset + options.length) % options.length;
+    event.preventDefault();
+    if (index !== at) {
+      options[index].focus();
+      options[index].click();
+    }
+  });
+  function sync(button) {
+    const attr = button.matches('.toggle') ? 'aria-checked' : 'aria-pressed';
+    const next = String(button.classList.contains('on'));
+    if (button.getAttribute(attr) !== next) button.setAttribute(attr, next);
+  }
+  const obs = new MutationObserver(changes => {
+    for (const { target } of changes) if (target.matches(selection)) sync(target);
+  });
+  for (const el of [controls, $('.tabbar')]) {
+    if (el) obs.observe(el, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+  document.querySelectorAll(selection).forEach(sync);
 })();

@@ -1,6 +1,6 @@
 segment('mode','場面',['出会い','追いつき','往復']);
 slider('time','経過時間',0,10,.1,2,' 分');
-play('▶ 時間を進める',()=>{
+play('時間を進める',()=>{
   if(params.time>=model.end)params.time=0;
   const next=Math.min(model.end,params.time+model.end/200);
   // Stop on an exact intersection, even between two frames.
@@ -28,7 +28,7 @@ fields.push(()=>{
   const time=get('time');
   time.nextElementSibling.textContent=fmt(params.time)+' 分';
   time.setAttribute('aria-valuetext',fmt(params.time)+' 分');
-  if(interval===null)playButton.textContent=params.time===model.end?'▶ はじめから再生':playButton.dataset.label;
+  if(interval===null)setPlayback(playButton,false,params.time===model.end?'はじめから再生':playButton.dataset.label);
 });
 get('time').step='any';
 get('time').oninput=()=>{

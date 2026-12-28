@@ -22,6 +22,8 @@
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="assets/lab.css">
 <script defer src="assets/catalog.js"></script>
+<script defer src="assets/navigation.js"></script>
+<script defer src="assets/comparison.js"></script>
 <script defer src="assets/lab.js"></script>
 </head>
 <body>
@@ -30,27 +32,26 @@
 <main>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="hint">太陽を指で動かすと時刻が変わるよ。<br>「地軸の方向から」は北極星の側から見た図。「南側から比較」では左右の方位が入れ替わる。</div>
     <button class="panel-toggle" id="ptog">☰ データ</button>
 
     <div class="controls">
-      <div class="seg" id="modeSeg">
-        <button data-m="dome" class="on">透明半球</button>
-        <button data-m="mech">しくみ</button>
+      <div class="seg" id="modeSeg" role="group" aria-label="実験">
+        <button data-m="dome" data-help="太陽をドラッグすると時刻が変わります。「地軸の方向から」は北極星の側から見た図です。「南側から比較」にすると、左右の方位が入れ替わります。" class="on">透明半球</button>
+        <button data-m="mech" data-help="緯度を北緯36°にそろえて季節を変えます。地平線と太陽の光がつくる角が、昼の12時にどう変わるかを見ましょう。">しくみ</button>
       </div>
-      <div class="seg" id="seaSeg">
+      <div class="seg" id="seaSeg" role="group" aria-label="季節">
         <button data-m="0" class="on">春分</button>
         <button data-m="1">夏至</button>
         <button data-m="2">秋分</button>
         <button data-m="3">冬至</button>
       </div>
-      <div class="seg cdm" id="projection">
+      <div class="seg cdm" id="projection" role="group" aria-label="見方">
         <button data-m="axis" class="on">地軸の方向から</button>
         <button data-m="dome">南側から比較</button>
       </div>
       <div class="sl"><label>緯度</label><input type="range" id="lat" min="0" max="90" step="1" value="36"><b id="latv">北緯36°</b></div>
       <div class="sl cdm"><label>時刻</label><input type="range" id="tm" min="0" max="24" step="0.25" value="10"><b id="tmv">10:00</b></div>
-      <div class="toggle cdm" id="tgRun"><span>時間を動かす ▶</span><span class="sw"></span></div>
+      <div class="toggle cdm" id="tgRun"><span>時間を動かす</span><span class="sw"></span></div>
     </div>
   </div>
 
@@ -64,6 +65,7 @@
   </aside>
 </main>
 
+<script src="assets/frames.js"></script>
 <script src="assets/engine.js"></script>
 <script src="assets/drag.js"></script>
 <script>
@@ -329,6 +331,9 @@ function exHTML(){
 /* ===== コントロール ===== */
 bindSeg('modeSeg',v=>{
   mode=v;pauseSun();
+  document.querySelector('.prompt span').textContent=v==='dome'?
+    '春分の半円と比べて、夏至と冬至の昼の弧はどう変わる？':
+    '緯度をそろえて、夏至と冬至の南中高度を比べよう。';
   document.querySelectorAll('.cdm').forEach(el=>el.classList.toggle('hide',mode!=='dome'));
   renderPanel();
 });
@@ -342,7 +347,9 @@ bindSlider('tm',v=>fmtTm(v),v=>{
 bindToggle('tgRun',v=>run=v);
 
 /* ===== 起動 ===== */
-resize();renderPanel();requestAnimationFrame(loop);
+const inMotion=()=>mode==='dome' && run;
+renderPanel();
+runDiagram(cv,drawFrame,inMotion,resize);
 window.observation=()=>{
   const alt=mode==='dome'?altNow():90-Math.abs(lat-SEAS[sea].dec);
   return Math.abs(alt)<1e-8?'地平線上':alt>0?'高度 '+alt.toFixed(1)+'°':'地平線の下';
